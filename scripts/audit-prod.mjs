@@ -11,17 +11,7 @@ import { pathToFileURL } from 'node:url';
  * Advisories accepted for a while, each with why it cannot reach this site and until when.
  * @type {readonly { id: string, reason: string, expires: string }[]}
  */
-export const ALLOWED = [
-  {
-    // picomatch <= 4.0.7 (every release so far): a ReDoS on a crafted glob. It reaches the
-    // production tree through @payloadcms/next (sass's file watcher), @payloadcms/storage-s3
-    // and payload's type generator, which match only globs written in their own code, never
-    // one from a request. No fixed release exists yet. Owner's decision, 2026-11-17.
-    id: 'GHSA-fc5q-39xc-vjpf',
-    reason: 'picomatch ReDoS; globs are never user input here; no fixed release yet',
-    expires: '2026-12-01',
-  },
-];
+export const ALLOWED = [];
 
 const FAILING = new Set(['high', 'critical']);
 
