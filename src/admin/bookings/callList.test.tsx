@@ -1,7 +1,10 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { Payload } from 'payload';
+import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { KeepFresh } from '@/admin/components/KeepFresh';
 
 import { CallList, CallListBody } from './CallList';
 import { CALL_LIST_ROWS, callAbout, type CallRow, deadline, loadCallList } from './callList';
@@ -9,9 +12,22 @@ import { CalledButton } from './CalledButton';
 
 const h = vi.hoisted(() => ({
   refresh: vi.fn(),
+  openModal: vi.fn(),
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
-vi.mock('@payloadcms/ui', () => ({ toast: h.toast }));
+// The modal is a stand-in that shows its body and confirm button once opened.
+vi.mock('@payloadcms/ui', () => ({
+  toast: h.toast,
+  useModal: () => ({ openModal: h.openModal }),
+  ConfirmationModal: ({ body, onConfirm }: { body: ReactNode; onConfirm: () => unknown }) => (
+    <div role="dialog">
+      {body}
+      <button data-testid="confirm" onClick={() => void onConfirm()} type="button">
+        confirm
+      </button>
+    </div>
+  ),
+}));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: h.refresh }) }));
 
 beforeEach(() => vi.clearAllMocks());
@@ -29,6 +45,7 @@ const row = (id: number, over: Partial<CallRow> = {}): CallRow =>
     bookingGroup: 'implant',
     preferredTime: null,
     callbackDueAt: inMinutes(id),
+    urgencyRank: 1,
     ...over,
   }) as CallRow;
 const text = (html: string) => html.replace(/<[^>]+>/g, ' ');
@@ -36,7 +53,7 @@ const text = (html: string) => html.replace(/<[^>]+>/g, ' ');
 type Find = { where: { and: Array<Record<string, { equals?: string; exists?: boolean }>> } };
 
 describe('dashboard call list', () => {
-  it('CA1 by deadline, the ones without a deadline last; only new requests, only the needed fields', async () => {
+  it('CA1 emergencies first, then by deadline, the ones without one last; only new requests, only the needed fields', async () => {
     const find = vi.fn(async ({ where }: Find) => ({
       docs: where.and[1]!.callbackDueAt!.exists
         ? [row(1), row(2)]
@@ -46,20 +63,34 @@ describe('dashboard call list', () => {
     expect(rows.map((r) => r.id)).toEqual([1, 2, 9]);
     for (const [args] of find.mock.calls) {
       expect(args.where.and[0]).toEqual({ status: { equals: 'new' } });
-      expect(args).toMatchObject({ limit: CALL_LIST_ROWS, select: { phone: true } });
+      expect(args).toMatchObject({ limit: CALL_LIST_ROWS + 1, select: { phone: true } });
     }
     const [dated, undated] = find.mock.calls.map(
-      ([args]) => (args as unknown as { sort: string }).sort,
+      ([args]) => (args as unknown as { sort: string[] }).sort,
     );
-    expect([dated, undated]).toEqual(['callbackDueAt', 'createdAt']);
-    // A full list of deadlines leaves no room for the rest.
+    expect([dated, undated]).toEqual([
+      ['urgencyRank', 'callbackDueAt'],
+      ['urgencyRank', 'createdAt'],
+    ]);
+    // A list full of deadlines keeps one row more (it says so), and an emergency without a
+    // deadline still comes first.
     const many = Array.from({ length: CALL_LIST_ROWS }, (_, i) => row(i + 1));
     const full = vi.fn(async ({ where }: Find) => ({
-      docs: where.and[1]!.callbackDueAt!.exists ? many : [row(99)],
+      docs: where.and[1]!.callbackDueAt!.exists ? many : [row(98, { urgencyRank: 0 }), row(99)],
     }));
-    expect((await loadCallList({ find: full } as unknown as Payload)).map((r) => r.id)).toEqual(
-      many.map((r) => r.id),
-    );
+    expect((await loadCallList({ find: full } as unknown as Payload)).map((r) => r.id)).toEqual([
+      98,
+      ...many.map((r) => r.id),
+    ]);
+    const more = (n: number) =>
+      text(
+        renderToStaticMarkup(
+          <CallListBody rows={Array.from({ length: n }, (_, i) => row(i + 1))} now={NOW} />,
+        ),
+      );
+    expect(more(CALL_LIST_ROWS)).not.toContain('برای دیدن بقیه');
+    expect(more(CALL_LIST_ROWS + 1)).toContain('۸ درخواست اول این‌جاست');
+    expect(more(CALL_LIST_ROWS + 1)).not.toContain('بیمار 9');
   });
 
   it('CA2 the time left or past, in its largest unit; late from the deadline itself on', () => {
@@ -119,18 +150,15 @@ describe('dashboard call list', () => {
 });
 
 describe('«تماس گرفته شد»', () => {
-  /** Answers the status read, then the save. */
-  const server = (status: string, save = () => Response.json({ doc: {} })) => {
-    const fetch = vi.fn(async (_url: string, init?: RequestInit) =>
-      init?.method === 'PATCH' ? save() : Response.json({ id: 5, status }),
-    );
+  const server = (
+    save: () => Response = () => Response.json({ docs: [{ id: 5 }], errors: [] }),
+  ) => {
+    const fetch = vi.fn(async (_url: string, _init?: RequestInit) => save());
     vi.stubGlobal('fetch', fetch);
-    return {
-      fetch,
-      saves: () => fetch.mock.calls.filter(([, init]) => init?.method === 'PATCH'),
-    };
+    return fetch;
   };
-  const button = () => screen.getByRole<HTMLButtonElement>('button');
+  const button = () => screen.getByRole<HTMLButtonElement>('button', { name: /مریم/ });
+  const confirm = () => screen.getByTestId('confirm');
   const show = () =>
     render(
       <>
@@ -141,19 +169,30 @@ describe('«تماس گرفته شد»', () => {
       </>,
     );
 
-  it('CB1 one save as the signed-in user, even on a double click; then the list refreshes', async () => {
-    const api = server('new');
+  it('CB1 asks first with the name; then one save as the signed-in user, even on a double click', async () => {
+    const fetch = server();
     show();
+    fireEvent.click(button());
+    expect(h.openModal).toHaveBeenCalledWith('called-5');
+    expect(screen.getByRole('dialog').textContent).toContain('با مریم تماس گرفته‌اید؟');
+    expect(fetch).not.toHaveBeenCalled();
     // Both clicks in one batch: React has not rendered the disabled button between them.
     act(() => {
-      button().click();
-      button().click();
+      confirm().click();
+      confirm().click();
     });
     await waitFor(() => expect(h.toast.success).toHaveBeenCalledOnce());
-    expect(api.saves()).toHaveLength(1);
-    const [url, init] = api.saves()[0]!;
-    expect(url).toBe('/api/bookings/5?depth=0');
-    expect(init).toMatchObject({ credentials: 'same-origin', body: '{"status":"contacted"}' });
+    expect(fetch).toHaveBeenCalledOnce();
+    const [url, init] = fetch.mock.calls[0]!;
+    // The save itself carries the status it may change (CB2).
+    expect(decodeURIComponent(url)).toBe(
+      '/api/bookings?depth=0&where[and][0][id][equals]=5&where[and][1][status][equals]=new',
+    );
+    expect(init).toMatchObject({
+      method: 'PATCH',
+      credentials: 'same-origin',
+      body: '{"status":"contacted"}',
+    });
     expect(h.refresh).toHaveBeenCalledOnce();
     expect(document.activeElement?.id).toBe('call-list');
     // Busy until the refreshed list drops the row.
@@ -161,11 +200,10 @@ describe('«تماس گرفته شد»', () => {
   });
 
   it('CB2 a request someone already moved on is not saved over; the list refreshes', async () => {
-    const api = server('scheduled');
+    server(() => Response.json({ docs: [], errors: [] }));
     show();
-    fireEvent.click(button());
+    fireEvent.click(confirm());
     await waitFor(() => expect(h.toast.info).toHaveBeenCalledOnce());
-    expect(api.saves()).toHaveLength(0);
     expect(h.toast.success).not.toHaveBeenCalled();
     expect(h.refresh).toHaveBeenCalledOnce();
   });
@@ -185,16 +223,44 @@ describe('«تماس گرفته شد»', () => {
     ];
     show();
     for (const [save, message] of cases) {
-      const api = server('new', save);
+      const fetch = server(save);
       h.toast.error.mockClear();
-      fireEvent.click(button());
+      fireEvent.click(confirm());
       await waitFor(() =>
         expect(h.toast.error).toHaveBeenCalledWith(expect.stringMatching(message)),
       );
-      expect(api.saves()).toHaveLength(1);
+      expect(fetch).toHaveBeenCalledOnce();
       await waitFor(() => expect(button().disabled).toBe(false));
     }
     expect(h.refresh).not.toHaveBeenCalled();
     expect(h.toast.success).not.toHaveBeenCalled();
+  });
+});
+
+describe('KeepFresh', () => {
+  it('KF1 refreshes only when the server answers: never on a 502 or a dead network', async () => {
+    const answers: Array<[() => Response, number]> = [
+      [() => new Response(null, { status: 502 }), 0],
+      [
+        () => {
+          throw new TypeError('offline');
+        },
+        0,
+      ],
+      [() => new Response(null, { status: 200 }), 1],
+    ];
+    render(<KeepFresh />);
+    for (const [answer, refreshes] of answers) {
+      const fetch = vi.fn(async () => answer());
+      vi.stubGlobal('fetch', fetch);
+      await act(async () => {
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      expect(fetch).toHaveBeenCalledWith(
+        '/api/health',
+        expect.objectContaining({ method: 'HEAD' }),
+      );
+      expect(h.refresh).toHaveBeenCalledTimes(refreshes);
+    }
   });
 });

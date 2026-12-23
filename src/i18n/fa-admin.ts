@@ -129,7 +129,7 @@ export const ADMIN_MESSAGES = {
   'admin.today.openEmergency': 'فوری‌های باز',
   'admin.today.openEmergencyNote': 'همهٔ روزها',
   // Call list on the dashboard
-  'admin.calls.heading': 'برای تماس، به ترتیب مهلت',
+  'admin.calls.heading': 'برای تماس، اول فوری‌ها',
   'admin.calls.allAria': 'همهٔ درخواست‌های منتظر تماس',
   'admin.calls.empty': 'کسی منتظر تماس نیست.',
   'admin.calls.noName': 'بدون نام',
@@ -145,10 +145,12 @@ export const ADMIN_MESSAGES = {
   'admin.calls.callAria': 'تماس با {name}',
   'admin.calls.called': 'تماس گرفته شد',
   'admin.calls.calledAria': 'تماس گرفته شد: {name}',
+  'admin.calls.confirm':
+    'با {name} تماس گرفته‌اید؟ درخواست از این فهرست می‌رود و به «جدید» برنمی‌گردد.',
+  'admin.calls.more': '{n} درخواست اول این‌جاست. برای دیدن بقیه، «همه» را بزنید.',
   'admin.calls.done': 'ثبت شد: با {name} تماس گرفته شد.',
   'admin.calls.moved':
     'وضعیت این درخواست را پیش از شما عوض کرده‌اند. چیزی تغییر نکرد؛ فهرست تازه شد.',
-  'admin.calls.gone': 'ثبت نشد. این درخواست پیدا نشد؛ صفحه را دوباره باز کنید.',
   'admin.calls.session':
     'ثبت نشد. نشست شما تمام شده یا اجازهٔ این کار را ندارید. صفحه را دوباره باز کنید و وارد شوید.',
   // Dashboard view: greeting, quick actions, the week's trend, panel states

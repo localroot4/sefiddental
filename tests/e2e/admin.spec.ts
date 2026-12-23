@@ -1000,6 +1000,35 @@ test('T-AD41 the dashboard view: greeting and date, four KPI tiles, the call lis
   await context.close();
 });
 
+test('T-AD43 «تماس گرفته شد» on the dashboard asks, saves with a history note and an audit row, and the row leaves', async ({
+  page,
+}, testInfo) => {
+  const api = await adminAs(page, 'editor');
+  const name = token('تماس');
+  // An emergency, so it is among the first rows whatever else waits.
+  const booking = await api.create({ phone: uniquePhone(testInfo), name, kind: 'emergency' });
+  await page.goto(ADMIN_ROUTE);
+  await dashboardSettled(page);
+  const list = page.getByRole('region', { name: adminText('admin.calls.heading') });
+  const called = list.getByRole('button', { name: adminText('admin.calls.calledAria', { name }) });
+  await called.click();
+  const dialog = page.getByRole('dialog').filter({ hasText: name });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: adminText('admin.calls.called') }).click();
+  await expect(called).toHaveCount(0);
+  const { body } = await rest(page, 'GET', `/api/bookings/${booking.id}?depth=0`);
+  expect(body.status).toBe('contacted');
+  expect(body.adminNotes.length).toBeGreaterThan(0);
+  await adminAs(page, 'admin');
+  const audit = await rest(
+    page,
+    'GET',
+    `/api/audit-log?where[entitySlug][equals]=bookings&where[docId][equals]=${booking.id}&where[statusTo][equals]=contacted&depth=0`,
+  );
+  expect(audit.body.docs).toHaveLength(1);
+  expect(audit.body.docs[0]).toMatchObject({ statusFrom: 'new', actorRole: 'editor' });
+});
+
 test('T-AD42 a required field left empty inside an array keeps Payload’s red border', async ({
   page,
 }, testInfo) => {

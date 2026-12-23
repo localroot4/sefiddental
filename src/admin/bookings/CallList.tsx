@@ -6,10 +6,11 @@ import dashboard from '@/admin/components/dashboard.module.css';
 import { widgetRead } from '@/admin/widgets';
 import { adminText } from '@/i18n/fa-admin';
 import { ADMIN_ROUTE } from '@/lib/paths';
+import { formatNumberFa } from '@/lib/persianText';
 import { maskPhone, parseIranPhone, telHref } from '@/lib/phone';
 
 import styles from './bookings.module.css';
-import { callAbout, type CallRow, deadline, loadCallList } from './callList';
+import { CALL_LIST_ROWS, callAbout, type CallRow, deadline, loadCallList } from './callList';
 import { CalledButton } from './CalledButton';
 import { isVerifiedStaff } from './counts';
 import { CALL_LIST_ID, cond, listHref } from './tabs';
@@ -68,7 +69,7 @@ export function CallListBody({ rows, now }: { rows: CallRow[] | null; now: Date 
         </h2>
         <Link
           className={styles.panelLink}
-          href={listHref(cond(0, 'status', 'equals', ['new']), 'callbackDueAt')}
+          href={listHref(cond(0, 'status', 'equals', ['new']), 'urgencyRank')}
           prefetch={false}
           aria-label={adminText('admin.calls.allAria')}
         >
@@ -80,11 +81,18 @@ export function CallListBody({ rows, now }: { rows: CallRow[] | null; now: Date 
       ) : rows.length === 0 ? (
         <p className={styles.empty}>{adminText('admin.calls.empty')}</p>
       ) : (
-        <ul className={styles.calls}>
-          {rows.map((row) => (
-            <Row key={row.id} row={row} now={now} />
-          ))}
-        </ul>
+        <>
+          <ul className={styles.calls}>
+            {rows.slice(0, CALL_LIST_ROWS).map((row) => (
+              <Row key={row.id} row={row} now={now} />
+            ))}
+          </ul>
+          {rows.length > CALL_LIST_ROWS ? (
+            <p className={styles.callAbout}>
+              {adminText('admin.calls.more', { n: formatNumberFa(CALL_LIST_ROWS) })}
+            </p>
+          ) : null}
+        </>
       )}
     </section>
   );

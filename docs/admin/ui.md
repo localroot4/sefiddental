@@ -110,20 +110,21 @@ the order T-AD27 checks:
    `nav`: «مقالهٔ تازه» (when the viewer may create articles) and «درخواست‌های منتظر تماس».
 2. «درخواست‌های امروز» (BookingsToday): four figures in one strip, then the month's «فوری نبود»
    share and the open emergencies. Six links.
-3. «برای تماس، به ترتیب مهلت» (CallList): the eight new requests with the nearest deadline, those
-   without one last. Each row has the reason, the masked number, the time left or past, a `tel:`
+3. «برای تماس، اول فوری‌ها» (CallList): eight new requests, emergencies first, then by deadline,
+   those without one last; a line says when there are more. Each row has the reason, the masked number, the time left or past, a `tel:`
    link and «تماس گرفته شد».
 4. «درخواست‌های هفت روز اخیر» (BookingsTrend) and «انتشار بعدی» (failed publishes, then the next
    three scheduled ones).
 5. SEO health, content gaps (admins only).
 
-«تماس گرفته شد» (`CalledButton`) reads the request's status, then sends the PATCH `RowActions`
-sends, as the signed-in user, so access, the history note and the audit log are the record's own. A
-request someone has already moved on is not saved over. A double click sends one save; a failed one
+«تماس گرفته شد» (`CalledButton`) asks first, with the patient's name, then sends one PATCH as the
+signed-in user, so access, the history note and the audit log are the record's own. Its `where`
+includes the status «جدید», so a request someone has already moved on is not saved over. A double click sends one save; a failed one
 says what to do and the button works again. A mistaken press is not undone from here: the status
 rules do not lead from «تماس گرفته شد» back to «جدید».
 
-The page reads again every minute while it is visible (`KeepFresh`).
+The page reads again every minute while it is visible (`KeepFresh`), after `/api/health` answers: a
+refresh against a dead server would replace the page with an error page.
 
 States of every panel: a skeleton of the same frame while it loads, a sentence when it is empty,
 «نامشخص» on the danger tokens when the read failed (never zero).

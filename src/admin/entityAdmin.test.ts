@@ -1,5 +1,6 @@
 import type { CollectionConfig, Field } from 'payload';
 import { fa } from '@payloadcms/translations/languages/fa';
+// Payload's own copy, on purpose: the hook under test patches the locale Payload formats with.
 import { format } from 'date-fns';
 import { faIR } from 'date-fns/locale/fa-IR';
 import { describe, expect, it, vi } from 'vitest';

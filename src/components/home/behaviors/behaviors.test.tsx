@@ -76,7 +76,10 @@ afterEach(() => {
   vi.mocked(track).mockClear();
 });
 
-const pointer = (type: string, init: MouseEventInit & { pointerType?: string; pointerId?: number } = {}) => {
+const pointer = (
+  type: string,
+  init: MouseEventInit & { pointerType?: string; pointerId?: number } = {},
+) => {
   const event = new MouseEvent(type, { bubbles: true, cancelable: true, ...init });
   Object.defineProperty(event, 'pointerType', { value: init.pointerType ?? 'mouse' });
   Object.defineProperty(event, 'pointerId', { value: init.pointerId ?? 1 });

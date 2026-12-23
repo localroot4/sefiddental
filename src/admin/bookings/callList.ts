@@ -16,14 +16,16 @@ const SELECT = {
   bookingGroup: true,
   preferredTime: true,
   callbackDueAt: true,
+  urgencyRank: true,
 } as const;
 
 export type CallRow = Pick<Booking, 'id' | keyof typeof SELECT>;
 
 /**
- * The requests nobody has called yet, by deadline; those without one come last, oldest first (the
- * databases disagree on where a sort puts empty values, so they are read apart). Access is
- * overridden: callers check isVerifiedStaff first.
+ * The requests nobody has called yet: emergencies first (urgencyRank, as in the bookings list),
+ * then by deadline; within a rank those without one come last, oldest first (the databases disagree
+ * on where a sort puts empty values, so they are read apart). One row more than the list shows says
+ * that there are more. Access is overridden: callers check isVerifiedStaff first.
  */
 export async function loadCallList(payload: Payload): Promise<CallRow[]> {
   const read = (dated: boolean) =>
@@ -31,14 +33,17 @@ export async function loadCallList(payload: Payload): Promise<CallRow[]> {
       collection: 'bookings',
       where: { and: [{ status: { equals: 'new' } }, { callbackDueAt: { exists: dated } }] },
       select: SELECT,
-      sort: dated ? 'callbackDueAt' : 'createdAt',
-      limit: CALL_LIST_ROWS,
+      sort: ['urgencyRank', dated ? 'callbackDueAt' : 'createdAt'],
+      limit: CALL_LIST_ROWS + 1,
       pagination: false,
       depth: 0,
       overrideAccess: true,
     });
   const [dated, undated] = await Promise.all([read(true), read(false)]);
-  return [...dated.docs, ...undated.docs].slice(0, CALL_LIST_ROWS);
+  const rank = (row: CallRow) => row.urgencyRank ?? 1;
+  return [...dated.docs, ...undated.docs]
+    .sort((a, b) => rank(a) - rank(b))
+    .slice(0, CALL_LIST_ROWS + 1);
 }
 
 const HOUR = 60;
