@@ -1,7 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { SERVICE_MARK_OUTLINE } from '@/brand/serviceIconPaths';
 import type { CatalogCategory } from '@/lib/data/catalog';
 import { PAGE_PATHS } from '@/lib/paths';
 
@@ -37,48 +36,29 @@ describe('ServicesSection', () => {
     expect(render({ tree: [{ ...tree[0]!, path: null }], copy }).innerHTML).toBe('');
   });
 
-  it('is one markup for every layout: a rail, a snap track and the worlds in catalogue order', () => {
+  it('is one link per group with its services named, then «همهٔ خدمات», in catalogue order', () => {
     const host = render({ tree, copy });
-    const track = host.querySelector(
-      '[data-scene="services"] [data-stage] [data-rail] [data-track]',
-    );
-    expect(track).not.toBeNull();
-    expect(track?.hasAttribute('data-lenis-prevent-horizontal')).toBe(true);
-    expect(track?.getAttribute('data-worlds')).toBe(ACCENTS.join(' '));
-    expect(track?.children).toHaveLength(5);
-    expect(host.querySelector('[data-pins], [data-pinned]')).toBeNull();
-    expect(host.querySelector('.pin-spacer')).toBeNull();
-    // Focus order: the five worlds, then «همهٔ خدمات».
     const hrefs = [...host.querySelectorAll('a')].map((a) => a.getAttribute('href'));
     expect(hrefs).toEqual([...tree.map((c) => c.path), PAGE_PATHS['services-hub']]);
-  });
-
-  it('shows the brand mark as the morph start plus one hidden ink outline per world', () => {
-    const host = render({ tree, copy });
-    const svgs = host.querySelectorAll('[data-mark] svg');
-    expect(svgs).toHaveLength(6);
-    expect(svgs[0]?.querySelector('path')?.getAttribute('d')).toBe(SERVICE_MARK_OUTLINE);
-    for (const outline of [...svgs].slice(1)) {
-      expect(outline.getAttribute('class')).toContain('opacity-0');
-      expect(outline.querySelector('use')?.getAttribute('href')).toMatch(/#duo-/);
-    }
-    expect(host.querySelector('[data-mark]')?.getAttribute('aria-hidden')).toBe('true');
-  });
-
-  it('keeps the progress bar out of the tier 0 page and never writes a style attribute (CSP)', () => {
-    const host = render({ tree, copy });
-    const bar = host.querySelector('[data-progress]');
-    expect(bar?.getAttribute('role')).toBe('progressbar');
-    expect(bar?.getAttribute('aria-hidden')).toBe('true');
-    expect(bar?.getAttribute('aria-valuemax')).toBe('5');
-    expect(host.querySelector('[style]')).toBeNull();
+    expect(host.querySelectorAll('ul h3')).toHaveLength(5);
+    expect(host.querySelector('ul a')?.textContent).toContain('خدمت');
     expect(host.querySelector('h2')?.id).toBe('home-services-title');
+    expect(host.querySelector('[style]')).toBeNull();
   });
 
-  it('renders the mark without a heading when the section has no copy', () => {
+  it('opens on the first group: its row and its image are on, one of each, in the server HTML', () => {
+    const host = render({ tree, copy });
+    const on = (selector: string) =>
+      [...host.querySelectorAll(selector)].map((el) => el.hasAttribute('data-on'));
+    expect(on('li')).toEqual([true, false, false, false, false]);
+    expect(on('[data-stage]')).toEqual([true, false, false, false, false]);
+    // The big image repeats the row's own picture, so readers skip it.
+    expect(host.querySelector('.service-stage')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('has no heading and no dangling label when the section has no copy', () => {
     const host = render({ tree, copy: null });
     expect(host.querySelector('h2')).toBeNull();
-    expect(host.querySelector('[data-mark] svg path')).not.toBeNull();
     expect(host.querySelector('section')?.hasAttribute('aria-labelledby')).toBe(false);
   });
 });

@@ -49,7 +49,8 @@ describe('proxy', () => {
     expect(runs('/_next/static/chunks/app.js')).toBe(false);
     expect(runs('/brand/favicon.svg')).toBe(false);
     expect(runs('/fonts/Vazirmatn-wght.woff2')).toBe(false);
-    expect(runs('/detect-gpu/benchmarks/d-intel.json')).toBe(false);
+    expect(runs('/niche/hero-720.avif')).toBe(false);
+    expect(runs('/photos/lounge-640.avif')).toBe(false);
   });
 
   it('PX2 first-user routes return 404 unless ALLOW_FIRST_USER=true', async () => {

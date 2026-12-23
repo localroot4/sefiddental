@@ -41,9 +41,13 @@ const mediaApi = [
   { key: 'X-Robots-Tag', value: 'noindex' },
 ];
 const proxySkipped = [
-  ...['/brand/:path*', '/fonts/:path*', '/detect-gpu/:path*', '/favicon.ico:rest(.*)'].map(
-    (source) => ({ source, headers: frameOnly }),
-  ),
+  ...[
+    '/brand/:path*',
+    '/fonts/:path*',
+    '/niche/:path*',
+    '/photos/:path*',
+    '/favicon.ico:rest(.*)',
+  ].map((source) => ({ source, headers: frameOnly })),
   { source: '/api/media/file/:path*', headers: frameOnly },
   // The REST endpoints and any other path the matcher's `api/media` prefix skips (/api/mediax).
   { source: '/api/media:rest((?!/file/).*)', headers: mediaApi },
@@ -88,6 +92,10 @@ const nextConfig: NextConfig = {
       ...proxySkipped,
       {
         source: '/brand/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }],
+      },
+      {
+        source: '/:dir(niche|photos)/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }],
       },
       {

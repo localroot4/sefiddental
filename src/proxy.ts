@@ -212,5 +212,7 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
 // Every path except build assets, public static files and media files: uploads stream to
 // Payload without the proxy's 10 MB request-body buffer.
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|api/media|brand/|fonts/|detect-gpu/|favicon\\.ico).*)'],
+  matcher: [
+    '/((?!_next/static|_next/image|api/media|brand/|fonts/|niche/|photos/|favicon\\.ico).*)',
+  ],
 };

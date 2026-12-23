@@ -4,12 +4,12 @@ import { useEffect } from 'react';
 
 import { track } from '@/lib/track/track';
 
-/** Tier steps that send tier_select: home scene 4 and RestorationTiers (TIER_INPUT; RS3). */
-const TIER_INPUTS = new Set(['home-tier', 'restoration-tier']);
+/** The tier radios of a service page (RestorationTiers). */
+const TIER_INPUT = 'restoration-tier';
 
 /**
- * Sends `tier_select` with the chosen tier (CV9), once per change of a tier radio by the user: a
- * script's `change` (scene 4's scroll-set step, D21) is untrusted and no choice. The chrome's
+ * Sends `tier_select` with the chosen tier (CV9): a change of a tier radio by the user (a script's
+ * `change` is no choice), or a click on a level's own booking link ([data-tier-pick]). The chrome's
  * booking route (src/components/chrome/bookingRoute.ts, `prefill`) fills a CTA's choice into the
  * form it routes to.
  */
@@ -17,13 +17,21 @@ export function HomeBookingPrefill(): null {
   useEffect(() => {
     const onChange = (event: Event) => {
       const input = event.target;
-      if (event.isTrusted && input instanceof HTMLInputElement && TIER_INPUTS.has(input.name)) {
+      if (event.isTrusted && input instanceof HTMLInputElement && input.name === TIER_INPUT) {
         track('tier_select', { location: 'tier', tier: input.value });
       }
     };
+    const onClick = (event: Event) => {
+      const link =
+        event.target instanceof Element ? event.target.closest('[data-tier-pick]') : null;
+      const tier = link?.getAttribute('data-tier');
+      if (tier) track('tier_select', { location: 'tier', tier });
+    };
     document.addEventListener('change', onChange);
+    document.addEventListener('click', onClick, true);
     return () => {
       document.removeEventListener('change', onChange);
+      document.removeEventListener('click', onClick, true);
     };
   }, []);
   return null;

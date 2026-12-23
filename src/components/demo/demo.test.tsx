@@ -7,14 +7,14 @@ import { DentistsHub } from '@/components/pages/DentistsHub';
 import { t } from '@/i18n/fa';
 import { getDoctors } from '@/lib/data/content';
 import { getClinic } from '@/lib/data/globals';
-import { DEMO_COPY, DEMO_DOCTORS, DEMO_VOICES, DEMO_WORKFLOW, demoCopy } from '@/lib/demoContent';
+import { DEMO_DOCTORS, DEMO_WORKFLOW, demoCopy } from '@/lib/demoContent';
 import { stubSiteEnv } from '@/lib/http/testEnv';
 import { readYaml } from '@/seed/sources';
 import { pagesYaml } from '@/seed/schemas';
 import { pageData } from '@/seed/transforms';
 import type { Media, Page } from '@/payload-types';
 
-import { DemoCasesSection, DemoDentistsSection, DemoVoicesSection } from './DemoSections';
+import { DemoDentistsSection } from './DemoSections';
 
 // The preview's parsed environment (stubbed below) with each test's DEMO_CONTENT.
 const env = vi.hoisted(() => ({ demoContent: true }));
@@ -71,11 +71,6 @@ function expectDemoCards(markup: string) {
   });
 }
 
-/** No slot of these captions is left: their photos fill them, so no «جای عکس» shows. */
-function expectNoCaption(markup: string, captions: string[]) {
-  for (const caption of captions) expect(markup).not.toContain(caption);
-}
-
 beforeEach(() => {
   stubSiteEnv({ SITE_URL: 'https://new.sefiddental.ir' });
   env.demoContent = true;
@@ -123,92 +118,46 @@ describe('demo content of the client preview (DEMO_CONTENT)', () => {
     expect(markup).not.toContain('فرضی');
   });
 
-  it('DM4 home demo sections: labelled; no intro, scene id, consent line, slider or item link', () => {
-    const consent = t('home.voices.consent');
+  it('DM4 home demo dentists: labelled; no intro, scene id, council line or item link', () => {
     const intro = 'پیش از نوبت، دندانپزشک خود را بشناسید.';
     const markup = renderToStaticMarkup(
-      <>
-        <DemoCasesSection copy={{ heading: 'قبل و بعد درمان', intro: consent }} />
-        <DemoDentistsSection copy={{ heading: 'دندانپزشکان کلینیک', intro }} />
-        <DemoVoicesSection copy={{ heading: 'تجربهٔ بیماران', intro: consent }} />
-      </>,
+      <DemoDentistsSection copy={{ heading: 'دندانپزشکان کلینیک', intro }} />,
     );
-    for (const section of ['compare', 'dentists', 'voices']) {
-      expect(markup).toContain(`data-home-section="${section}"`);
-    }
-    // No scene_view or case_slider_use event for a demo item.
-    expect(markup).not.toContain('data-scene');
-    expect(markup).not.toContain('type="range"');
-    // The case badge, each dentist's specialty line and each voice card; image text aside.
-    const visible = markup.replace(/ alt="[^"]*"/g, '');
-    expect(visible.split(LABEL).length - 1).toBe(1 + DEMO_DOCTORS.length + DEMO_VOICES.length);
+    expect(markup).toContain('data-home-section="dentists"');
+    expect(markup).not.toContain('data-scene'); // no scene_view event for a demo item
     expectDemoCards(markup);
-    for (const line of [...DEMO_VOICES, DEMO_COPY.beforePhoto, DEMO_COPY.afterPhoto]) {
-      expect(markup).toContain(line);
-    }
     expect(markup).not.toContain(intro);
-    expect(markup).not.toContain(consent);
-    expect(markup).not.toContain(t('ui.compare.consent'));
     expect(markup).not.toContain(t('ui.dentist.council'));
     // The one link is «همهٔ پزشکان», to the hub.
     const links = [...markup.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => m[1]);
     expect(links).toEqual(['/پزشکان']);
   });
 
-  it('DM6 stock photos on the client preview: demo dentists, voices and steps, captions hidden; the pair and a real dentist keep the placeholder', () => {
+  it('DM6 portraits on the client preview: the demo dentists only; a real dentist without a photo keeps the placeholder', () => {
     vi.stubEnv('DEMO_CONTENT', '1');
-    const markup = renderToStaticMarkup(
-      <>
-        <DemoCasesSection copy={null} />
-        <DemoDentistsSection copy={null} />
-        <DemoVoicesSection copy={null} />
-        <WorkflowSection items={DEMO_WORKFLOW} />
-      </>,
-    );
+    const markup = renderToStaticMarkup(<DemoDentistsSection copy={null} />);
     const photos = [...markup.matchAll(/data-demo-photo="([^"]+)"/g)].map((m) => m[1]);
-    expect(photos).toEqual([
-      'dentist-1',
-      'dentist-2',
-      'voice-1',
-      'voice-2',
-      'voice-3',
-      'workflow-scan',
-      'workflow-design',
-      'workflow-make',
-      'workflow-smile',
-    ]);
-    // A stock face never stands for a named dentist: each card keeps «فرضی» and the demo label.
-    expectNoCaption(markup, [t('pages.photo.dentist'), DEMO_COPY.posterPhoto]);
-    for (const doctor of DEMO_DOCTORS) expect(markup).toContain(`دکتر ${doctor.name}`);
-    expect(
-      markup
-        .split('<article')
-        .slice(1)
-        .every((card) => card.includes(LABEL)),
-    ).toBe(true);
-    // The before/after pair is no stock pair: it keeps both labelled placeholders.
-    for (const caption of [DEMO_COPY.beforePhoto, DEMO_COPY.afterPhoto]) {
-      expect(markup).toContain(`data-photo-slot="${caption}"`);
-    }
-    // A published dentist without a photo keeps the placeholder on the preview too.
+    expect(photos).toEqual(['dentist-1', 'dentist-2']);
+    expect(markup).not.toContain(t('pages.photo.dentist'));
+    // A face never stands for a named dentist: each card keeps «فرضی» and the demo label.
+    const cards = markup.split('<article').slice(1);
+    expect(cards.every((card) => card.includes(LABEL) && card.includes('فرضی'))).toBe(true);
     const real = renderToStaticMarkup(<DentistList doctors={[{ ...REAL, photo: null }]} />);
     expect(real).not.toContain('data-demo-photo');
     expect(real).toContain(`data-photo-slot="${t('pages.photo.dentist')}"`);
   });
 
-  it('DM7 flag off: no stock photo, the placeholders as before', () => {
+  it('DM7 flag off: no portrait, the placeholders instead; the workflow steps need no photo', () => {
     vi.stubEnv('DEMO_CONTENT', '');
     env.demoContent = false;
     const markup = renderToStaticMarkup(
       <>
         <DemoDentistsSection copy={null} />
-        <WorkflowSection items={DEMO_WORKFLOW} />
+        <WorkflowSection items={DEMO_WORKFLOW} copy={null} />
       </>,
     );
     expect(markup).not.toContain('demo-photos');
-    expect(markup.match(/data-photo-slot=/g)).toHaveLength(
-      DEMO_DOCTORS.length + DEMO_WORKFLOW.length,
-    );
+    expect(markup.match(/data-photo-slot=/g)).toHaveLength(DEMO_DOCTORS.length);
   });
 
   it('DM5 the copy says «فرضی» or «طرح نمایشی», never «نمونه»', () => {

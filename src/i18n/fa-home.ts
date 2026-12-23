@@ -7,6 +7,9 @@ export const HOME_MESSAGES = {
   'booking.heading': 'درخواست نوبت',
   'booking.lead': 'شماره‌تان را بگذارید. پذیرش زمان دقیق نوبت را با شما هماهنگ می‌کند.',
   'booking.phone': 'شمارهٔ موبایل',
+  // The hero form's label: the field and what follows it, in one line.
+  'booking.phoneCompact': 'شمارهٔ موبایل را بگذارید تا پذیرش با شما تماس بگیرد',
+  'booking.visitHeading': 'آدرس و ساعت کار',
   // The sample number renders as an LTR island after «مثلاً».
   'booking.phoneHelp': 'مثلاً',
   'booking.phoneSample': '۰۹۱۲ ۳۴۵ ۶۷۸۹',
@@ -66,9 +69,6 @@ export const HOME_MESSAGES = {
   'booking.whatsappText': 'سلام، همین الان در سایت درخواست نوبت ثبت کردم.',
   'home.book': 'رزرو نوبت',
   'home.whatsappText': 'سلام، از سایت کلینیک سفید پیام می‌دهم. سؤالی دربارهٔ نوبت دارم.',
-  // The photo brief (size, crop, focal band) is gap 36 and the shot list; the page names the scene.
-  'home.hero.photoWide': 'فضای خالی کلینیک با نور طبیعی، بدون چهره',
-  'home.hero.photoTall': 'فضای خالی کلینیک با نور طبیعی، بدون چهره',
   'home.trust.label': 'حقایق کلینیک',
   'home.trust.free': 'مشاورهٔ اول رایگان',
   'home.trust.callbackBefore': 'تماس پذیرش تا',
@@ -76,13 +76,16 @@ export const HOME_MESSAGES = {
   'home.trust.callbackCaption': 'معمولاً، در ساعات کاری',
   'home.trust.insurance': 'همکاری با بیمه‌ها',
   'home.services.all': 'همهٔ خدمات',
-  'home.services.unit': 'خدمت',
-  'home.services.photo': 'عکس ۴:۳ از نتیجهٔ یک درمان زیبایی، با رضایت کتبی بیمار',
-  'home.restoration.legend': 'سطح ترمیم',
   'home.restoration.compare': 'مقایسهٔ کامل سه سطح ترمیم',
-  // The brief's tier facts in one line (services.yaml tier descriptions); no duration, no result.
-  'home.restoration.levels':
-    'معمولی: مواد متداول. VIP: مواد درجه‌یک، دقت بیشتر. CIP: VIP به‌علاوهٔ رنگ‌آمیزی جزئیات.',
+  'home.workflow.label': 'دندان در چهار گام: اسکن، طراحی، ساخت و نتیجه',
+  'home.clinic.heading': 'کلینیک را از نزدیک ببینید',
+  'home.clinic.rail': 'عکس‌های کلینیک',
+  'home.clinic.reception': 'پذیرش',
+  'home.clinic.lounge': 'سالن انتظار',
+  'home.clinic.chair': 'اتاق درمان',
+  'home.clinic.desk': 'میز مشاوره',
+  'home.clinic.room': 'یونیت کنار پنجره',
+  'home.hero.alt': 'دندانی سفید روی پایهٔ چوبی در طاقچهٔ سبز',
   'home.cases.all': 'همهٔ نمونه‌ها',
   'home.dentists.all': 'همهٔ پزشکان',
   'home.dentists.title': 'دکتر',
@@ -91,28 +94,5 @@ export const HOME_MESSAGES = {
   'home.voices.consent': 'با رضایت کتبی بیمار منتشر شده است.',
   'home.journey.guide': 'راهنمای اولین مراجعه',
   'home.faq.aside': 'سؤال دیگری دارید؟',
-  'home.smile.photo':
-    'عکس ۴:۵ از قوس دندان‌های فک بالا از نمای جونده (از پایین)، دندان‌های جلو در بالا، زمینهٔ تیره',
-  'home.smile.archAlt': 'قوس دندان‌های فک بالا از نمای جونده؛ تصویر نمایشی',
-  'home.smile.archPlaceholder': 'تصویر سه‌بعدی موقت؛ عکس واقعی قوس دندان به‌جای آن می‌آید.',
-  'home.booking.map': 'تصویر ثابت نقشهٔ محل کلینیک، ۴:۳، با نشانی ورودی',
-  // Phase 7 (one block per lane; the strings come from the lane briefs).
-  // INTRO: the overlay's only focusable element.
-  'home.intro.skip': 'رد کردن انیمیشن',
-  // BOOKING+FOOTER: the «کیفیت» control, its five options and the three reasons the effective tier
-  // differs from the choice.
-  // COMPARE+DENTISTS+VOICES+LIGHT: the voices carousel buttons.
-  'home.voices.prev': 'قبلی',
-  'home.voices.next': 'بعدی',
-  // SERVICES: the aria label of the phone row's progress bar.
-  'home.services.progress': 'جایگاه در فهرست خدمات',
-  // INTEGRATOR: the light notice (phone spec 3.3). «جلوه» is the one word for an effect; the
-  // switch is one button whose label follows the state.
-  'home.light.loaded': 'جلوه‌ها را روی این دستگاه خاموش کردیم تا سایت روان بماند.',
-  'home.light.stepped': 'جلوه‌ها روی این دستگاه کند بود، پس آن‌ها را خاموش کردیم.',
-  'home.light.on': 'جلوه‌ها را روشن کردیم.',
-  'home.light.off': 'جلوه‌ها را خاموش کردیم.',
-  'home.light.turnOn': 'روشن کردن جلوه‌ها',
-  'home.light.turnOff': 'خاموش کردن جلوه‌ها',
-  'home.light.dismiss': 'بستن',
+  'home.voices.rail': 'ویدیوهای بیماران',
 } as const;

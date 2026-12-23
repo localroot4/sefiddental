@@ -3,13 +3,13 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
-import { ArticleMeta, SourceList, Toc } from '@/components/ui/Article';
+import { ArticleMeta, SourceList } from '@/components/ui/Article';
 import { Badge, Tag } from '@/components/ui/Badge';
 import { Button, ButtonLink, IconButton, Spinner } from '@/components/ui/Button';
-import { CardRail, CategoryTile, DentistCard, ServiceCard, TileGrid } from '@/components/ui/Cards';
+import { CardRail, DentistCard, IndexList } from '@/components/ui/Cards';
 import { CompareSlider } from '@/components/ui/CompareSlider';
-import { MapBlock, PhoneNumber } from '@/components/ui/Contact';
-import { FactsRow, FaqList, Quote, Steps } from '@/components/ui/Content';
+import { DirectionsLinks, PhoneNumber } from '@/components/ui/Contact';
+import { FactsRow, FaqList, NumberedSteps, Quote } from '@/components/ui/Content';
 import {
   EmptyState,
   Loading,
@@ -23,8 +23,9 @@ import { HoursTable, hoursBadgeLabels } from '@/components/ui/Hours';
 import { HoursBadge } from '@/components/ui/HoursBadge';
 import { Icon } from '@/components/ui/Icon';
 import { PageHero, Section, SectionHeader } from '@/components/ui/Layout';
-import { MediaFrame, MediaPlaceholder } from '@/components/ui/Media';
+import { HERO_NICHE, HERO_SIZES, MediaFrame, MediaPlaceholder } from '@/components/ui/Media';
 import { Breadcrumbs, Pagination } from '@/components/ui/Navigation';
+import { Niche, type NicheName } from '@/components/ui/Niche';
 import { Picture } from '@/components/ui/Picture';
 import { TestimonialCard } from '@/components/ui/Testimonial';
 import { TextLink } from '@/components/ui/TextLink';
@@ -84,6 +85,21 @@ const SAMPLE_MAPS = {
   wazeUrl: 'https://www.waze.com/live-map',
 };
 
+const NICHES: NicheName[] = [
+  'cosmetic',
+  'implant',
+  'care',
+  'ortho',
+  'child',
+  'level1',
+  'level2',
+  'level3',
+  'step1',
+  'step2',
+  'step3',
+  'step4',
+];
+
 function Specimen(props: { label: string; children: ReactNode; className?: string }) {
   return (
     <div className={props.className}>
@@ -96,7 +112,7 @@ function Specimen(props: { label: string; children: ReactNode; className?: strin
 function GallerySection(props: {
   id: string;
   title: string;
-  tone?: 'sunken' | 'warm';
+  tone?: 'sunken' | 'soft';
   children: ReactNode;
 }) {
   return (
@@ -147,11 +163,7 @@ export default function QaComponents() {
             {t('urgent.label')}
           </a>
         }
-        media={
-          <MediaFrame ratio="hero">
-            <MediaPlaceholder caption={t('ui.qa.photoLandscape')} />
-          </MediaFrame>
-        }
+        media={<Niche name="cosmetic" sizes={HERO_SIZES} sill priority className={HERO_NICHE} />}
       />
 
       <GallerySection id="qa-buttons" title={t('ui.qa.buttons')}>
@@ -260,7 +272,7 @@ export default function QaComponents() {
         />
       </GallerySection>
 
-      <GallerySection id="qa-form" title={t('ui.qa.form')} tone="warm">
+      <GallerySection id="qa-form" title={t('ui.qa.form')} tone="soft">
         <div className="grid gap-8 md:grid-cols-2">
           <TextField
             id="qa-phone"
@@ -412,14 +424,14 @@ export default function QaComponents() {
       </GallerySection>
 
       <GallerySection id="qa-faq" title={t('ui.qa.faq')}>
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="grid gap-12">
           <FaqList
             items={[
               { question: t('ui.qa.faqQ1'), answer: t('ui.qa.faqA1'), open: true },
               { question: t('ui.qa.faqQ2'), answer: t('ui.qa.faqA2') },
             ]}
           />
-          <Steps
+          <NumberedSteps
             items={[
               { title: t('ui.qa.step1'), text: t('ui.qa.step1Text') },
               { title: t('ui.qa.step2'), text: t('ui.qa.step2Text') },
@@ -430,74 +442,40 @@ export default function QaComponents() {
       </GallerySection>
 
       <GallerySection id="qa-media" title={t('ui.qa.media')}>
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <MediaFrame ratio="4:5">
+        <ul className="grid grid-cols-3 gap-x-4 gap-y-12 lg:grid-cols-6">
+          {NICHES.map((name) => (
+            <li key={name}>
+              <Niche name={name} sizes="16rem" sill />
+            </li>
+          ))}
+        </ul>
+        <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-card">
             <MediaPlaceholder caption={t('ui.qa.photoPortrait')} />
-          </MediaFrame>
-          <MediaFrame ratio="1:1">
-            <MediaPlaceholder caption={t('ui.qa.photoBefore')} />
-          </MediaFrame>
-          <MediaFrame ratio="4:3" className="col-span-2">
-            <Picture media={SAMPLE_MEDIA} sizes="(min-width: 1024px) 40vw, 100vw" />
+          </div>
+          <MediaFrame>
+            <Picture media={SAMPLE_MEDIA} sizes="(min-width: 1024px) 60vw, 100vw" />
           </MediaFrame>
         </div>
-        <MediaPlaceholder
-          variant="standalone"
-          ratio="3:2"
-          caption={t('ui.qa.photoLandscape')}
-          className="max-w-[30rem]"
-        />
       </GallerySection>
 
       <GallerySection id="qa-cards" title={t('ui.qa.cards')}>
-        <TileGrid>
-          <CategoryTile
-            featured
-            href="/خدمات/زیبایی"
-            accent="cosmetic"
-            title={t('ui.qa.tileCosmetic')}
-            list={t('ui.qa.tileList')}
-            count={t('ui.qa.sample')}
-            media={<MediaPlaceholder caption={t('ui.qa.photoCard')} />}
-          />
-          <CategoryTile
-            href="/خدمات/جراحی-و-جایگزینی-دندان"
-            accent="surgery"
-            title={t('ui.qa.tileSurgery')}
-            count={t('ui.qa.sample')}
-          />
-          <CategoryTile
-            href="/خدمات/درمان-دندان"
-            accent="restorative"
-            title={t('ui.qa.tileRestorative')}
-            count={t('ui.qa.sample')}
-          />
-          <CategoryTile
-            href="/خدمات/ارتودنسی"
-            accent="ortho"
-            icon="smiley"
-            title={t('ui.qa.tileOrtho')}
-          />
-          <CategoryTile href="/خدمات/دندانپزشکی-کودکان" accent="kids" title={t('ui.qa.tileKids')} />
-        </TileGrid>
-        <div className="grid gap-4 md:grid-cols-2">
-          <ServiceCard
-            href="/خدمات/لمینت-سرامیکی"
-            accent="cosmetic"
-            title={t('ui.qa.service')}
-            line={t('ui.qa.cardLine')}
-            facts={[t('ui.qa.cardFact1'), t('ui.qa.cardFact2')]}
-            linkText={t('ui.qa.cardLink')}
-            media={<MediaPlaceholder variant="card" caption={t('ui.qa.photoCard')} />}
-          />
-          <ServiceCard
-            href="/خدمات/جرم-گیری"
-            accent="restorative"
-            title={t('ui.qa.tileRestorative')}
-            line={t('ui.qa.sample')}
-            media={<MediaPlaceholder variant="card" caption={t('ui.qa.photoCard')} />}
-          />
-        </div>
+        <IndexList
+          items={[
+            {
+              key: 'laminate',
+              href: '/خدمات/لمینت-سرامیکی',
+              title: t('ui.qa.service'),
+              line: t('ui.qa.cardLine'),
+            },
+            {
+              key: 'scaling',
+              href: '/خدمات/جرم-گیری',
+              title: t('ui.qa.tileRestorative'),
+              line: t('ui.qa.sample'),
+            },
+          ]}
+        />
         <CardRail label={t('ui.qa.cards')}>
           <DentistCard
             name={t('ui.qa.sample')}
@@ -505,11 +483,11 @@ export default function QaComponents() {
             councilLabel={t('ui.dentist.council')}
             councilNumber={toPersianDigits('00000')}
             href="/پزشکان"
-            media={<MediaPlaceholder variant="card" caption={t('ui.qa.photoPortrait')} />}
+            media={<MediaPlaceholder caption={t('ui.qa.photoPortrait')} />}
           />
           <DentistCard
             name={t('ui.qa.sample')}
-            media={<MediaPlaceholder variant="card" caption={t('ui.qa.photoPortrait')} />}
+            media={<MediaPlaceholder caption={t('ui.qa.photoPortrait')} />}
           />
         </CardRail>
       </GallerySection>
@@ -586,16 +564,12 @@ export default function QaComponents() {
             <HoursBadge key={state} state={state} labels={badgeLabels} icon={clock} />
           ))}
         </div>
-        <MapBlock
-          className="max-w-[36rem]"
-          maps={SAMPLE_MAPS}
-          image={<MediaPlaceholder caption={t('ui.qa.photoMap')} />}
-        />
+        <DirectionsLinks maps={SAMPLE_MAPS} />
       </GallerySection>
 
       <GallerySection id="qa-tags" title={t('ui.qa.tags')}>
         <div className="flex flex-wrap items-center gap-3">
-          <Badge tone="warm">{t('ui.qa.stateSelected')}</Badge>
+          <Badge tone="oak">{t('ui.qa.stateSelected')}</Badge>
           <Badge tone="emergency">{t('urgent.label')}</Badge>
           <Badge>{t('ui.qa.sample')}</Badge>
           <Tag>{t('ui.qa.category')}</Tag>
@@ -615,8 +589,8 @@ export default function QaComponents() {
       </GallerySection>
 
       <GallerySection id="qa-article" title={t('ui.qa.article')}>
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_16rem]">
-          <div className="grid gap-8">
+        <div className="grid gap-12">
+          <div className="grid max-w-measure gap-8">
             <ArticleMeta
               updatedAt="2026-10-12T08:00:00Z"
               readingMinutes={4}
@@ -636,13 +610,6 @@ export default function QaComponents() {
               ]}
             />
           </div>
-          <Toc
-            items={[
-              { id: 'qa-buttons', label: t('ui.qa.buttons') },
-              { id: 'qa-form', label: t('ui.qa.form') },
-              { id: 'qa-cards', label: t('ui.qa.cards') },
-            ]}
-          />
         </div>
       </GallerySection>
     </div>

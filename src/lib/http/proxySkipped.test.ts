@@ -11,7 +11,8 @@ describe('headers of the paths the proxy skips (CSP-3)', () => {
   it.each([
     '/brand/x',
     '/fonts/x',
-    '/detect-gpu/x',
+    '/niche/x',
+    '/photos/x',
     '/favicon.ico.x',
     '/favicon.icox',
     '/api/media/file/a.jpg',

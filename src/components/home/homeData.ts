@@ -16,7 +16,7 @@ export async function getHomePage(): Promise<Page | null> {
   return page ?? null;
 }
 
-/** Everything the ten home sections render, read in parallel through the tagged readers. */
+/** Everything the home sections render, read in parallel through the tagged readers. */
 export async function getHomeData() {
   const [page, features, clinic, tree, cases, doctors, testimonials, insurers, guides] =
     await Promise.all([
@@ -38,7 +38,7 @@ export async function getHomeData() {
         depth: 1,
       })
     : [];
-  const demo = await demoKinds(page, doctors, cases, testimonials);
+  const demo = demoKinds(page, doctors);
   return {
     page,
     features,
@@ -59,27 +59,13 @@ export async function getHomeData() {
 
 /**
  * The kinds that show the client preview's demo content (DEMO_CONTENT, src/lib/demoContent.ts):
- * those with nothing published at all. A published case or voice that is not on the home page
- * still hides its demo, and the first one published replaces it. The workflow steps show while
- * the home page has no `workflow` block with a step.
+ * the dentists while none is published, and the workflow steps while the home page has no
+ * `workflow` block with a step. Cases and voices show real published ones only.
  */
-async function demoKinds(
-  page: Page | null,
-  doctors: unknown[],
-  cases: unknown[],
-  testimonials: unknown[],
-) {
-  if (!readEnv().demoContent) {
-    return { dentists: false, cases: false, voices: false, workflow: false };
-  }
-  const [anyCase, anyVoice] = await Promise.all([
-    cases.length ? cases : getCases({ limit: 1 }),
-    testimonials.length ? testimonials : getTestimonials({ limit: 1 }),
-  ]);
+function demoKinds(page: Page | null, doctors: unknown[]) {
+  const on = readEnv().demoContent;
   return {
-    dentists: doctors.length === 0,
-    cases: anyCase.length === 0,
-    voices: anyVoice.length === 0,
-    workflow: !page?.blocks?.some((b) => b.blockType === 'workflow' && b.items?.length),
+    dentists: on && doctors.length === 0,
+    workflow: on && !page?.blocks?.some((b) => b.blockType === 'workflow' && b.items?.length),
   };
 }

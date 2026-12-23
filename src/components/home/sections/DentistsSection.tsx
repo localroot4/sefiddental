@@ -1,6 +1,8 @@
-import { CardRail, DentistCard } from '@/components/ui/Cards';
+import type { ReactNode } from 'react';
+
+import { DentistCard } from '@/components/ui/Cards';
+import { ButtonLink } from '@/components/ui/Button';
 import { Picture } from '@/components/ui/Picture';
-import { TextLink } from '@/components/ui/TextLink';
 import { t } from '@/i18n/fa';
 import { buildPath, PAGE_PATHS } from '@/lib/paths';
 import type { Doctor, Service } from '@/payload-types';
@@ -9,32 +11,35 @@ import { HomeSection, media, type Copy } from './HomeSection';
 
 type HomeDoctor = Omit<Doctor, 'services'> & { services: Service[] };
 
-/**
- * Scene 7 (family F): hidden until a dentist is published (storyboard scene 7). The portrait
- * sits in its own `[data-portrait]` box inside the card's clipped frame: `dentists.ts` moves
- * that box toward a fine pointer (at most 8 px, from 1024 px) and leaves the card itself alone.
- */
-export function DentistsSection(props: { doctors: HomeDoctor[]; copy: Copy }) {
-  if (props.doctors.length === 0) return null;
+/** The heading with the link to every dentist, beside the portraits (family F). */
+export function DentistsLayout(props: { scene?: string; copy: Copy; children: ReactNode }) {
   return (
     <HomeSection
-      dock="dentists"
-      scene="dentists"
+      scene={props.scene}
       section="dentists"
       family="F"
       copy={props.copy}
-      action={
-        <TextLink standalone href={PAGE_PATHS['dentists-hub']} className="-ms-2">
+      beside={
+        <ButtonLink variant="secondary" href={PAGE_PATHS['dentists-hub']}>
           {t('home.dentists.all')}
-        </TextLink>
+        </ButtonLink>
       }
     >
-      <CardRail label={t('home.dentists.rail')}>
-        {props.doctors.map((doctor) => {
-          const photo = media(doctor.photo);
-          return (
+      <ul className="grid grid-cols-2 gap-4 md:gap-6">{props.children}</ul>
+    </HomeSection>
+  );
+}
+
+/** The dentists: hidden until one is published. */
+export function DentistsSection(props: { doctors: HomeDoctor[]; copy: Copy }) {
+  if (props.doctors.length === 0) return null;
+  return (
+    <DentistsLayout scene="dentists" copy={props.copy}>
+      {props.doctors.map((doctor) => {
+        const photo = media(doctor.photo);
+        return (
+          <li key={doctor.id}>
             <DentistCard
-              key={doctor.id}
               name={`${t('home.dentists.title')} ${doctor.name}`}
               specialty={doctor.specialty}
               councilLabel={t('ui.dentist.council')}
@@ -42,19 +47,17 @@ export function DentistsSection(props: { doctors: HomeDoctor[]; copy: Copy }) {
               href={buildPath('doctors', doctor) ?? undefined}
               media={
                 photo ? (
-                  <div data-portrait="" className="size-full">
-                    <Picture
-                      media={photo}
-                      crop="portrait"
-                      sizes="(min-width: 1024px) 26rem, 84vw"
-                    />
-                  </div>
+                  <Picture
+                    media={photo}
+                    crop="portrait"
+                    sizes="(min-width: 1024px) 24rem, (min-width: 744px) 45vw, 50vw"
+                  />
                 ) : null
               }
             />
-          );
-        })}
-      </CardRail>
-    </HomeSection>
+          </li>
+        );
+      })}
+    </DentistsLayout>
   );
 }
