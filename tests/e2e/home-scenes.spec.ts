@@ -119,8 +119,11 @@ test('T-HS2 the digital method: the stage stays, the steps change in order and b
 
 test('T-HS2b a reload or Back returns to the same place under the scene', async ({
   page,
+  browserName,
 }, testInfo) => {
   only(testInfo, 'desktop-light', 'tablet-dark', 'phone-light');
+  // nsDocShell::ShouldDiscardLayoutState: a `no-store` page, as ours is for its nonce, keeps none.
+  test.skip(browserName === 'firefox', 'Firefox restores no scroll place on `no-store` pages');
   await page.goto('/');
   await expect(page.locator(SEQUENCE)).toHaveAttribute('data-live', '');
   const below = page.locator('[data-scene="first-visit"]');

@@ -1005,12 +1005,13 @@ test('T-AD43 «تماس گرفته شد» on the dashboard asks, saves with a hi
 }, testInfo) => {
   const api = await adminAs(page, 'editor');
   const name = token('تماس');
-  // An emergency, so it is among the first rows whatever else waits.
+  // An emergency long overdue: the first row, whatever the rows before this one left waiting.
   const booking = await api.create({
     phone: uniquePhone(testInfo),
     name,
     kind: 'emergency',
     triage: ['swelling'],
+    callbackDueAt: '2020-01-01T08:00:00.000Z',
   });
   await page.goto(ADMIN_ROUTE);
   await dashboardSettled(page);
