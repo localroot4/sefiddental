@@ -518,7 +518,10 @@
       block-size var(--dur-3) var(--ease-out),
       content-visibility var(--dur-3) allow-discrete;
   }
+  /* Opening shows the content at once: a transition would keep it hidden, and its link out of the
+     Tab order, for the first frame. */
   .faq[open]::details-content {
     block-size: auto;
+    transition: block-size var(--dur-3) var(--ease-out);
   }
 }
