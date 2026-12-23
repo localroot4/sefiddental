@@ -7,8 +7,7 @@
     "scripts/reset-admin.ts",
     "scripts/first-admin.ts",
     "tests/setup/e2eUsers.ts",
-    "tests/fixtures/qa-seed.ts",
-    "deploy/cpanel/app.cjs"
+    "tests/fixtures/qa-seed.ts"
   ],
   "project": [
     "src/**/*.{ts,tsx,css}",

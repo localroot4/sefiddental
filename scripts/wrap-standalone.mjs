@@ -1,9 +1,9 @@
 // Runs last in `postbuild`: puts the compression layer (scripts/compression.mjs) in front of the
 // standalone server and precompresses .next/static at brotli 11 and gzip 9. Every way the artifact
-// runs starts .next/standalone/server.js (systemd on the VPS, deploy/cpanel/app.cjs,
+// runs starts .next/standalone/server.js (systemd on the VPS,
 // scripts/start-standalone.mjs for e2e and Lighthouse), so this file becomes a small server.js
-// that installs the layer and imports Next's own, kept as next-server.js. The release tarball and
-// the cPanel package copy the whole standalone folder and .next/static, so both carry it.
+// that installs the layer and imports Next's own, kept as next-server.js. The release tarball
+// copies the whole standalone folder and .next/static, so it carries both.
 import {
   copyFileSync,
   existsSync,
