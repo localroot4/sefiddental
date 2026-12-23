@@ -8,7 +8,7 @@ this file in the same commit.
 
 | Layer | Choice | Notes |
 |---|---|---|
-| Framework | Next.js 16.4.3 with React 19.3.0, App Router, TypeScript 5.9.3 strict, on Node.js 22 (22.23.4 or later) | Server components by default; client islands only where behaviour needs JavaScript. TypeScript 5.9.3 is the version verified with Payload 3.92.0 and the lint toolchain |
+| Framework | Next.js 16.4.6 with React 19.3.0, App Router, TypeScript 5.9.3 strict, on Node.js 22 (22.23.4 or later) | Server components by default; client islands only where behaviour needs JavaScript. TypeScript 5.9.3 is the version verified with Payload 3.92.0 and the lint toolchain |
 | CMS | Payload CMS 3.92.0 inside the same Next.js app, admin at `/giris` (`ADMIN_ROUTE` in `src/lib/paths.ts`; `/admin` is an ordinary 404), locale `fa`, RTL | Collections, drafts and versions, scheduled publish, access control, media with sharp, live preview |
 | Database | PostgreSQL (Payload Postgres adapter) on a PaaS or a VPS; Payload's SQLite adapter on cPanel paths (C2) | The data model is identical; the adapter is an environment setting, and the confirmed hosting path (section 2) sets it |
 | Styling | Tailwind CSS 4.3.3 with `@theme` tokens from `design/tokens.css`; the few scene and niche styles are in `src/app/globals.css` | one token file, no ad-hoc colors |
