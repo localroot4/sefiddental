@@ -34,6 +34,8 @@ import { SerpPreview as SerpPreview_33ee4aac1f941657667667194bc21d00 } from '../
 import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ArticleChecklist as ArticleChecklist_2665cb9363bba04248c31cec095477a4 } from '../../../admin/components/ArticleChecklist'
 import { ImportCsv as ImportCsv_7571f35cf87eeb9c4350dcc9681e5a3d } from '../../../admin/redirects/ImportCsv'
+import { EntityCell as EntityCell_06098628b3e94fb2ea2c65c6ac7acee2 } from '../../../admin/components/AuditCells'
+import { ChangedFieldsCell as ChangedFieldsCell_06098628b3e94fb2ea2c65c6ac7acee2 } from '../../../admin/components/AuditCells'
 import { TOTPField as TOTPField_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
 import { NotifierTestButton as NotifierTestButton_5b102125cd0edb9f3ea98c621016bfe9 } from '../../../admin/components/NotifierTestButton'
 import { Nav as Nav_4e2fd1f2ddee185304cca245e07e098e } from '../../../admin/components/Nav'
@@ -87,6 +89,8 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/admin/components/ArticleChecklist#ArticleChecklist": ArticleChecklist_2665cb9363bba04248c31cec095477a4,
   "/admin/redirects/ImportCsv#ImportCsv": ImportCsv_7571f35cf87eeb9c4350dcc9681e5a3d,
+  "/admin/components/AuditCells#EntityCell": EntityCell_06098628b3e94fb2ea2c65c6ac7acee2,
+  "/admin/components/AuditCells#ChangedFieldsCell": ChangedFieldsCell_06098628b3e94fb2ea2c65c6ac7acee2,
   "payload-totp/rsc#TOTPField": TOTPField_4eaf6cb33cfb75be01716613e3c9a512,
   "/admin/components/NotifierTestButton#NotifierTestButton": NotifierTestButton_5b102125cd0edb9f3ea98c621016bfe9,
   "/admin/components/Nav#Nav": Nav_4e2fd1f2ddee185304cca245e07e098e,

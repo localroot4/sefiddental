@@ -69,7 +69,10 @@ export const AuditLog: CollectionConfig = {
       type: 'text',
       label: 'مجموعه',
       required: true,
-      admin: { description: 'مجموعه یا تنظیمات.' },
+      admin: {
+        description: 'مجموعه یا تنظیمات.',
+        components: { Cell: '/admin/components/AuditCells#EntityCell' },
+      },
     },
     { name: 'docId', type: 'text', label: 'شناسهٔ سند', admin: { description: 'شناسهٔ سند.' } },
     {
@@ -84,7 +87,10 @@ export const AuditLog: CollectionConfig = {
       type: 'text',
       hasMany: true,
       label: 'فیلدهای تغییرکرده',
-      admin: { description: 'فیلدهای تغییرکرده (بدون مقدار).' },
+      admin: {
+        description: 'فیلدهای تغییرکرده (بدون مقدار).',
+        components: { Cell: '/admin/components/AuditCells#ChangedFieldsCell' },
+      },
     },
     {
       name: 'statusFrom',
