@@ -4,6 +4,7 @@ import { SYSTEM_LINKS } from '@/i18n/fa';
 import { log } from '@/lib/log/logger';
 import { buildPath, PAGE_PATHS } from '@/lib/paths';
 
+import { idOf } from './idOf';
 import { getPublished } from './published';
 
 export interface CatalogService {
@@ -48,9 +49,6 @@ export interface NavTree {
   /** Services of the standalone categories («سایر خدمات»). */
   others: NavLink[];
 }
-
-const idOf = (value: number | { id: number } | null | undefined): number | null =>
-  typeof value === 'object' && value !== null ? value.id : (value ?? null);
 
 /**
  * Published categories by `order`, each with its published services, money services first

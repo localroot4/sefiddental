@@ -12,7 +12,7 @@ type Named = Field & {
   fields?: Field[];
   tabs?: Array<{ name?: string; label?: unknown; fields: Field[] }>;
   hooks?: { beforeValidate?: Array<(args: { value: unknown }) => unknown> };
-  admin?: { description?: unknown };
+  admin?: { description?: unknown; hidden?: boolean };
 };
 
 const find = (fields: readonly Field[], ...path: string[]): Named | undefined => {
@@ -67,6 +67,13 @@ describe('settings globals (H32, phase 6 admin polish)', () => {
         'emergency',
       ].sort(),
     );
+  });
+
+  it('SG2b clinic fields nothing reads are hidden, never removed', () => {
+    const fields = ((Clinic.fields as Named[])[0]?.tabs ?? []).flatMap((tab) => tab.fields);
+    expect(find(fields, 'address', 'district')?.admin?.hidden).toBe(true);
+    expect(find(fields, 'emergency', 'policy')?.admin?.hidden).toBe(true);
+    expect(find(fields, 'address', 'city')?.admin?.hidden).toBeUndefined();
   });
 
   it('SG3 no help text promises a channel «later»', () => {

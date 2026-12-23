@@ -198,6 +198,14 @@ describe('admin copy and navigation (H32, H34)', () => {
     expect(problems).toEqual([]);
   });
 
+  it('AC6b testimonial fields nothing reads are hidden, never removed', () => {
+    const fields = collections.find((c) => c.slug === 'testimonials')?.fields ?? [];
+    for (const name of ['recordedAt', 'durationSeconds']) {
+      const field = fields.find((f) => 'name' in f && f.name === name);
+      expect(field, name).toMatchObject({ admin: { hidden: true } });
+    }
+  });
+
   it('AC7 Payload’s own Persian strings have no Latin word once the overrides apply', () => {
     const merged = merge(fa.translations, PAYLOAD_FA_OVERRIDES);
     const problems: string[] = [];

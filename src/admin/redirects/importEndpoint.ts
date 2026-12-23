@@ -1,9 +1,8 @@
 import { createHash } from 'node:crypto';
 
 import { type PayloadHandler, type PayloadRequest, ValidationError } from 'payload';
-import { totpAccess } from 'payload-totp';
 
-import { hasRole } from '@/access/roles';
+import { verifiedAdmin } from '@/access/verifiedAdmin';
 import { redirectsText } from '@/i18n/fa-redirects';
 import type { getPublishedSlugs } from '@/lib/data/slugs';
 import { readEnv } from '@/lib/env';
@@ -20,7 +19,6 @@ import {
 } from '@/lib/redirects/importCsv';
 
 // Custom endpoints are not wrapped by payload-totp: the check is explicit (as the CSV export).
-const verifiedAdmin = totpAccess(({ req }: { req: PayloadRequest }) => hasRole(req.user, 'admin'));
 
 const MAX_BODY_MB = 4;
 

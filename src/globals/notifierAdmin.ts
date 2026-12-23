@@ -1,7 +1,6 @@
 import type { Endpoint, PayloadRequest } from 'payload';
-import { totpAccess } from 'payload-totp';
 
-import { hasRole } from '@/access/roles';
+import { verifiedAdmin } from '@/access/verifiedAdmin';
 import { adminText, type AdminMessageKey } from '@/i18n/fa-admin';
 import { readEnv, type ServerEnv } from '@/lib/env';
 import { createRateLimiter, type RateLimiter } from '@/lib/http/rateLimit';
@@ -20,8 +19,6 @@ export const needsEnv =
   (has: (env: ServerEnv) => boolean, message: string, read: () => ServerEnv = readEnv) =>
   (value: unknown, { req }: { req: PayloadRequest }): true | string =>
     value !== true || !req.user || has(read()) ? true : message;
-
-const verifiedAdmin = totpAccess(({ req }: { req: PayloadRequest }) => hasRole(req.user, 'admin'));
 
 type Settings = Awaited<ReturnType<typeof readNotifierSettings>>;
 

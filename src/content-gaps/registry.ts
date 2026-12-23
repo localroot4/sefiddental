@@ -2,7 +2,7 @@ import type { CollectionSlug, Payload, Where } from 'payload';
 
 import { MARKER } from '@/fields/validators';
 import { addDaysToKey, zonedDateKey } from '@/lib/jalali';
-import { ADMIN_ROUTE, isGuideKey, PAGE_KEYS } from '@/lib/paths';
+import { ADMIN_ROUTE, GUIDE_KEYS } from '@/lib/paths';
 
 /**
  * Live content gaps for the System status view (spec-data 9.2, 9.3). No stored gap table:
@@ -299,7 +299,7 @@ export const GAP_REGISTRY: readonly GapEntry[] = [
     and: [published, { reviewedBy: { exists: false } }],
   }),
   anyMatch('guides.reviewer', 42, 'missing_content', 'بازبین پزشکی راهنماهای بیمار', 'pages', {
-    and: [{ key: { in: PAGE_KEYS.filter(isGuideKey) } }, { reviewer: { exists: false } }],
+    and: [{ key: { in: GUIDE_KEYS } }, { reviewer: { exists: false } }],
   }),
   // C1: every article, medical or not, publishes only with a reviewer.
   anyMatch('articles.reviewer', 42, 'missing_content', 'بازبین پزشکی مقاله‌ها', 'articles', {

@@ -89,7 +89,7 @@ describe('phase 4 content model (freeze F7, F17; the seeded restoration page)', 
     ).docs[0]!;
     expect(cosmetic.intro).toBeTruthy();
     expect(cosmetic.faqs?.length).toBeGreaterThanOrEqual(3);
-    expect(cosmetic.seo?.title).toBe('دندانپزشکی زیبایی');
+    expect(cosmetic.seo?.title).toBe('دندانپزشکی زیبایی جنوب تهران');
   });
 
   it('CT3 rich text with a marker or a banned word cannot publish; a draft can hold it', async () => {

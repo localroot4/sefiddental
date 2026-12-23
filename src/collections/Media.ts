@@ -10,7 +10,7 @@ import type {
 } from 'payload';
 import { text } from 'payload/shared';
 
-import { hasRole, isStaff } from '@/access/roles';
+import { hasRole, isStaff, updateLiveOrAdmin } from '@/access/roles';
 import { jalaliUpdatedAt, withRules } from '@/fields/factories';
 import { altRule } from '@/fields/validators';
 import { contentHooks } from '@/hooks/compose';
@@ -26,11 +26,6 @@ import { readEnv } from '@/lib/env';
 // Files are public (the site embeds them); documents and the REST list are staff-only.
 const readFilesOrStaff: Access = ({ req, isReadingStaticFile }) =>
   Boolean(isReadingStaticFile) || hasRole(req.user, 'admin', 'editor');
-
-// Editors change live media only: a trashed document is the admin's to restore or delete (UP-9;
-// Payload checks delete access for a move to the trash, never for a restore).
-const updateLiveOrAdmin: Access = ({ req }) =>
-  hasRole(req.user, 'admin') || (hasRole(req.user, 'editor') && { deletedAt: { exists: false } });
 
 const notFound = () => Response.json({ errors: [{ message: 'Not Found' }] }, { status: 404 });
 

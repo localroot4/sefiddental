@@ -373,7 +373,13 @@ export const Clinic: GlobalConfig = {
                   required: true,
                   admin: { description: 'شهر.' },
                 },
-                { name: 'district', type: 'text', label: 'محله', admin: { description: 'محله.' } },
+                // Nothing reads it (nor emergency.policy). Hidden only: the column stays for a rollback.
+                {
+                  name: 'district',
+                  type: 'text',
+                  label: 'محله',
+                  admin: { hidden: true, description: 'محله.' },
+                },
                 {
                   name: 'postalCode',
                   type: 'text',
@@ -534,7 +540,7 @@ export const Clinic: GlobalConfig = {
                   type: 'textarea',
                   label: 'سیاست نوبت فوری',
                   maxLength: 300,
-                  admin: { description: 'سیاست نوبت فوری، بدون وعدهٔ نوبت قطعی.' },
+                  admin: { hidden: true, description: 'سیاست نوبت فوری، بدون وعدهٔ نوبت قطعی.' },
                 },
                 {
                   name: 'nearby24hCenter',

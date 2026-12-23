@@ -580,7 +580,7 @@ export interface Check {
   warning?: string;
 }
 
-const idOf = (value: unknown): unknown =>
+export const idOf = (value: unknown): unknown =>
   typeof value === 'object' && value !== null ? (value as { id?: unknown }).id : value;
 
 /**

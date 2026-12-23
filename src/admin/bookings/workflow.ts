@@ -11,8 +11,8 @@ type Row = Record<string, unknown>;
 
 /**
  * G15 status workflow, after bookingRules (which checked the move and stamped new notes): a
- * staff status change appends a history note with the handler and the time, since editors cannot
- * read the audit log, and closing a request needs a note of the handler's own in the same save.
+ * staff status change appends a history note with the handler's name and the time, since editors can
+ * read neither the audit log nor a colleague's account, and closing a request needs a note of the handler's own in the same save.
  * A request staff create (a phone call) is marked «ثبت دستی» from «ثبت در پنل» (4.11). Writes
  * without a user (the public form, seeding) are left alone.
  */
@@ -52,10 +52,10 @@ export const bookingWorkflow: CollectionBeforeChangeHook = ({
     );
   }
   const history = {
-    text: adminText('admin.workflow.history', {
+    text: `${adminText('admin.workflow.history', {
       from: BOOKING_STATUS_LABELS[from],
       to: BOOKING_STATUS_LABELS[to],
-    }),
+    })} (${(req.user as { name: string }).name})`,
     author: req.user.id,
     at: new Date().toISOString(),
   };

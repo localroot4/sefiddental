@@ -88,8 +88,18 @@ export async function loadSeoHealth(
   const found = new Map<string, Doc[]>();
   for (const collection of read) {
     const config = payload.collections[collection as CollectionSlug].config;
+    // Only what seoProblems and the list read: the dashboard refreshes this every minute.
+    const names = [
+      config.admin?.useAsTitle ?? 'id',
+      'seo',
+      ...seoSpecOf(config.fields).topic.flatMap((t) =>
+        [...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1]),
+      ),
+      ...(collection === 'articles' ? ['authorDoctor', 'reviewer'] : []),
+    ];
     const docs = await payload.find({
       collection: collection as CollectionSlug,
+      select: Object.fromEntries(names.map((name) => [name, true])),
       ...(config.versions?.drafts ? { where: { _status: { equals: 'published' } } } : {}),
       depth: 0,
       pagination: false,
@@ -111,6 +121,7 @@ export async function loadSeoHealth(
           await payload.find({
             collection: 'doctors',
             where: { and: [{ id: { in: doctorIds } }, { _status: { equals: 'published' } }] },
+            select: { slug: true },
             depth: 0,
             pagination: false,
             overrideAccess: true,

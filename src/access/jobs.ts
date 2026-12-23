@@ -1,12 +1,9 @@
 import type { PayloadRequest } from 'payload';
-import { totpAccess } from 'payload-totp';
 
 import { readEnv } from '@/lib/env';
 import { isCronCaller } from '@/lib/http/auth';
 
-import { hasRole } from './roles';
-
-const verifiedAdmin = totpAccess(({ req }) => hasRole(req.user, 'admin'));
+import { verifiedAdmin } from './verifiedAdmin';
 
 /**
  * `jobs.access.run` for Payload's own `/api/payload-jobs/run`: the cron bearer (constant-time

@@ -56,6 +56,16 @@ describe('account recovery without SMTP (SEC-AUTH-3)', () => {
       data: { email: admin.email, password: given },
     });
     expect(login.user?.id).toBe(admin.id);
+    const trace = await payload.find({
+      collection: 'audit-log',
+      where: {
+        and: [{ entitySlug: { equals: 'users' } }, { docId: { equals: String(admin.id) } }],
+      },
+      depth: 0,
+    });
+    expect(trace.docs).toContainEqual(
+      expect.objectContaining({ actorLabel: 'system', changedFields: ['password'] }),
+    );
     await expect(resetAccount(payload, admin.email, 'short')).rejects.toThrow(/refused/);
     // The refused password did not replace the given one.
     await expect(

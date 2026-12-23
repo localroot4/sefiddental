@@ -1,11 +1,10 @@
 import type { CollectionSlug, Where } from 'payload';
 
 import type { DynamicRouteKey } from '@/lib/http/proxyRules';
-import { isGuideKey, normalizePath, PAGE_KEYS } from '@/lib/paths';
+import { GUIDE_KEYS, normalizePath } from '@/lib/paths';
 
+import { idOf } from './idOf';
 import { getPayloadClient } from './payload';
-
-const GUIDE_KEYS = PAGE_KEYS.filter(isGuideKey);
 
 /**
  * Published slugs per Persian dynamic route (proxyRules), in the proxy's normalizePath form, for
@@ -40,12 +39,11 @@ export async function getPublishedSlugs(): Promise<Record<DynamicRouteKey, strin
     pagination: false,
     select: { category: true, tags: true },
   });
-  const idOf = (value: number | { id: number }) => (typeof value === 'object' ? value.id : value);
   // A deleted category leaves its articles with none (ON DELETE SET NULL).
   const categoryIds = [
     ...new Set(used.docs.flatMap((doc) => (doc.category == null ? [] : [idOf(doc.category)]))),
   ];
-  const tagIds = [...new Set(used.docs.flatMap((doc) => (doc.tags ?? []).map(idOf)))];
+  const tagIds = [...new Set(used.docs.flatMap((doc) => (doc.tags ?? []).map((tag) => idOf(tag))))];
   const usedOnly = async (collection: CollectionSlug, ids: number[]) =>
     ids.length > 0 ? slugsOf(collection, { id: { in: ids } }) : [];
   const [services, categories, doctors, guides, articles, articleCategories, tags] =

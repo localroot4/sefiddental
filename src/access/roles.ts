@@ -12,8 +12,6 @@ export function hasRole(user: object | null | undefined, ...roles: Role[]): bool
 export const isAdmin = ({ req }: { req: PayloadRequest }): boolean => hasRole(req.user, 'admin');
 export const isStaff = ({ req }: { req: PayloadRequest }): boolean =>
   hasRole(req.user, 'admin', 'editor');
-/** @public Frozen signature; consumed in wave 2. */
-export const isEditor = ({ req }: { req: PayloadRequest }): boolean => hasRole(req.user, 'editor');
 export const isAdminField: FieldAccess = ({ req }) => hasRole(req.user, 'admin');
 export const isStaffField: FieldAccess = ({ req }) => hasRole(req.user, 'admin', 'editor');
 
@@ -25,6 +23,14 @@ export const trashOnlyForEditors: Access = ({ req, data }) =>
   hasRole(req.user, 'admin') ||
   (hasRole(req.user, 'editor') &&
     Boolean((data as { deletedAt?: unknown } | undefined)?.deletedAt));
+
+/**
+ * Update access of a collection with a trash: editors change live documents only; a trashed one is
+ * the admin's to restore or delete (UP-9; Payload checks delete access for a move to the trash,
+ * never for a restore).
+ */
+export const updateLiveOrAdmin: Access = ({ req }) =>
+  hasRole(req.user, 'admin') || (hasRole(req.user, 'editor') && { deletedAt: { exists: false } });
 
 /** `admin.hidden`: only admins see the entity in the navigation (UI only, spec-data P20). */
 export const hiddenForEditors = ({ user }: { user: object | null | undefined }): boolean =>

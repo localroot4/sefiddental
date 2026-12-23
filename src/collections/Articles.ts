@@ -317,6 +317,12 @@ export const Articles: CollectionConfig = {
       type: 'date',
       label: 'تاریخ انتشار',
       index: true,
+      // No reader waits for the date: a future one would go live at once, first in every list.
+      validate: withRules(date, (value, { data }) =>
+        value && data._status !== 'draft' && Date.parse(String(value)) > Date.now()
+          ? 'تاریخ انتشار در آینده است. این خانه را خالی کنید و برای انتشار در آن زمان، «زمان‌بندی انتشار» را بزنید.'
+          : true,
+      ),
       admin: {
         position: 'sidebar',
         date: { pickerAppearance: 'dayAndTime', timeFormat: 'HH:mm' },

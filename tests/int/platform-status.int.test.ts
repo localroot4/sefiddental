@@ -5,10 +5,11 @@ import { createLocalReq, type Payload } from 'payload';
 import type { ReactElement } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { loadSeoHealth } from '@/admin/seoHealth';
 import type { SystemStatusData } from '@/admin/views/systemStatusData';
 import { ADMIN_ROUTE } from '@/lib/paths';
 
-import { getTestPayload, type StaffUser, staffUsers } from './helpers';
+import { getTestPayload, publishedService, type StaffUser, staffUsers } from './helpers';
 
 vi.mock('next/cache', () => ({ revalidateTag: vi.fn(), unstable_cache: (fn: unknown) => fn }));
 vi.mock('@payloadcms/next/templates', () => ({
@@ -77,5 +78,19 @@ describe('System status view access and contents', () => {
     ]) {
       expect(serialized).not.toContain(secret);
     }
+  });
+
+  it('SV3 SEO health finds a cut title and a short description from the fields it selects', async () => {
+    const { service } = await publishedService(payload);
+    // Past the publish gate, as a document from before a rule.
+    await payload.db.updateOne({
+      collection: 'services',
+      id: service.id,
+      data: { h1: 'عنوان بلند '.repeat(10), seo: { description: 'کوتاه' } },
+    });
+    const report = await loadSeoHealth(payload, ['services']);
+    const item = expect.objectContaining({ id: service.id, title: 'خدمت آزمون' });
+    expect(report.title).toContainEqual(item);
+    expect(report.description).toContainEqual(item);
   });
 });

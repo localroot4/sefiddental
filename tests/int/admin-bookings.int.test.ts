@@ -70,9 +70,23 @@ describe('admin booking workflow (freeze G15)', () => {
     // The bulk answer counts refusals; the reason stays on the record (the toast says why).
     expect(result.errors.map((e) => e.id)).toEqual([rows[2]!.id]);
     expect((await notesOf(rows[0]!.id)).at(-1)).toMatchObject({
-      text: 'وضعیت از «جدید» به «هرزنامه» تغییر کرد.',
+      text: `وضعیت از «جدید» به «هرزنامه» تغییر کرد. (${editor.name})`,
       author: editor.id,
     });
+  });
+
+  it('AC7b bulk spam on a search typed in Persian digits changes the rows the list shows', async () => {
+    const phone = mobile();
+    const row = await booking({ phone });
+    const typed = phone.replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)] as string);
+    const result = await payload.update({
+      collection: 'bookings',
+      where: { or: [{ phoneNational: { like: typed } }, { name: { like: typed } }] },
+      data: { status: 'spam' },
+      user: editor,
+      overrideAccess: false,
+    });
+    expect(result.docs.map((d) => [d.id, d.status])).toEqual([[row.id, 'spam']]);
   });
 
   it('AC8 one-click restore: suspicious to new adds «restored», a history note and an audit row', async () => {
@@ -85,7 +99,9 @@ describe('admin booking workflow (freeze G15)', () => {
       overrideAccess: false,
     });
     expect(restored.flags).toEqual(['honeypot', 'restored']);
-    expect(restored.adminNotes?.at(-1)?.text).toBe('وضعیت از «مشکوک» به «جدید» تغییر کرد.');
+    expect(restored.adminNotes?.at(-1)?.text).toBe(
+      `وضعیت از «مشکوک» به «جدید» تغییر کرد. (${editor.name})`,
+    );
     expect(await auditOf(row.id)).toContainEqual(
       expect.objectContaining({ statusFrom: 'suspicious', statusTo: 'new', actor: editor.id }),
     );
@@ -119,7 +135,7 @@ describe('admin booking workflow (freeze G15)', () => {
     });
     expect(done.adminNotes?.map((n) => [n.text, n.author])).toEqual([
       ['بیمار آمد؛ جرم‌گیری انجام شد.', editor.id],
-      ['وضعیت از «تماس گرفته شد» به «انجام شد» تغییر کرد.', editor.id],
+      [`وضعیت از «تماس گرفته شد» به «انجام شد» تغییر کرد. (${editor.name})`, editor.id],
     ]);
   });
 

@@ -1,7 +1,7 @@
 import type { CollectionConfig, Field } from 'payload';
 import { select } from 'payload/shared';
 
-import { isAdmin, isAdminField, isStaff, isStaffField } from '@/access/roles';
+import { isAdmin, isAdminField, isStaff, isStaffField, updateLiveOrAdmin } from '@/access/roles';
 import { exportBookingsCsv } from '@/admin/bookings/exportEndpoint';
 import { bookingWorkflow, rerankPhone } from '@/admin/bookings/workflow';
 import { BOOKING_GROUP_OPTIONS, withRules } from '@/fields/factories';
@@ -94,7 +94,7 @@ export const Bookings: CollectionConfig = {
     { fields: ['ipHash', 'createdAt'] },
     { fields: ['status', 'createdAt'] },
   ],
-  access: { read: isStaff, create: isStaff, update: isStaff, delete: isAdmin },
+  access: { read: isStaff, create: isStaff, update: updateLiveOrAdmin, delete: isAdmin },
   endpoints: [{ path: '/export', method: 'get', handler: exportBookingsCsv }],
   hooks: {
     beforeOperation: [phoneSearch],
@@ -190,6 +190,7 @@ export const Bookings: CollectionConfig = {
       label: 'شماره',
       required: true,
       index: true,
+      access: { update: isAdminField },
       admin: {
         ...readOnlyField,
         description: 'همان شماره به شکل ۰۹…؛ جست‌وجو با رقم فارسی یا انگلیسی کار می‌کند.',
@@ -334,6 +335,7 @@ export const Bookings: CollectionConfig = {
       options: (['hero', 'block', 'dialog', 'page', 'emergency', 'admin'] as const).map(
         (value) => ({ value, label: M[`admin.formLocation.${value}`] }),
       ),
+      access: { update: isAdminField },
       admin: { description: 'فرمی که درخواست از آن آمد.' },
     },
     {
@@ -464,12 +466,14 @@ export const Bookings: CollectionConfig = {
         (typeof value === 'string' && value.startsWith('/'))
           ? true
           : 'فقط مسیر صفحه، با / شروع شود.',
+      access: { update: isAdminField },
       admin: { ...noFilter, description: 'صفحه‌ای که فرم از آن ارسال شد.' },
     },
     {
       name: 'utm',
       type: 'group',
       label: 'کمپین',
+      access: { update: isAdminField },
       admin: { ...noFilter, description: 'پارامترهای کمپین، اگر بود.' },
       // H34: utm_source and the rest, under Persian names.
       fields: (
@@ -492,6 +496,7 @@ export const Bookings: CollectionConfig = {
         { label: 'دسکتاپ', value: 'desktop' },
         { label: 'نامشخص', value: 'unknown' },
       ],
+      access: { update: isAdminField },
       admin: { description: 'نوع دستگاه (بدون ذخیرهٔ اطلاعات کامل مرورگر).' },
     },
     {

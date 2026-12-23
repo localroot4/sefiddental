@@ -12,8 +12,9 @@ import type {
   Testimonial,
 } from '@/payload-types';
 
-import { isGuideKey, normalizePath, PAGE_KEYS } from '@/lib/paths';
+import { GUIDE_KEYS, normalizePath } from '@/lib/paths';
 
+import { idOf } from './idOf';
 import { getPublished, getPublishedPage, type PublishedDoc } from './published';
 
 /*
@@ -22,8 +23,6 @@ import { getPublished, getPublishedPage, type PublishedDoc } from './published';
  * (a dentist's unpublished service, a guide's unpublished reviewer, a case's unpublished dentist)
  * and skip join fields (published.ts).
  */
-
-const GUIDE_KEYS = PAGE_KEYS.filter(isGuideKey);
 
 /** A populated document when it is published, else null (an id, a draft, a missing document). */
 function published<T extends { _status?: 'draft' | 'published' | null }>(
@@ -163,9 +162,6 @@ export type ArticleCard = PublishedDoc<'articles', typeof CARD>;
 
 const NEWEST = ['-publishedAt', '-createdAt'];
 
-const idOf = (value: number | { id: number }): number =>
-  typeof value === 'object' ? value.id : value;
-
 const cards = (where: Where, limit: number) =>
   getPublished('articles', { where, sort: NEWEST, limit, depth: 1, select: CARD });
 
@@ -250,7 +246,7 @@ export async function getArticleBySlug(param: string): Promise<PublishedArticle 
  */
 export async function getRelatedArticles(article: PublishedArticle): Promise<ArticleCard[]> {
   const notSelf: Where = { id: { not_equals: article.id } };
-  const manual = (article.relatedArticles ?? []).map(idOf);
+  const manual = (article.relatedArticles ?? []).map((row) => idOf(row));
   const tags = article.tags.map((tag) => tag.id);
   // Enough per rule to find two new ones past the picks and the earlier rules' repeats.
   const rule = (where: Where | null) =>

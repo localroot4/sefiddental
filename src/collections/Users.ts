@@ -1,14 +1,60 @@
-import type { Access, CollectionConfig } from 'payload';
+import {
+  type Access,
+  APIError,
+  type CollectionAfterChangeHook,
+  type CollectionBeforeDeleteHook,
+  type CollectionConfig,
+} from 'payload';
 
 import { hasRole, hiddenForEditors, isAdmin, isAdminField, isStaff } from '@/access/roles';
-import { auditCollection, auditForgotPassword, auditLogin, auditLogout } from '@/hooks/audit';
+import { pendingSchedulesOf } from '@/admin/calendar';
+import {
+  auditCollection,
+  auditForgotPassword,
+  auditLogin,
+  auditLogout,
+  writeAudit,
+} from '@/hooks/audit';
 import { firstUserIsAdmin } from '@/hooks/firstUserIsAdmin';
 import { normalizeFields } from '@/hooks/normalize';
 import { enforcePasswordPolicy } from '@/hooks/passwordPolicy';
 import { readEnv } from '@/lib/env';
 
-// Audited: account creation, name, email and role changes, sign-in, sign-out, reset requests.
+// Audited: account creation, name, email, role and password changes, sign-in, sign-out, reset
+// requests.
 const audit = auditCollection({ only: ['name', 'email', 'role'] });
+
+// Payload strips the password and its hash from `doc`, so the stored hash tells that it changed.
+const auditPassword: CollectionAfterChangeHook = async ({ doc, operation, previousDoc, req }) => {
+  if (operation !== 'update') return doc;
+  const stored = await req.payload.db.findOne<{ id: number; hash?: string | null }>({
+    collection: 'users',
+    where: { id: { equals: doc.id } },
+    req,
+  });
+  if (stored?.hash === previousDoc.hash) return doc;
+  await writeAudit(req, {
+    action: 'update',
+    entityType: 'collection',
+    entitySlug: 'users',
+    docId: String(doc.id),
+    docLabel: doc.name,
+    changedFields: ['password'],
+  });
+  return doc;
+};
+
+// A schedule runs as the account that made it: without the account it fails and nothing happens.
+const refuseWithSchedules: CollectionBeforeDeleteHook = async ({ id, req }) => {
+  const pending = await pendingSchedulesOf(req, id);
+  if (pending.length === 0) return;
+  throw new APIError(
+    `این کاربر انتشار زمان‌بندی‌شده دارد و هنوز حذف نمی‌شود: ${pending.join('، ')}. زمان‌بندی هر مورد را در صفحهٔ خودش حذف کنید و با حساب خودتان دوباره بگذارید. بعد کاربر را حذف کنید.`,
+    400,
+    null,
+    true,
+  );
+};
 
 const adminOrSelf: Access = ({ req }) => {
   if (hasRole(req.user, 'admin')) return true;
@@ -50,7 +96,8 @@ export const Users: CollectionConfig = {
     beforeOperation: [enforcePasswordPolicy],
     beforeValidate: [normalizeFields({ names: ['name'] })],
     beforeChange: [firstUserIsAdmin],
-    afterChange: [audit.afterChange],
+    afterChange: [audit.afterChange, auditPassword],
+    beforeDelete: [refuseWithSchedules],
     afterDelete: [audit.afterDelete],
     afterLogin: [auditLogin],
     afterLogout: [auditLogout],

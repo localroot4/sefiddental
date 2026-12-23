@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload';
 
-import { isAdmin, isStaff, trashOnlyForEditors } from './roles';
+import { isAdmin, isStaff, trashOnlyForEditors, updateLiveOrAdmin } from './roles';
 import { SERVER_USER_UPDATE, totpUnlessServerUser } from './totp';
 
 /**
@@ -30,13 +30,13 @@ export function taxonomyAccess(
   );
 }
 
-/** Editorial: editors create, publish and schedule; they only move documents to the trash. */
+/** Editorial: editors create, publish and schedule; they move documents to the trash, admins restore. */
 export function editorialAccess(options: { scheduled?: boolean } = {}): Preset {
   return withSchedule(
     {
       read: isStaff,
       create: isStaff,
-      update: isStaff,
+      update: updateLiveOrAdmin,
       delete: trashOnlyForEditors,
       readVersions: isStaff,
     },

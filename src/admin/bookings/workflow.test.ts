@@ -5,7 +5,7 @@ import { bookingWorkflow } from './workflow';
 
 type Args = Parameters<typeof bookingWorkflow>[0];
 
-const editor = { id: 7, role: 'editor', collection: 'users' };
+const editor = { id: 7, name: 'سارا', role: 'editor', collection: 'users' };
 const earlierNote = {
   id: 'n1',
   text: 'تماس اول؛ پاسخ نداد.',
@@ -27,13 +27,13 @@ function run(
 }
 
 describe('booking status workflow (freeze G15)', () => {
-  it('BK4 a status change appends one history note with the handler and the time', () => {
+  it('BK4 a status change appends one history note with the handler’s name and the time', () => {
     const out = run({ status: 'contacted' }, { status: 'new', adminNotes: [earlierNote] });
     const notes = out.adminNotes as Array<Record<string, unknown>>;
     expect(notes).toHaveLength(2);
     expect(notes[0]).toBe(earlierNote);
     expect(notes[1]).toMatchObject({
-      text: 'وضعیت از «جدید» به «تماس گرفته شد» تغییر کرد.',
+      text: 'وضعیت از «جدید» به «تماس گرفته شد» تغییر کرد. (سارا)',
       author: 7,
       at: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
     });

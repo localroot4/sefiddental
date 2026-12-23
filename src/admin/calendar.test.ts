@@ -79,6 +79,17 @@ describe('editorial calendar (H12, H13)', () => {
     expect(scheduleItems([job(3, { hasError: true })], docs, NOW)).toEqual([]);
   });
 
+  it('CAL4b a failed unpublish stays listed while its document is still published', () => {
+    const failed = (id: number) =>
+      job(id, {
+        hasError: true,
+        input: { type: 'unpublish', doc: { relationTo: 'articles', value: String(id) } },
+      });
+    expect(scheduleItems([failed(3), failed(1)], docs, NOW)).toMatchObject([
+      { kind: 'failed', id: '3', unpublish: true },
+    ]);
+  });
+
   it('CAL5 articles published in the last 30 days; older and future ones are left out', () => {
     const items = publishedItems(
       [

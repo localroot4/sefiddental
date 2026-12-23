@@ -95,6 +95,8 @@ export function isGuideKey(key: string | null | undefined): boolean {
   );
 }
 
+export const GUIDE_KEYS = PAGE_KEYS.filter(isGuideKey);
+
 export interface PathDoc {
   slug?: string | null;
   key?: string | null;

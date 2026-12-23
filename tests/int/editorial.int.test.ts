@@ -473,6 +473,20 @@ describe('editorial publish gate (ED)', () => {
     expect(after._status).toBe('draft');
   });
 
+  it('ED13 a publish date in the future is refused and points to the schedule; a draft may hold it', async () => {
+    const publishedAt = new Date(Date.now() + 86_400_000).toISOString();
+    const [message] = await publish({ ...valid(), publishedAt });
+    expect(message).toMatch(/در آینده است.*«زمان‌بندی انتشار»/);
+    const live = await payload.create({ collection: 'articles', data: valid() as never });
+    // Unpublishing passes: an article that holds such a date still comes off the site.
+    const off = await payload.update({
+      collection: 'articles',
+      id: live.id,
+      data: { _status: 'draft', publishedAt },
+    });
+    expect(off).toMatchObject({ _status: 'draft', publishedAt });
+  });
+
   it('ED11 the save normalizer writes Persian letters and digits in the article body (H9)', async () => {
     const doc = await payload.create({
       collection: 'articles',

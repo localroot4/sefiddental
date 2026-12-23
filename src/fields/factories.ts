@@ -21,6 +21,7 @@ import { persianSlug } from '@/lib/persianSlug';
 import {
   descriptionRule,
   effectiveTitleRule,
+  idOf,
   lexicalNodeRule,
   proseRule,
   publishedDoctorRule,
@@ -419,9 +420,6 @@ function serpPreview(topic: readonly string[], suffix: SuffixKey): UIField {
     },
   };
 }
-
-const idOf = (value: unknown): unknown =>
-  typeof value === 'object' && value !== null ? (value as { id?: unknown }).id : value;
 
 /**
  * H23: a dentist that the public author or reviewer box can show, so only published ones. The

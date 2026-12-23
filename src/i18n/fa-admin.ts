@@ -214,10 +214,6 @@ export const ADMIN_MESSAGES = {
   'admin.gaps.total': '{n} مورد باز',
   'admin.gaps.none': 'کمبود بازی نیست.',
   'admin.gaps.open': 'فهرست کامل در وضعیت سیستم',
-  // Live preview sizes (H10)
-  'admin.preview.mobile': 'موبایل',
-  'admin.preview.tablet': 'تبلت',
-  'admin.preview.desktop': 'دسکتاپ',
   'admin.totp.setup': 'راه‌اندازی ورود دومرحله‌ای',
   'admin.totp.verify': 'ورود دومرحله‌ای',
   'admin.totp.clear': 'پاک کردن',

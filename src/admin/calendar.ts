@@ -1,5 +1,6 @@
-import type { CollectionSlug, Payload } from 'payload';
+import type { CollectionSlug, Payload, PayloadRequest } from 'payload';
 
+import { jalaliDateTime } from '@/admin/dates';
 import { fallbackTitle } from '@/admin/titles';
 import { adminText } from '@/i18n/fa-admin';
 import { type DateKey, zonedDateKey } from '@/lib/jalali';
@@ -7,8 +8,8 @@ import { ADMIN_ROUTE } from '@/lib/paths';
 
 /**
  * The editorial calendar (H12, H13): Payload's own `schedulePublish` jobs plus the articles
- * published lately, grouped by Tehran day. A failed publish stays listed until its document is
- * published, so the block message is never lost.
+ * published lately, grouped by Tehran day. A failed job stays listed until its document is as the
+ * job wanted it, so the block message is never lost.
  */
 export const CALENDAR_PATH = `${ADMIN_ROUTE}/content-calendar`;
 export const DAYS_AHEAD = 60;
@@ -36,7 +37,11 @@ export interface CalendarDay {
 /** The fields of a `payload-jobs` row the calendar reads. */
 export interface JobRow {
   id: number | string;
-  input?: { type?: string | null; doc?: { relationTo: string; value: unknown } | null } | null;
+  input?: {
+    type?: string | null;
+    doc?: { relationTo: string; value: unknown } | null;
+    user?: { value: unknown } | null;
+  } | null;
   waitUntil?: string | null;
   completedAt?: string | null;
   hasError?: boolean | null;
@@ -63,7 +68,7 @@ export function failureMessage(error: unknown): string {
     : adminText('admin.calendar.failedNoMessage');
 }
 
-/** Pending publishes up to 60 days ahead, and failed ones whose document is still unpublished. */
+/** Pending publishes up to 60 days ahead, and failed ones whose document is still as before. */
 export function scheduleItems(
   jobs: readonly JobRow[],
   docs: ReadonlyMap<DocKey, DocInfo>,
@@ -85,7 +90,8 @@ export function scheduleItems(
       unpublish: job.input?.type === 'unpublish',
     };
     if (job.hasError) {
-      return doc.published ? [] : [{ kind: 'failed', ...item, message: failureMessage(job.error) }];
+      const resolved = item.unpublish ? !doc.published : doc.published;
+      return resolved ? [] : [{ kind: 'failed', ...item, message: failureMessage(job.error) }];
     }
     return Date.parse(at) <= horizon ? [{ kind: 'scheduled', ...item }] : [];
   });
@@ -145,6 +151,72 @@ const titleOf = (payload: Payload, collection: string, doc: Record<string, unkno
   return fallbackTitle(String(config?.labels?.singular ?? ''), doc.id as number | string);
 };
 
+/** Title and status of the documents the jobs name. */
+async function docsOf(
+  payload: Payload,
+  jobs: readonly JobRow[],
+  req?: PayloadRequest,
+): Promise<Map<DocKey, DocInfo>> {
+  const ids = new Map<string, string[]>();
+  for (const job of jobs) {
+    if (!job.input?.doc) continue;
+    const { relationTo, value } = job.input.doc;
+    ids.set(relationTo, [...new Set([...(ids.get(relationTo) ?? []), String(value)])]);
+  }
+  const docs = new Map<DocKey, DocInfo>();
+  for (const [collection, list] of ids) {
+    // The latest version: a scheduled document is a draft until the job runs.
+    const found = await payload.find({
+      collection: collection as CollectionSlug,
+      where: { id: { in: list } },
+      draft: true,
+      depth: 0,
+      pagination: false,
+      overrideAccess: true,
+      req,
+    });
+    for (const doc of found.docs as unknown as Array<Record<string, unknown>>) {
+      docs.set(docKey(collection, doc.id), {
+        title: titleOf(payload, collection, doc),
+        published: doc._status === 'published',
+      });
+    }
+  }
+  return docs;
+}
+
+/** The schedules still waiting under one account, as «title» (what, when), soonest first. */
+export async function pendingSchedulesOf(
+  req: PayloadRequest,
+  userId: number | string,
+): Promise<string[]> {
+  const { docs: rows } = await req.payload.find({
+    collection: 'payload-jobs',
+    where: {
+      and: [
+        { taskSlug: { equals: 'schedulePublish' } },
+        { completedAt: { exists: false } },
+        { hasError: { not_equals: true } },
+      ],
+    },
+    depth: 0,
+    pagination: false,
+    sort: 'waitUntil',
+    overrideAccess: true,
+    req,
+  });
+  const jobs = (rows as unknown as JobRow[]).filter(
+    (job) => String(job.input?.user?.value) === String(userId),
+  );
+  const docs = await docsOf(req.payload, jobs, req);
+  return jobs.flatMap(({ input, waitUntil }) => {
+    const doc = input?.doc && docs.get(docKey(input.doc.relationTo, input.doc.value));
+    if (!doc) return [];
+    const what = input.type === 'unpublish' ? 'لغو انتشار' : 'انتشار';
+    return [`«${doc.title}» (${what}، ${jalaliDateTime(waitUntil) ?? 'همین حالا'})`];
+  });
+}
+
 /**
  * Reads the calendar for a viewer who sees `visible` collections (Payload's visible entities),
  * with access overridden: the caller checks the TOTP-verified staff user first.
@@ -166,29 +238,7 @@ export async function loadCalendar(
     })
   ).docs as unknown as JobRow[];
   const seen = jobs.filter((job) => job.input?.doc && visible.includes(job.input.doc.relationTo));
-  const ids = new Map<string, string[]>();
-  for (const job of seen) {
-    const { relationTo, value } = job.input!.doc!;
-    ids.set(relationTo, [...new Set([...(ids.get(relationTo) ?? []), String(value)])]);
-  }
-  const docs = new Map<DocKey, DocInfo>();
-  for (const [collection, list] of ids) {
-    // The latest version: a scheduled document is a draft until the job runs.
-    const found = await payload.find({
-      collection: collection as CollectionSlug,
-      where: { id: { in: list } },
-      draft: true,
-      depth: 0,
-      pagination: false,
-      overrideAccess: true,
-    });
-    for (const doc of found.docs as unknown as Array<Record<string, unknown>>) {
-      docs.set(docKey(collection, doc.id), {
-        title: titleOf(payload, collection, doc),
-        published: doc._status === 'published',
-      });
-    }
-  }
+  const docs = await docsOf(payload, seen);
   if (!visible.includes('articles')) {
     return { items: scheduleItems(seen, docs, now), drafts: [] };
   }

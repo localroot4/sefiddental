@@ -417,4 +417,134 @@ describe('access matrix', () => {
     expect(local.user).toMatchObject({ email });
     expect(local.token).toBeUndefined();
   });
+
+  it('AC15 a trashed document is the admin’s to restore: an editor cannot bring it back', async () => {
+    const quote = await payload.create({
+      collection: 'testimonials',
+      data: { patientLabel: `م. ${unique()}`, type: 'text', quote: 'x', consentConfirmed: true },
+      draft: true,
+    });
+    const article = await payload.create({
+      collection: 'articles',
+      data: { title: `مقاله ${unique()}` },
+      draft: true,
+    });
+    const booking = await payload.create({
+      collection: 'bookings',
+      data: { phone: `0935${String(randomInt(10_000_000)).padStart(7, '0')}` } as never,
+    });
+    for (const [collection, id] of [
+      ['testimonials', quote.id],
+      ['articles', article.id],
+      ['bookings', booking.id],
+    ] as const) {
+      const move = (deletedAt: string | null, user: StaffUser) =>
+        payload.update({
+          collection,
+          id,
+          data: { deletedAt } as never,
+          trash: true,
+          overrideAccess: false,
+          user,
+        });
+      await move(new Date().toISOString(), admin);
+      await expect(move(null, editor), collection).rejects.toMatchObject({ status: 403 });
+      expect(await move(null, admin), collection).toMatchObject({ deletedAt: null });
+    }
+  });
+
+  it('AC16 editors move the callback time, never the searched number or where a request came from', async () => {
+    const phone = `0935${String(randomInt(10_000_000)).padStart(7, '0')}`;
+    const row = await payload.create({
+      collection: 'bookings',
+      data: { phone, formLocation: 'page', sourceUrl: '/نوبت', device: 'mobile' } as never,
+    });
+    const callbackDueAt = '2026-12-24T08:30:00.000Z';
+    const changed = await payload.update({
+      collection: 'bookings',
+      id: row.id,
+      data: {
+        phoneNational: '09350000000',
+        formLocation: 'hero',
+        sourceUrl: '/x',
+        utm: { source: 'x' },
+        device: 'desktop',
+        callbackDueAt,
+      },
+      overrideAccess: false,
+      user: editor,
+    });
+    expect(changed).toMatchObject({
+      phoneNational: row.phoneNational,
+      formLocation: 'page',
+      sourceUrl: '/نوبت',
+      device: 'mobile',
+      callbackDueAt,
+    });
+    expect(changed.utm?.source ?? null).toBeNull();
+  });
+
+  it('AC17 an account with a waiting schedule is not deleted: the refusal names each one', async () => {
+    const { editor: leaving } = await staffUsers(payload);
+    const label = `م. ${unique()}`;
+    const quote = await payload.create({
+      collection: 'testimonials',
+      data: { patientLabel: label, type: 'text', quote: 'x', consentConfirmed: true },
+      draft: true,
+    });
+    const job = await payload.jobs.queue({
+      task: 'schedulePublish',
+      input: {
+        type: 'unpublish',
+        doc: { relationTo: 'testimonials', value: String(quote.id) },
+        user: { relationTo: 'users', value: leaving.id },
+      } as never,
+      waitUntil: new Date('2099-01-01T08:30:00Z'),
+    });
+    const remove = () =>
+      payload.delete({
+        collection: 'users',
+        id: leaving.id,
+        overrideAccess: false,
+        user: admin,
+      });
+    await expect(remove()).rejects.toMatchObject({
+      status: 400,
+      isPublic: true,
+      message: expect.stringContaining(`«${label}» (لغو انتشار، ۱۲ دی ۱۴۷۷، ۱۲:۰۰)`),
+    });
+    await payload.delete({ collection: 'payload-jobs', id: job.id });
+    expect(await remove()).toMatchObject({ id: leaving.id });
+  });
+
+  it('AC18 a password change leaves one audit row that names the field, never a value', async () => {
+    const { editor: colleague } = await staffUsers(payload);
+    const save = (data: Record<string, unknown>) =>
+      payload.update({
+        collection: 'users',
+        id: colleague.id,
+        data,
+        overrideAccess: false,
+        user: admin,
+      });
+    const rows = async () =>
+      (
+        await payload.find({
+          collection: 'audit-log',
+          where: {
+            and: [{ entitySlug: { equals: 'users' } }, { docId: { equals: String(colleague.id) } }],
+          },
+          depth: 0,
+        })
+      ).docs;
+    await save({ name: colleague.name });
+    expect(await rows()).toEqual([]);
+    const password = randomBytes(18).toString('base64url');
+    await save({ password });
+    const written = await rows();
+    expect(written).toEqual([
+      expect.objectContaining({ action: 'update', actor: admin.id, changedFields: ['password'] }),
+    ]);
+    expect(JSON.stringify(written)).not.toContain(password);
+  });
 });

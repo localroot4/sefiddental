@@ -24,7 +24,6 @@ import { toPersianDigits } from '@/lib/persianText';
 import { setupSecret, signInToAdmin, totpCode } from '../helpers/admin';
 import { expectNoA11yViolations } from '../helpers/axe';
 import { isolateClient, pastTimeTrap, uniquePhone } from '../helpers/booking';
-import { requireRoutes } from '../helpers/pending';
 import { captureTemplate, VIEWPORTS, type ViewportName } from '../helpers/screens';
 import { APP_ORIGIN } from '../helpers/servers';
 import { e2eAccounts } from '../helpers/users';
@@ -134,7 +133,6 @@ test('T-AD5 an admin opens the same areas (control for T-AD3)', async ({ page })
 });
 
 test('T-AD6 an admin opens the System status view', async ({ page }) => {
-  requireRoutes('statusView');
   await restoreSession(page, 'admin');
   const response = await page.goto(`${ADMIN_ROUTE}/system-status`);
   expect(response?.status()).toBe(200);
@@ -188,7 +186,6 @@ test.describe('slug change in the admin', () => {
   });
 
   test('T-AD8 the old path answers 301 to the new one through the proxy', async ({ request }) => {
-    requireRoutes('proxyConfig');
     const response = await request.get(encodeURI(oldPath), { maxRedirects: 0 });
     expect(response.status()).toBe(301);
     expect(response.headers().location).toBe(new URL(newPath, APP_ORIGIN).href);
@@ -385,7 +382,7 @@ test('T-AD12 an editor closes a request only with a note; the history note names
   expect(after.status).toBe('done');
   expect(after.adminNotes.map((n) => n.text)).toEqual([
     'بیمار نوبت را لغو نکرد و درمان انجام شد.',
-    'وضعیت از «تماس گرفته شد» به «انجام شد» تغییر کرد.',
+    expect.stringMatching(/^وضعیت از «تماس گرفته شد» به «انجام شد» تغییر کرد\. \(.+\)$/),
   ]);
   expect(after.adminNotes[1]?.author).toBe(after.adminNotes[0]?.author);
 });
@@ -719,7 +716,6 @@ test('T-AD21 an editor reads no English: dashboard, lists, forms, a document eac
   page,
 }) => {
   test.setTimeout(240_000);
-  requireRoutes('contentCalendar');
   await adminAs(page, 'editor');
   await expectPersianOnly(page, 'dashboard');
   for (const slug of EDITOR_COLLECTIONS) {
@@ -787,7 +783,6 @@ test('T-AD21b the sign-in and TOTP setup pages are Persian too', async ({ browse
 test('T-AD22 navigation by daily task; the custom views inside their groups (H32, C12)', async ({
   page,
 }) => {
-  requireRoutes('contentCalendar');
   const groups = () =>
     page
       .locator('.nav-group')
@@ -837,7 +832,6 @@ test('T-AD26 a scheduled publish shows on its day in the calendar, for the edito
   page,
 }) => {
   test.setTimeout(90_000);
-  requireRoutes('contentCalendar');
   await adminAs(page, 'admin');
   const title = `مقالهٔ زمان‌بندی ${faToken()}`;
   const draft = await rest(page, 'POST', '/api/articles?draft=true&depth=0', { title });
@@ -907,7 +901,6 @@ test('T-AD26 a scheduled publish shows on its day in the calendar, for the edito
 test('T-AD27 dashboard order: requests, calendar, SEO health; content gaps for admins only', async ({
   page,
 }) => {
-  requireRoutes('contentCalendar');
   const widgets = () =>
     page
       .locator('section[aria-labelledby]')
@@ -1142,7 +1135,6 @@ test('T-AD32 an editor records an emergency outcome with a note', async ({ page 
 test('T-AD33 axe: the calendar view, the three new widgets, the checklist and the SERP preview', async ({
   page,
 }) => {
-  requireRoutes('contentCalendar');
   await adminAs(page, 'admin');
   for (const id of ['content-calendar-widget', 'seo-health', 'content-gaps-summary']) {
     await expectNoA11yViolations(page, { include: `section[aria-labelledby="${id}"]` });
@@ -1162,7 +1154,6 @@ test('T-AD34 the dashboard, the calendar and an article form at three widths, li
   browser,
 }, testInfo) => {
   test.setTimeout(180_000);
-  requireRoutes('contentCalendar');
   for (const size of Object.keys(VIEWPORTS) as ViewportName[]) {
     for (const theme of ['light', 'dark'] as const) {
       const context = await browser.newContext({

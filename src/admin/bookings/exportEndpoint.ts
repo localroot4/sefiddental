@@ -1,8 +1,7 @@
-import { APIError, type PayloadHandler, type PayloadRequest, type Where } from 'payload';
+import { APIError, type PayloadHandler, type Where } from 'payload';
 import { mergeListSearchAndWhere } from 'payload/shared';
-import { totpAccess } from 'payload-totp';
 
-import { hasRole } from '@/access/roles';
+import { verifiedAdmin } from '@/access/verifiedAdmin';
 import { writeAudit } from '@/hooks/audit';
 import { adminText } from '@/i18n/fa-admin';
 import { formatJalali, formatTimeFa } from '@/lib/jalali';
@@ -11,7 +10,6 @@ import { formatNumberFa, toLatinDigits } from '@/lib/persianText';
 import { bookingsCsv, CSV_MAX_ROWS } from './csv';
 
 // Custom endpoints are not wrapped by payload-totp: the check is explicit (as SystemStatusView).
-const verifiedAdmin = totpAccess(({ req }: { req: PayloadRequest }) => hasRole(req.user, 'admin'));
 
 /** Field paths of a filter, never its values (a phone search is a value). */
 function wherePaths(where: unknown, out = new Set<string>()): string[] {

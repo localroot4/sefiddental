@@ -250,8 +250,8 @@ export function rewritePhoneSearch(where: Where): Where {
   return out;
 }
 
-export const phoneSearch: CollectionBeforeOperationHook = ({ args, operation }) => {
-  if (operation !== 'read') return args;
+// Every operation: «select all» sends the list's search as the `where` of a bulk change.
+export const phoneSearch: CollectionBeforeOperationHook = ({ args }) => {
   const withWhere = args as { where?: Where };
   if (withWhere.where) withWhere.where = rewritePhoneSearch(withWhere.where);
   return args;

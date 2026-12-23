@@ -121,14 +121,18 @@ export const Testimonials: CollectionConfig = {
         description: 'خلاصهٔ گفته‌های ویدیو برای موتور جست‌وجو و کاربران بدون صدا.',
       },
     },
-    dayOnlyDate('recordedAt', 'تاریخ ضبط', 'تاریخ ضبط.'),
+    // Nothing reads recordedAt and durationSeconds. Hidden only: the columns stay for a rollback.
+    {
+      ...dayOnlyDate('recordedAt', 'تاریخ ضبط'),
+      admin: { hidden: true, description: 'تاریخ ضبط.' },
+    },
     {
       name: 'durationSeconds',
       type: 'number',
       label: 'مدت (ثانیه)',
       min: 1,
       max: 600,
-      admin: { description: 'مدت ویدیو به ثانیه.' },
+      admin: { hidden: true, description: 'مدت ویدیو به ثانیه.' },
     },
     {
       name: 'consentConfirmed',

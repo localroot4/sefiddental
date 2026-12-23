@@ -86,6 +86,13 @@ describe('SEO health (H23, H33)', () => {
     expect(calls[1]).toMatchObject({
       where: { and: [{ id: { in: ['7', '8'] } }, { _status: { equals: 'published' } }] },
     });
+    // The dashboard repeats this read every minute: no article body.
+    expect(calls[0]?.select).toEqual({
+      title: true,
+      seo: true,
+      authorDoctor: true,
+      reviewer: true,
+    });
     expect(report).toEqual({
       title: [],
       description: [
