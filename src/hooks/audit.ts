@@ -170,8 +170,9 @@ export interface AuditEntry {
 const AUTOSAVE_MERGE_MS = 10 * 60 * 1000;
 
 /**
- * Writes one audit row; failures are logged, never thrown (the change itself already happened).
- * False when no row was written, for callers that must not go on unaudited (the CSV export).
+ * Writes one audit row. A failure is logged, then thrown inside a transaction: Payload has already
+ * rolled the change back, so its caller must not report success. Outside one the change stands:
+ * false, for callers that must not go on unaudited (the CSV export).
  */
 export async function writeAudit(req: PayloadRequest, entry: AuditEntry): Promise<boolean> {
   if (ctx(req).skipAudit) return true;
@@ -179,6 +180,9 @@ export async function writeAudit(req: PayloadRequest, entry: AuditEntry): Promis
   // The nested Local API calls below clear `req.file` (createLocalReq sets it from their own
   // `file` option), and the outer upload then never unlinks its temp file (UP-2).
   const file = req.file;
+  // Read now: the failing call's rollback deletes it from `req`. A promise of null on SQLite,
+  // which runs without transactions.
+  const inTransaction = Boolean(await req.transactionID);
   try {
     // Autosave flood control: merge into the same actor's recent update row of this document.
     // A status change never merges: its from and to would be lost (C-9).
@@ -244,6 +248,7 @@ export async function writeAudit(req: PayloadRequest, entry: AuditEntry): Promis
       },
       'audit row not written',
     );
+    if (inTransaction) throw err;
     return false;
   } finally {
     req.file = file;

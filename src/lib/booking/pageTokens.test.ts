@@ -41,6 +41,12 @@ describe('pageFormTokens (no-JS booking and emergency pages)', () => {
     expect(verify(fresh!, NOW)).toBe('too-fast');
   });
 
+  it('PT2-SID the renewed token is pre-aged when the old form cookie is gone too', () => {
+    const renewTs = issueTimeToken(K, 'O'.repeat(43), NOW - 25 * 3600_000);
+    const renewed = pageFormTokens({ sid: SID, secrets: [K], nowMs: NOW, ttlMs: TTL, renewTs });
+    expect(verify(renewed!, NOW)).toBe('ok');
+  });
+
   it('PT3 no tokens without a well-formed sid', () => {
     expect(pageFormTokens({ sid: null, secrets: [K], nowMs: NOW, ttlMs: TTL })).toBeNull();
     expect(pageFormTokens({ sid: 'short', secrets: [K], nowMs: NOW, ttlMs: TTL })).toBeNull();

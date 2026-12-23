@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => {
       handleSchedules: vi.fn(),
       run: vi.fn(),
     },
+    find: vi.fn(async () => ({ docs: [] })), // no stuck jobs
     updateGlobal: vi.fn(async () => ({})),
   };
   return { payload };
@@ -90,6 +91,28 @@ describe('GET /api/cron/tick (spec 11.3, freeze decision 6)', () => {
     // The next minute runs again.
     await GET(tick(`Bearer ${SECRET}`));
     expect(mocks.payload.jobs.run).toHaveBeenCalledTimes(2);
+  });
+
+  it('CT5 a tick that fails every minute alerts once per window', async () => {
+    mocks.payload.jobs.run.mockRejectedValue(
+      Object.assign(new Error('database down'), { name: 'QueryError' }),
+    );
+    const { GET } = await import('./route');
+    const { setErrorAlertSink } = await import('@/lib/log/requestError');
+    const sink = vi.fn(async (_alert: unknown) => undefined);
+    setErrorAlertSink(sink);
+    try {
+      expect((await GET(tick(`Bearer ${SECRET}`))).status).toBe(500);
+      expect((await GET(tick(`Bearer ${SECRET}`))).status).toBe(500);
+    } finally {
+      setErrorAlertSink(undefined);
+    }
+    expect(sink).toHaveBeenCalledTimes(1);
+    expect(sink.mock.calls[0]?.[0]).toMatchObject({
+      type: 'error',
+      routePath: '/api/cron/tick',
+      errName: 'QueryError',
+    });
   });
 
   it('CT4 a failing run is recorded (200 characters at most) and answers 500', async () => {

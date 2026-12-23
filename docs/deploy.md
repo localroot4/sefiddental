@@ -341,13 +341,8 @@ Process (set by the host or the image):
 | `NODE_OPTIONS` | `--max-old-space-size=640` on 1 GB | no | Heap limit. Tune after measuring RSS (probe P4). |
 | `NEXT_TELEMETRY_DISABLED` | `1` | no | Next.js telemetry off (build and run). |
 
-Backup job (held with deliverable 9; 2.10):
-
-| Name | Required in production | Secret | Purpose |
-|---|---|---|---|
-| `BACKUP_S3_BUCKET` | for the backup job | no | Private bucket for database dumps. |
-| `BACKUP_S3_ACCESS_KEY_ID` | for the backup job | yes | Access key of the backup bucket only. |
-| `BACKUP_S3_SECRET_ACCESS_KEY` | for the backup job | yes | Secret key of the backup bucket only. |
+The backup reads no variable of the app. Its off-site copy needs the GitHub
+repository variable `BACKUP_AGE_RECIPIENT` (3.6).
 
 Never in production: `PROXY_CONFIG_TTL_MS`, `FORM_SESSION_RATE_LIMIT`, `INT_DATABASE_URL`,
 `E2E_DATABASE_URL`, `E2E_PORT`, `PW_CHROMIUM_EXECUTABLE`, `CHROME_PATH`,
@@ -688,9 +683,12 @@ queued jobs, then records the run for the status view.
 - 200: JSON `{ ranJobs, failed, remaining, scheduled, durationMs }`.
 - 401 without the bearer. 500 when a run fails (log line `cron_tick_failed`).
 - 503 while maintenance mode is on: scheduled publishing and jobs wait.
-- Overlapping ticks in one process share the running tick. Two releases that
-  tick together during a switch are safe: Payload marks a running job as
-  processing, and scheduled publishing is idempotent.
+- Overlapping ticks in one process share the running tick. Run one app process:
+  two that tick in the same instant can pick the same job and send a
+  notification twice. Scheduled publishing is idempotent. A release switch
+  stops the old process before the new one starts.
+- A job whose process died is freed after 15 minutes and runs again, five times
+  at most.
 
 Call the loopback origin, not the public one: no router, no TLS, no rate
 limit, and it keeps working during DNS changes.
@@ -743,51 +741,25 @@ Local disk (C1 or a VPS):
 
 ### 2.10 Backups
 
-- Every night at 23:30 UTC (03:00 Tehran; Tehran is UTC+03:30 all year):
-  `pg_dump` of production in custom format to the private bucket
-  `BACKUP_S3_BUCKET`, kept 14 days.
-- Plus the platform's own database backups (Liara Silver: daily, 7 days).
-- Media: with S3, the bucket is the store of record; deliverable 9 decides
-  between bucket versioning and a nightly copy. With local disk, archive
-  `MEDIA_DIR` to the backup bucket in the same job.
-- The job itself is held with deliverable 9 (in the image or the host
-  crontab). Its contract is the commands below.
-- The `pg_dump` major version must equal the server major: `pg_dump` refuses
-  to dump a newer server.
-
-S3 client: rclone, configured from the environment only (no config file):
-
-```sh
-export RCLONE_CONFIG_BACKUP_TYPE=s3
-export RCLONE_CONFIG_BACKUP_PROVIDER=Other
-export RCLONE_CONFIG_BACKUP_ENDPOINT="$S3_ENDPOINT"
-export RCLONE_CONFIG_BACKUP_ACCESS_KEY_ID="$BACKUP_S3_ACCESS_KEY_ID"
-export RCLONE_CONFIG_BACKUP_SECRET_ACCESS_KEY="$BACKUP_S3_SECRET_ACCESS_KEY"
-```
-
-Nightly job:
-
-```sh
-set -eu
-stamp="$(date -u +%Y%m%dT%H%MZ)"
-file="/tmp/sefid-$stamp.dump"
-pg_dump --format=custom --no-owner --no-privileges --dbname="$DATABASE_URL" --file="$file"
-pg_restore --list "$file" > /dev/null
-rclone copyto "$file" "backup:$BACKUP_S3_BUCKET/db/sefid-$stamp.dump"
-rclone delete --min-age 14d "backup:$BACKUP_S3_BUCKET/db/"
-rm -f "$file"
-```
-
-- `set -eu` stops at the first failure, so the 14-day cleanup never runs after
-  a failed dump.
-- `pg_restore --list` proves the file is a readable archive. It does not prove
-  the data restores: run a test restore once a month (section 6, steps 3 to 7,
-  into a scratch database). On the VPS the action `restore-check` runs it (3.6).
-- A failed job must alert the admin. On the VPS the workflow "Watch" opens an
-  issue when the newest nightly dump is older than 26 h or the last run failed
-  (3.6).
-- On a shared machine, put the password in `~/.pgpass` instead of the URL: a
-  URL argument shows in the process list.
+- Every night at 23:30 UTC (03:00 Tehran; Tehran is UTC+03:30 all year) the
+  timer `sefid-backup.timer` runs `sefid-backup` on the server: a `pg_dump` in
+  custom format, checked with `pg_restore --list`, and a tar of the media
+  folder, in `/var/backups/sefid`, kept 14 days.
+- Every `deploy` takes a dump before the migrations; the action `backup` takes
+  a full backup now.
+- Every night at 01:23 UTC the action `offsite-backup` runs `sefid-offsite`:
+  the newest nightly dump, encrypted with age to the owner's key, becomes a
+  GitHub artifact kept 14 days. It holds no media; the provider's VM snapshot
+  does.
+- `pg_restore --list` proves that the file is a readable archive, not that the
+  data restores: the action `restore-check` runs a real restore into a scratch
+  database.
+- The workflow "Watch" opens an issue when the newest nightly dump is older
+  than 26 h or the last run failed.
+- Details, limits and the owner's key: 3.6. Restore: section 6.
+- On any other host the same contract holds: a nightly dump and the media, 14
+  days, a copy off the machine, an alert when a run fails. The `pg_dump` major
+  version must equal the server major.
 
 ### 2.11 Logs
 
@@ -1585,13 +1557,8 @@ Steps:
    pg_dump --format=custom --no-owner --no-privileges --dbname="$DATABASE_URL" --file="pre-restore-$(date -u +%Y%m%dT%H%MZ).dump"
    ```
 
-3. Choose the dump: the newest one taken before the incident. Set the rclone
-   variables of 2.10, then:
-
-   ```sh
-   rclone lsl "backup:$BACKUP_S3_BUCKET/db/"
-   rclone copyto "backup:$BACKUP_S3_BUCKET/db/<file>.dump" restore.dump
-   ```
+3. Choose the dump: the newest one taken before the incident. Copy it from the
+   place where that host keeps its backups to `restore.dump`.
 
 4. Check that the file is a readable archive:
 

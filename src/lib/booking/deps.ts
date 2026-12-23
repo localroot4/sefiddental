@@ -7,6 +7,7 @@ import { getPayloadClient } from '@/lib/data/payload';
 import { colTag } from '@/lib/data/tags';
 import { readEnv } from '@/lib/env';
 import { incrementEventDaily } from '@/lib/events/increment';
+import { alertCaughtError } from '@/lib/http/caughtError';
 import { createRateLimiter } from '@/lib/http/rateLimit';
 import { log } from '@/lib/log/logger';
 import { notifier } from '@/lib/notify';
@@ -71,6 +72,7 @@ const common: FormHandlerDeps = {
   },
   notify: (event) => notifier.notify(event),
   countEvent: async (row) => incrementEventDaily(await getPayloadClient(), row),
+  alertError: alertCaughtError,
   defer: after,
   // shortcut: one in-memory window for both routes in this process; move the cap to the
   // database or nginx limit_req when the app runs as several instances.

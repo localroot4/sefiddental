@@ -9,7 +9,7 @@ this file in the same commit.
 | Layer | Choice | Notes |
 |---|---|---|
 | Framework | Next.js 16.4.6 with React 19.3.0, App Router, TypeScript 5.9.3 strict, on Node.js 22 (22.23.4 or later) | Server components by default; client islands only where behaviour needs JavaScript. TypeScript 5.9.3 is the version verified with Payload 3.92.0 and the lint toolchain |
-| CMS | Payload CMS 3.92.0 inside the same Next.js app, admin at `/giris` (`ADMIN_ROUTE` in `src/lib/paths.ts`; `/admin` is an ordinary 404), locale `fa`, RTL | Collections, drafts and versions, scheduled publish, access control, media with sharp, live preview |
+| CMS | Payload CMS 3.92.0 inside the same Next.js app, admin at `/giris` (`ADMIN_ROUTE` in `src/lib/paths.ts`; `/admin` is an ordinary 404), locale `fa`, RTL | Collections, drafts and versions, scheduled publish, access control, media with sharp |
 | Database | PostgreSQL (Payload Postgres adapter) on a PaaS or a VPS; Payload's SQLite adapter on cPanel paths (C2) | The data model is identical; the adapter is an environment setting, and the confirmed hosting path (section 2) sets it |
 | Styling | Tailwind CSS 4.3.3 with `@theme` tokens from `design/tokens.css`; the few scene and niche styles are in `src/app/globals.css` | one token file, no ad-hoc colors |
 | UI motion | CSS transitions on transform and opacity with the motion tokens of `design/tokens.css`; native `<dialog>`, `<details>` and the Popover API | no motion library (phase 4: the JavaScript headroom, 10 KiB on content pages and 19.5 KiB on home, leaves no room for one); zero motion under `prefers-reduced-motion` |
@@ -203,7 +203,8 @@ run on release; the previous release is kept for one-command rollback.
 Globals: `clinic` (name, NAP with the coordinates as two number fields
 `address.lat` and `address.lng`, phones, socials, hours with holiday
 overrides, legal: license and supervisor), `seo-defaults`, `features`
-(financing toggles, emergency, intro, analytics id, quality tier override),
+(financing toggles, emergency, analytics id; the hidden columns of the
+removed intro and quality tiers stay for a rollback),
 `notifier` (drivers and test action), `system-state` (the last cron run for
 the status view; hidden, admin read only, no versions, not seeded).
 
@@ -217,7 +218,9 @@ Phase 3 changes to this model (the configs in `src/collections/` and
   approved); publishing stays separate. `articles.contentUpdatedAt` feeds
   `dateModified`, because Payload's own `updatedAt` moves on every autosave.
 - `audit-log` records who changed what, because Payload versions keep no
-  user. It is written by hooks only and is read only for admins.
+  user. It is written by hooks only and is read only for admins. On
+  PostgreSQL a row that cannot be written fails the change it describes,
+  because both share one transaction.
 - `system-state` exists so the status view can show the last cron run
   (section 9).
 - Coordinates are two `number` fields, not Payload's `point` field: `point`
@@ -243,6 +246,9 @@ with zod; the forms also work as plain HTML posts.
 3. Persist, then notify through `Notifier` (interface) with drivers `log`,
    `mail`, `telegram` (later), `farapayamak` (later); retries through a
    lightweight queue (database-backed job table processed by a cron route).
+   The queueing runs after the answer, so its timing does not show how the
+   request was classified. A restart waits for it; a crash in that moment
+   leaves the booking in the admin list without a notification.
 4. Respond with the success state and the computed callback line.
 5. Admin: bookings ordered by urgency, click-to-call, status workflow,
    notes, "callback due" view, suspicious list with one-click restore,
@@ -290,9 +296,8 @@ with zod; the forms also work as plain HTML posts.
   sources. Formatting and row ids are left out, so a re-save of the same
   content keeps the approval. The other validators stay: title and
   description length, Persian slug, cover alt.
-- Sources gates: guides and articles keep theirs. The services gate (H25)
-  is held until the wave 1b copy adds sources (`src/collections/Services.ts`
-  carries the `shortcut:` comment with the line to add).
+- Sources gates: guides, articles and medical services need at least one
+  source to publish (`sourcesRule`).
 
 ## 7. Performance
 
@@ -319,10 +324,11 @@ with zod; the forms also work as plain HTML posts.
 
 - HTTPS and HSTS; CSP with a per-request nonce plus `'strict-dynamic'` on
   every public page (section 3) and on the admin, and hashes for static
-  inline scripts (the theme script now, the intro script in phase 7); outside
+  inline scripts (the theme script); outside
   development, public pages never allow `unsafe-inline` or `unsafe-eval`.
   `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`,
-  `X-Frame-Options: DENY` except Payload live preview.
+  `X-Frame-Options: DENY`; `SAMEORIGIN` only while Next's draft cookie is
+  set, which nothing sets today (the site has no live preview).
 - Admin CSP (phase 3 change): `style-src` keeps `'unsafe-inline'`, because
   Payload renders inline styles and exposes no nonce for them. Scripts follow
   the public rule (nonce, no `unsafe-eval`). The admin policy enforces; a
@@ -392,11 +398,17 @@ with zod; the forms also work as plain HTML posts.
   runs Payload's schedules and job queue (scheduled publish now, the
   notifier retries of section 5 later, at most 20 jobs per tick) and records
   the run in the `system-state` global, which the status view shows as the
-  last cron run. `docs/deploy.md` has the host cron setup.
+  last cron run. `docs/deploy.md` has the host cron setup. A job left
+  `processing` for 15 minutes belongs to a process that died: the tick
+  frees it, and marks it failed after five tries. A message that went out
+  just before the crash is then sent again.
 - Error notifications through the Notifier, deduplicated per signature per
-  hour.
-- Backups: nightly PostgreSQL dump to object storage with 14-day retention
-  plus the platform's own backups; restore runbook.
+  hour: uncaught errors, and the failures the booking, emergency and cron
+  routes answer themselves (name and driver code only). A database that is
+  down cannot queue an alert; only the `error_alert` log line remains.
+- Backups: a nightly PostgreSQL dump and media archive on the server, kept 14
+  days, and a daily encrypted copy of the dump off the server; restore runbook
+  (`docs/deploy.md` 3.6 and 6).
 - Maintenance mode: `MAINTENANCE_MODE=on` makes the app answer public
   requests with a branded static 503 (`docs/deploy.md` 2.12). The same page,
   written to `public/maintenance.html` at build, lets the platform or
@@ -406,8 +418,8 @@ with zod; the forms also work as plain HTML posts.
 
 - Vitest: slug utility, digit and phone normalization, booking validation
   and limits, duplicate handling, redirects, schema builders, hours state
-  and callback copy, quality tier selection logic.
-- Playwright: home loads and intro skips, booking happy and error paths
+  and callback copy.
+- Playwright: home loads, booking happy and error paths
   (booking page, dialog, the home hero card and the home booking block),
   the home HTML contains no token, emergency gate, drawer, theme
   toggle, compare slider keyboard use, article page; screenshots at
@@ -419,7 +431,7 @@ with zod; the forms also work as plain HTML posts.
 ## 11. Local development
 
 `npm run dev` (Next.js with Payload), local PostgreSQL (Docker or the
-platform's dev database), `npm run build && npm start` for production
+platform's dev database), `npm run build && npm run start:standalone` for production
 checks, Playwright with the preinstalled Chromium in cloud sessions
 (`PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium-1194/chrome-linux/chrome`,
 never `playwright install` there; README "Tests"). Seeders import

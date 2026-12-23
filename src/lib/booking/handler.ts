@@ -7,6 +7,7 @@ import { callbackDueAt, type BookingStatus } from '@/hooks/booking';
 import { checkFetchOrigin, FORM_COOKIE, sidHash, verifyFormTokens } from '@/lib/formTokens';
 import { hoursClock, hoursState, type ClinicHours, type HoursOptions } from '@/lib/hoursState';
 import { readTextCapped } from '@/lib/http/body';
+import { errorFields } from '@/lib/http/caughtError';
 import { clientIpFrom, hashIp } from '@/lib/http/clientIp';
 import { FLASH_COOKIE, FLASH_COOKIE_OPTIONS, sealFlash, type Flash } from '@/lib/http/flash';
 import type { RateLimiter } from '@/lib/http/rateLimit';
@@ -130,6 +131,8 @@ export interface FormHandlerDeps {
   notify: (event: NotifyEvent) => Promise<void>;
   /** First-party counter row (freeze G8): the no-JS success, which sends no beacon. */
   countEvent: (row: EventRow) => Promise<void>;
+  /** Alerts about an error this handler answers itself (alertCaughtError). */
+  alertError: (error: unknown, request: Request) => void;
   /** Runs work after the answer is sent (next/server `after`); notify and countEvent go here. */
   defer: (work: () => Promise<void>) => void;
   /** One window shared by both form routes (FORM_PROCESS_LIMIT); key 'all'. */
@@ -514,6 +517,8 @@ function createFormHandler<R extends BookingRequest | EmergencyRequest>(
 
       // Persisted above; notify and count after the answer, so its timing does not show how the
       // request was classified (S4). A failure there never loses or rolls back the row.
+      // shortcut: a crash in between leaves the row unannounced (a restart waits for this work);
+      // mark notified rows in a column and sweep them in the cron tick if crashes ever matter.
       deps.defer(async () => {
         if (outcome.kind === 'stored' && outcome.status === 'new') {
           await safely(log, 'notify_failed', () =>
@@ -555,6 +560,7 @@ function createFormHandler<R extends BookingRequest | EmergencyRequest>(
         : redirect(successPage, { outcome: 'success', callback: callback ?? undefined, masked });
     } catch (error) {
       log.error({ msg: 'form_error', ...errorFields(error) });
+      deps.alertError(error, request);
       if (wantsJson) return json(500, { ok: false, error: 'server', requestId: reqId ?? null });
       try {
         return redirect(formPage, { outcome: 'server', ...kept() });
@@ -600,22 +606,6 @@ async function safely(
   } catch (error) {
     log.error({ msg, ...errorFields(error) });
   }
-}
-
-/**
- * What a log line may say about an error: its name and the driver's code. A failed query's
- * message, stack and params carry the bound values, a name or a note among them (S3). A class
- * that keeps the name 'Error' (DrizzleQueryError) is named by its constructor; the server bundle
- * is not minified (next.config serverMinification: false).
- */
-function errorFields(error: unknown): { errName: string; code?: string | number } {
-  const own = error as { name?: unknown; code?: unknown; cause?: { code?: unknown } } | null;
-  const code = own?.cause?.code ?? own?.code;
-  const name = typeof own?.name === 'string' ? own.name : typeof error;
-  return {
-    errName: name === 'Error' && error instanceof Error ? error.constructor.name : name,
-    ...(typeof code === 'string' || typeof code === 'number' ? { code } : {}),
-  };
 }
 
 /** One cookie's value from a Cookie header. */

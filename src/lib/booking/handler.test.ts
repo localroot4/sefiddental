@@ -158,6 +158,7 @@ function setup(
   const store = memoryStore(over.latencyMs);
   const notified: NotifyEvent[] = [];
   const counted: unknown[] = [];
+  const alerted: unknown[] = [];
   const lines: string[] = [];
   const base = createLogger(
     { logLevel: 'debug', gitSha: 'test', nodeEnv: 'test' },
@@ -195,6 +196,7 @@ function setup(
     loadHours: vi.fn(async () => ({ hours: HOURS, options: { callbackMinutes: 10 } })),
     notify,
     countEvent: async (row: unknown) => void counted.push(row),
+    alertError: (error: unknown) => void alerted.push(error),
     defer: (work: () => Promise<void>) => void deferred.push(work),
     limiter: createRateLimiter({
       ...FORM_PROCESS_LIMIT,
@@ -224,6 +226,7 @@ function setup(
     notified,
     notify,
     counted,
+    alerted,
     lines,
     raw,
     deps,
@@ -969,6 +972,36 @@ describe('POST /api/booking handler', () => {
     const line = t.lines.find((l) => l.includes('form_error')) ?? '';
     expect(line).toContain('req-test-0001');
     expect(line).not.toMatch(/912/);
+  });
+
+  it.each(['booking', 'emergency'] as const)(
+    'BH-ALERT a caught %s failure alerts once; a stored or a refused request never does',
+    async (form) => {
+      const t = setup();
+      const fields = form === 'emergency' ? { triage: 'swelling' } : undefined;
+      await t[form](post(NOW, { fields }));
+      await t[form](post(NOW, { fields: { ...fields, phone: '' } }));
+      expect(t.alerted).toEqual([]);
+      const down = new Error('db down');
+      t.store.countFromIp = async () => {
+        throw down;
+      };
+      expect((await t[form](post(NOW, { fields }))).status).toBe(500);
+      expect(t.alerted).toEqual([down]);
+    },
+  );
+
+  it('BH-OLD-TAB a tab open for days without its cookie gets the 419, never «مشکوک»', async () => {
+    const t = setup();
+    const old = { tokenAgeMs: 25 * HOUR, headers: { cookie: '' } };
+    const js = await t.booking(post(NOW, old));
+    expect(js.status).toBe(419);
+    const plain = await t.booking(post(NOW, { ...old, json: false }));
+    expect(flashOf(plain)).toMatchObject({ outcome: 'expired', renewTs: expect.any(String) });
+    expect(t.store.rows).toHaveLength(0);
+    // Inside the TTL the missing cookie is still a bot's mark.
+    await t.booking(post(NOW, { ...old, tokenAgeMs: 10 * 60_000 }));
+    expect(t.store.rows[0]).toMatchObject({ status: 'suspicious', flags: ['bad_token'] });
   });
 
   it('BH-LOG every outcome logs the request id and never a phone, name or note', async () => {

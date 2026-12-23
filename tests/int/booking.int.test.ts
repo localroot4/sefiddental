@@ -72,6 +72,7 @@ function harness(start = Date.now()) {
     loadHours: async () => ({ hours: HOURS, options: { callbackMinutes: 10 } }),
     notify: vi.fn(async (event: NotifyEvent) => void notified.push(event)),
     countEvent: async () => undefined,
+    alertError: () => undefined,
     defer: (work: () => Promise<void>) => void deferred.push(work),
     limiter: createRateLimiter({ ...FORM_PROCESS_LIMIT, maxKeys: 1 }),
     logger: createLogger(

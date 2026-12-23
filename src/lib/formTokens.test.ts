@@ -65,6 +65,15 @@ describe('formTokens table K', () => {
     expect(verify({ cookieSid: 'short' })).toBe('invalid');
   });
 
+  it('K7-OLD a tab open for days whose cookie is gone or replaced is expired, not invalid', () => {
+    const nowMs = ISSUED + 25 * 3600_000;
+    expect(verify({ cookieSid: undefined, nowMs })).toBe('expired');
+    expect(verify({ cookieSid: OTHER_SID, nowMs })).toBe('expired');
+    // Inside the TTL a token without its cookie stays a bot's mark.
+    expect(verify({ cookieSid: undefined, nowMs: ISSUED + TTL_MS })).toBe('invalid');
+    expect(verify({ cookieSid: OTHER_SID, nowMs: ISSUED + TTL_MS })).toBe('invalid');
+  });
+
   it('K8 issue time edited in ts, MAC unchanged', () => {
     const ts = issueTimeToken(K, SID, ISSUED);
     const [, t36, signature] = ts.split('.');

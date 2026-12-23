@@ -82,14 +82,6 @@ export default buildConfig({
         },
       },
     },
-    // H10: the three QA widths; collections set their own preview URL (fields/factories.ts).
-    livePreview: {
-      breakpoints: [
-        { name: 'mobile', label: adminText('admin.preview.mobile'), width: 390, height: 844 },
-        { name: 'tablet', label: adminText('admin.preview.tablet'), width: 820, height: 1180 },
-        { name: 'desktop', label: adminText('admin.preview.desktop'), width: 1440, height: 900 },
-      ],
-    },
     timezones: {
       supportedTimezones: [{ label: 'تهران', value: 'Asia/Tehran' }],
       defaultTimezone: 'Asia/Tehran',
@@ -131,11 +123,17 @@ export default buildConfig({
         email: nodemailerAdapter({
           defaultFromAddress: env.smtp.from,
           defaultFromName: 'کلینیک دندانپزشکی سفید',
+          // Else a silent mail host holds the boot, and every page with it, for 30 s.
+          skipVerify: true,
           transportOptions: {
             host: env.smtp.host,
             port: env.smtp.port,
             secure: env.smtp.port === 465,
             auth: env.smtp.user ? { user: env.smtp.user, pass: env.smtp.pass } : undefined,
+            // Nodemailer's own socket limit is 10 minutes: one send could hold the cron tick.
+            connectionTimeout: 10_000,
+            greetingTimeout: 10_000,
+            socketTimeout: 20_000,
           },
         }),
       }

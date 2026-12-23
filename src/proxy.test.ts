@@ -292,7 +292,7 @@ describe('proxy', () => {
     expect(own.status).not.toBe(301);
   });
 
-  it('PX10 booking and emergency pages get the form cookie and the sid header once', async () => {
+  it('PX10 booking and emergency pages set the form cookie on every view, and the sid header', async () => {
     const { proxy } = await loadProxy();
     const fresh = await proxy(
       new NextRequest(`http://localhost${encodeURI('/رزرو-نوبت')}`, {
@@ -315,7 +315,10 @@ describe('proxy', () => {
       ev,
     );
     expect(again.headers.get('x-middleware-request-x-sefid-form-sid')).toBe(known);
-    expect(again.headers.get('set-cookie')).toBeNull();
+    // The same sid with a new Max-Age: the cookie must outlive the token this view renders.
+    const renewed = again.headers.get('set-cookie') ?? '';
+    expect(renewed).toContain(`__Host-sefid-form=${known}`);
+    expect(renewed).toContain('Max-Age=86400');
 
     const home = await proxy(
       new NextRequest('http://localhost/', { headers: { 'x-sefid-form-sid': 'forged' } }),

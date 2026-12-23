@@ -7,6 +7,7 @@ import { randomInt } from 'node:crypto';
 import type { BrowserContext, Page, TestInfo } from '@playwright/test';
 
 import { QA_CLOCK_HEADER } from '@/lib/hoursState';
+import { maskPhone } from '@/lib/phone';
 
 const hex16 = () => randomInt(0x10000).toString(16);
 
@@ -117,7 +118,7 @@ export function countBookingPosts(page: Page): () => number {
 }
 
 /** «۰۹۹۹ *** ۱۲۳۴», the masked number the success state shows for a national mobile number. */
-export { maskNational as maskedPhone } from '@/components/booking/phoneInput';
+export const maskedPhone = (national: string) => maskPhone(`+98${national.slice(1)}`);
 
 /**
  * Runs `press` (a no-JS submit) and waits for the page the 303 lands on: the GET navigation to

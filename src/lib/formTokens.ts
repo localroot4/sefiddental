@@ -98,6 +98,15 @@ function signedIssueTime(secrets: readonly string[], sid: string, ts: string): n
   return valid ? Number.parseInt(t36, 36) : null;
 }
 
+/**
+ * Whether a time token says it is older than `ttlMs`, its MAC unchecked: a forged old time only
+ * earns the 419 answer, never a stored row.
+ */
+export function claimsExpired(ts: string, nowMs: number, ttlMs: number): boolean {
+  const t36 = TIME_TOKEN.exec(ts)?.[1];
+  return t36 !== undefined && nowMs - Number.parseInt(t36, 36) > ttlMs;
+}
+
 export function verifyFormTokens(input: {
   secrets: readonly string[];
   cookieSid: string | undefined;
@@ -116,9 +125,13 @@ export function verifyFormTokens(input: {
 
   // A form rendered without tokens (no-JS home form): not stored, re-rendered with its values.
   if (!csrf && !ts) return { status: 'missing' };
-  if (!isWellFormedSid(cookieSid) || !csrf || !ts || !CSRF.test(csrf)) return { status: 'invalid' };
-  if (!secrets.some((secret) => sameString(csrfFor(secret, cookieSid), csrf))) {
-    return { status: 'invalid' };
+  if (!csrf || !ts || !CSRF.test(csrf)) return { status: 'invalid' };
+  if (
+    !isWellFormedSid(cookieSid) ||
+    !secrets.some((secret) => sameString(csrfFor(secret, cookieSid), csrf))
+  ) {
+    // A tab left open for days outlives its cookie: that patient gets the 419, not «مشکوک».
+    return { status: claimsExpired(ts, nowMs, ttlMs) ? 'expired' : 'invalid' };
   }
 
   const issuedAt = signedIssueTime(secrets, cookieSid, ts);

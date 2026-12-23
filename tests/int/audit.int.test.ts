@@ -1,5 +1,7 @@
-import type { Payload } from 'payload';
+import type { Payload, PayloadRequest } from 'payload';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+
+import { writeAudit } from '@/hooks/audit';
 
 import { getTestPayload, type StaffUser, staffUsers, unique } from './helpers';
 
@@ -132,6 +134,46 @@ describe('audit log (spec-data 4.1, 6.5)', () => {
       ['new', 'contacted', editor.id],
       ['contacted', 'scheduled', editor.id],
     ]);
+  });
+
+  it('AD6 a failed audit row never reports a change the transaction rolled back', async () => {
+    const down = new Error('audit table down');
+    const create = payload.db.create;
+    // SQLite runs without transactions: the change stands and the call succeeds. On PostgreSQL
+    // (CI) the change is rolled back, so the call must fail.
+    const title = `برچسب ${unique()}`;
+    const spy = vi.spyOn(payload.db, 'create').mockImplementation(async (args) => {
+      if (args.collection === 'audit-log') throw down;
+      return create.call(payload.db, args);
+    });
+    let reported: boolean;
+    try {
+      reported = await payload
+        .create({ collection: 'tags', data: { title } as never, user: admin })
+        .then(
+          () => true,
+          () => false,
+        );
+    } finally {
+      spy.mockRestore();
+    }
+    const { totalDocs } = await payload.count({
+      collection: 'tags',
+      where: { title: { equals: title } },
+    });
+    expect(totalDocs).toBe(reported ? 1 : 0);
+
+    // The same rule without a database: thrown in a transaction, false outside one.
+    const failing = (transactionID?: string) =>
+      ({
+        headers: new Headers(),
+        context: {},
+        transactionID,
+        payload: { create: async () => Promise.reject(down) },
+      }) as unknown as PayloadRequest;
+    const entry = { action: 'create', entityType: 'collection', entitySlug: 'tags' } as const;
+    await expect(writeAudit(failing('t1'), entry)).rejects.toBe(down);
+    await expect(writeAudit(failing(), entry)).resolves.toBe(false);
   });
 
   it('AD4 editors follow the status table; admins may set any status', async () => {

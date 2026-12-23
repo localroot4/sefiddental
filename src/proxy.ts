@@ -178,11 +178,11 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   }
   // 7a: booking and emergency pages render form tokens without JavaScript, so they need the form
   // cookie; the sid reaches the render in a request header (client copies were dropped in 2).
-  let newFormSid: string | null = null;
+  let formSid: string | null = null;
   if (kind === 'page' && needsFormSession(method, path)) {
     const cookieSid = request.cookies.get(FORM_COOKIE)?.value;
-    const sid = isWellFormedSid(cookieSid) ? cookieSid : (newFormSid = newSid());
-    headers.set(FORM_SID_HEADER, sid);
+    formSid = isWellFormedSid(cookieSid) ? cookieSid : newSid();
+    headers.set(FORM_SID_HEADER, formSid);
   }
   // 7b: the one-time flash of a no-JS form post (freeze G3): opened on the GET of its target
   // page, handed to the render in a request header, then deleted; an unreadable one is deleted.
@@ -205,7 +205,8 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   const res = rewrite
     ? NextResponse.rewrite(new URL(rewrite + url.search, request.url), { request: { headers } })
     : NextResponse.next({ request: { headers } });
-  if (newFormSid) res.cookies.set(FORM_COOKIE, newFormSid, FORM_COOKIE_OPTIONS);
+  // Set again on every form page: the cookie must outlive the tokens this render carries.
+  if (formSid) res.cookies.set(FORM_COOKIE, formSid, FORM_COOKIE_OPTIONS);
   if (dropFlash) res.cookies.set(FLASH_COOKIE, '', { ...FLASH_COOKIE_OPTIONS, maxAge: 0 });
   const https = requestProtocol(request.headers, trust) === 'https' || url.protocol === 'https:';
   for (const [name, value] of securityHeaders({ kind, csp, env, https, reqId, pathname, draft })) {
