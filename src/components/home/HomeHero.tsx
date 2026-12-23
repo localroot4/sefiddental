@@ -49,7 +49,9 @@ export function HomeHero(props: { title: string; subtext: string; facts: TrustFa
           data-niche-spin=""
           className="group/spin relative aspect-[700/824] w-[min(100%,25rem)] touch-pan-y touch-pinch-zoom justify-self-center select-none md:w-[min(100%,64.5svh,36rem)] md:justify-self-end data-ready:cursor-grab data-ready:active:cursor-grabbing"
         >
-          <picture>
+          {/* The lamp is on the picture: WebKit composites an img with its own layer without
+              painting it, and an image never painted is not its LCP. */}
+          <picture className="niche-lamp block size-full">
             <source type="image/avif" srcSet={srcSet('avif')} sizes={SIZES} />
             <img
               src={`${HERO}-720.webp`}
@@ -60,7 +62,7 @@ export function HomeHero(props: { title: string; subtext: string; facts: TrustFa
               height={824}
               fetchPriority="high"
               draggable={false}
-              className="niche-lamp size-full object-contain"
+              className="size-full object-contain"
             />
           </picture>
           <canvas data-niche-canvas="" aria-hidden="true" hidden className={OPENING} />
