@@ -35,7 +35,7 @@ independent review (see `docs/reports/phase-01.md`).
 | Save contact | «ذخیرهٔ شمارهٔ کلینیک» | vCard download |
 
 Registered short forms, allowed only inside the phone sticky bar: «تماس»
-for «تماس با کلینیک», «واتساپ» for «پیام در واتساپ». Nowhere else.
+for «تماس با کلینیک». Nowhere else.
 
 Banned as labels: «تماس با ما» (ambiguous between calling and the address
 page), «بیشتر بدانید», «کلیک کنید», «همین حالا تماس بگیرید», «انتخاب این
@@ -57,7 +57,7 @@ footer and on the address page.
 
 | Template | Hero primary | Hero secondary | In-page | End of page |
 |---|---|---|---|---|
-| T-home | ثبت درخواست (hero booking card, compact form; the only primary CTA in the hero) | تماس با کلینیک (on the scrim, its only action) | tier step: رزرو نوبت (scrolls to the booking block, tier prefilled); FAQ aside: call, WhatsApp, booking (scrolls to the booking block, service prefilled) | booking block (full form) |
+| T-home | ثبت درخواست (compact form; the only CTA in the hero) | none | tier step: رزرو نوبت (scrolls to the booking block, tier prefilled); FAQ aside: call, WhatsApp, booking (scrolls to the booking block, service prefilled) | booking block (full form) |
 | T-service | رزرو نوبت (service prefilled) | پیام در واتساپ (service text) | FAQ aside | booking block |
 | T-service-tiers | رزرو نوبت | پیام در واتساپ | per tier: رزرو نوبت (tier prefilled) | booking block |
 | T-services-hub, T-category | none | none | cell and card links | booking block |
@@ -82,12 +82,12 @@ through the FAQ, the drawer, the mega menu row and the footer.
 
 - Visible below 1024 px on every template except T-booking,
   T-booking-success and T-emergency (they carry their own actions).
-- Three equal cells, 64 px tall plus `env(safe-area-inset-bottom)`, icon
-  above label: «تماس» | «واتساپ» | «رزرو نوبت» (filled, primary).
+- Two actions, 72 px tall plus `env(safe-area-inset-bottom)`: «رزرو نوبت»
+  (primary, the wide one) and «تماس» with its icon.
 - Always visible while the page scrolls. It hides only when (a) the page's
   end-of-page booking block or the footer contact block is in view, (b) a
   form field has focus (keyboard open), or (c) the drawer or a dialog is
-  open. On home the hero booking card does not hide the bar: while the card
+  open. On home the hero form does not hide the bar: while the form
   is in view, the bar stays visible and its «رزرو نوبت» cell moves focus to
   the card's phone field. When a press inside the same form (for example
   on its submit button) takes focus from a field, the bar returns only
@@ -99,12 +99,11 @@ through the FAQ, the drawer, the mega menu row and the footer.
   «کلینیک الان بسته است. ساعات کاری: هر روز ۱۰ تا ۲۰، به‌جز تعطیلات
   رسمی.» with «رزرو نوبت» (primary) and «تماس با کلینیک» (secondary, for
   people who still want to try). Without JS the cell stays a plain `tel:`
-  link. The same sheet serves the home hero's «تماس با کلینیک» and the
-  header phone link.
+  link. The same sheet serves the other «تماس با کلینیک» buttons.
 
 ## 5. Booking flow
 
-Entry points: header CTA, the home hero card (an inline form), hero CTAs on
+Entry points: header CTA, the home hero (an inline form), hero CTAs on
 other templates, sticky bar, section CTAs, tier steps,
 dentist pages, pricing, article service boxes, 404, the address page
 (inline form), `/رزرو-نوبت`.
@@ -115,7 +114,7 @@ Mechanics:
   parameters; the page canonicalizes to `/رزرو-نوبت`).
 - One form instance per page, except home. Home has two inline instances
   of the one booking form component: the compact hero card (5.1, compact
-  variant) and the full booking block in scene 10. Home opens no dialog.
+  variant) and the full booking block at the end. Home opens no dialog.
   CTA routing on home: the header and sticky-bar «رزرو نوبت» move focus to
   the hero card's phone field while the card is in view, otherwise they
   scroll to the booking block; tier steps and the FAQ aside scroll to the
@@ -155,18 +154,13 @@ width; double submit is blocked.
 Below the button, during opening hours only: «یا با ۰۲۱ ۵۵۱۰ ۱۰۵۴ تماس
 بگیرید.» (the number is a `tel:` link and an LTR island).
 
-Compact variant (home hero card only): the phone field (row 1) plus the
-hidden fields; the service, tier and dentist fields stay empty. Heading
-«درخواست نوبت», the lead without the free-consultation line, the privacy
-line above the button as in the full form, and «ثبت درخواست». No name,
-chips, note or phone fallback line: the hours-dependent line would appear
-after the hours fetch and shift the hero, and the scrim's «تماس با کلینیک»
-covers calling. Validation, messages, limits and endpoint are the same as
-the full form; the behavior without JavaScript is in section 6. The
-reference `design/hero-directions/b.html` still repeats the
-free-consultation line in the card lead and puts the privacy line under
-the button; the app follows this section (open gaps in
-`design/NOTES-styleguide.md`).
+Compact variant (home hero only): the phone field (row 1) with its button on
+one line, plus the hidden fields; the service, tier and dentist fields stay
+empty. The label says what happens next: «شمارهٔ موبایل را بگذارید تا پذیرش با
+شما تماس بگیرد». The privacy line stands under the field. No name, chips, note
+or phone fallback line: the hours-dependent line would appear after the hours
+fetch and shift the hero. Validation, messages, limits and endpoint are the
+same as the full form; the behavior without JavaScript is in section 6.
 
 ### 5.2 Validation and errors
 
@@ -203,16 +197,15 @@ the note `<details>` opens when its error shows; typed values are kept.
 
 ### 5.4 Success (peak-end moment)
 
-The dialog success state, the inline booking block success state (on home,
-scene 10) and `/رزرو-نوبت/ثبت-شد` (noindex) share one design: items 1-6
-below. The home hero card shows a compact success in place: items 1-4 only
+The dialog success state, the inline booking block success state  and `/رزرو-نوبت/ثبت-شد` (noindex) share one design: items 1-6
+below. The home hero shows a compact success in place: items 1-4 only
 (the drawn check, «درخواست شما ثبت شد», the callback line with the masked
-number, and the caller-number line with «ذخیرهٔ شمارهٔ کلینیک»). The card
-keeps its height (a reserved minimum block size), so nothing in the hero
-moves. Items 5 and 6 stay in the booking block and on the success page.
+number, and the caller-number line with «ذخیرهٔ شمارهٔ کلینیک»). The
+check stands beside the lines and the form keeps its height, so nothing in
+the hero moves. Items 5 and 6 stay in the booking block and on the success page.
 The success page shows only with a one-time flash from a real submission;
 opened directly, it redirects to `/رزرو-نوبت`. Focus moves to the success
-heading.
+heading, and the heading scrolls into view.
 
 1. A check mark that draws itself (static under reduced motion).
 2. «درخواست شما ثبت شد»

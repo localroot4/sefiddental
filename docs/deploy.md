@@ -208,18 +208,17 @@ DATABASE_URL=postgres://build:build@127.0.0.1:5432/build PAYLOAD_SECRET=build-on
   `.next/standalone`, then runs two steps on the build output:
   - `scripts/compile-hints.mjs` puts the V8 compile hint
     `//# allFunctionsCalledOnLoad` first in the bootstrap chunks
-    (`rootMainFiles` of `.next/build-manifest.json`) and the gsap chunks of
-    `.next/static/chunks`. It edits the chunks after Next.js wrote them, so it
+    (`rootMainFiles` of `.next/build-manifest.json`). It edits the chunks after Next.js wrote them, so it
     conflicts with Subresource Integrity (`experimental.sri`: the browser
     rejects the edited chunks) and with browser source maps
     (`productionBrowserSourceMaps`: every mapping one line off). Neither is
     on. Turn one on only after you remove this step. The step fails the
-    build when the manifest lists no root chunk, a listed chunk is missing,
-    or no gsap chunk exists.
+    build when the manifest lists no root chunk or a listed chunk is
+    missing.
   - `scripts/check-has.mjs` fails the build when the site CSS has a `:has()`
     selector outside `@media (scripting: none)` or one not in its allow
     list. In Chromium one active `:has()` rule makes every DOM insertion
-    restyle the whole page (phase 7, Lighthouse tier 1).
+    restyle the whole page.
 - Copy `.next/static` only after `postbuild` finished: a copy taken between
   `next build` and `postbuild` has no compile hints.
 
@@ -296,7 +295,7 @@ Request handling:
 | Name | Required in production | Secret | Purpose |
 |---|---|---|---|
 | `ALLOW_INDEXING` | `true` on production only | no | `false`: robots.txt disallows everything, pages carry `X-Robots-Tag: noindex`, sitemaps list no URL. Staging stays `false`. |
-| `DEMO_CONTENT` | never (default `false`) | no | `true` on the client preview only: while nothing of that kind is published, the home page shows demo dentists, patient voices, a before/after pair and the four digital-workflow steps, and «پزشکان» shows demo dentists (`src/lib/demoContent.ts`). The home hero, the inner-page heroes, the services tiles, the workflow steps and the demo dentists and voices show self-hosted stock photos where no photo of their own is published (`src/lib/demoPhotos.ts`; sources, licenses and the slots left as placeholders in `public/demo-photos/CREDITS.md`). Nothing is stored; the first published item of a kind replaces its demo. Demo items have no page, link, JSON-LD, sitemap entry, booking binding, consent line or analytics event. The start fails when it is on with `ALLOW_INDEXING=true` or `SITE_URL` on `sefiddental.ir`. On the VPS, `provision` writes it with `PHASE=preview` only (3.7). |
+| `DEMO_CONTENT` | never (default `false`) | no | `true` on the client preview only: while nothing of that kind is published, the home page shows demo dentists and the four digital-workflow steps, and «پزشکان» shows demo dentists (`src/lib/demoContent.ts`). Nothing is stored; the first published item of a kind replaces its demo. Demo items have no page, link, JSON-LD, sitemap entry, booking binding, consent line or analytics event. The start fails when it is on with `ALLOW_INDEXING=true` or `SITE_URL` on `sefiddental.ir`. On the VPS, `provision` writes it with `PHASE=preview` only (3.7). |
 | `TRUST_PROXY_HEADERS` | `true` behind a proxy | no | Trust `X-Forwarded-For`, `X-Forwarded-Proto` and an incoming `X-Request-Id` (2.4). `X-Forwarded-Host` is never read: the canonical check uses `Host`. With `false` in production, the System status view shows the row red; the start does not fail. |
 | `TRUSTED_PROXY_HOPS` | no (default `1`) | no | Number of proxies in front of Node that append to `X-Forwarded-For` (2.4). When the trust is on and the admin's own address cannot be read, the System status view shows the trust row red in every mode. |
 | `MAINTENANCE_MODE` | no (default `off`) | no | `on`: public requests get the 503 maintenance response (2.12). |

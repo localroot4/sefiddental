@@ -1,21 +1,20 @@
 # Architecture (v2, Next.js)
 
 Binding for phases 3-10. Replaces the Laravel plan after the client chose a
-Next.js and WebGL experience. Phase 3 refines it into code and may update
+Next.js experience. Phase 3 refines it into code and may update
 this file in the same commit.
 
 ## 1. Stack
 
 | Layer | Choice | Notes |
 |---|---|---|
-| Framework | Next.js 16.4.3 with React 19.3.0, App Router, TypeScript 5.9.3 strict, on Node.js 22 (22.23.4 or later) | Server components by default; client islands only where behaviour needs JavaScript, and for WebGL. TypeScript 5.9.3 is the version verified with Payload 3.92.0 and the lint toolchain |
+| Framework | Next.js 16.4.3 with React 19.3.0, App Router, TypeScript 5.9.3 strict, on Node.js 22 (22.23.4 or later) | Server components by default; client islands only where behaviour needs JavaScript. TypeScript 5.9.3 is the version verified with Payload 3.92.0 and the lint toolchain |
 | CMS | Payload CMS 3.92.0 inside the same Next.js app, admin at `/giris` (`ADMIN_ROUTE` in `src/lib/paths.ts`; `/admin` is an ordinary 404), locale `fa`, RTL | Collections, drafts and versions, scheduled publish, access control, media with sharp, live preview |
 | Database | PostgreSQL (Payload Postgres adapter) on a PaaS or a VPS; Payload's SQLite adapter on cPanel paths (C2) | The data model is identical; the adapter is an environment setting, and the confirmed hosting path (section 2) sets it |
-| Styling | Tailwind CSS 4.3.3 with `@theme` tokens from `design/tokens.css`; CSS modules for complex scenes | one token file, no ad-hoc colors |
+| Styling | Tailwind CSS 4.3.3 with `@theme` tokens from `design/tokens.css`; the few scene and niche styles are in `src/app/globals.css` | one token file, no ad-hoc colors |
 | UI motion | CSS transitions on transform and opacity with the motion tokens of `design/tokens.css`; native `<dialog>`, `<details>` and the Popover API | no motion library (phase 4: the JavaScript headroom, 10 KiB on content pages and 19.5 KiB on home, leaves no room for one); zero motion under `prefers-reduced-motion` |
-| Scroll engine | GSAP 3.15.0 (ScrollTrigger, Flip, MorphSVG, Draggable) plus Lenis 1.3.26 | one master timeline per page; see `docs/experience-direction.md` |
-| WebGL | three.js r186 (0.186.1), `@react-three/fiber` 9.8.1, `@react-three/drei` 10.7.9, `@react-three/postprocessing`; WebGL 2 with WebGL 1 fallback for tier 1 | KTX2 textures, Draco glTF, one `<Canvas>` fixed behind the page |
-| Quality tiers | `detect-gpu` 5.0.70 plus an in-house frame-time monitor (`src/experience/tier/frameMonitor.ts`: under 55 fps for 2 s drops one tier) and a per-tier DPR cap (`TierDpr.tsx`, not drei's `AdaptiveDpr`) | tiers 0-3 per `docs/experience-direction.md` section 3 |
+| Home motion | `position: sticky`, native snap rows, IntersectionObserver and a canvas that draws pre-rendered WebP frames (`src/components/home/behaviors/`) | no scroll engine and no WebGL (`docs/decisions.md`, 2026-12-23); frames load near the view, never under reduced motion or Save-Data |
+| Niche images | rendered in Blender (`design/renders/`), encoded by `design/renders/encode.mjs` into `public/niche/` | committed files; nothing renders on the host or in CI |
 | Fonts | Vazirmatn and Estedad via `next/font/local`, subsets, swap | preloaded |
 | Icons | Phosphor, from the raw SVG package `@phosphor-icons/core` (devDependency) compiled at prebuild into one sprite, `public/brand/icons.svg`, holding only the names in `src/components/ui/icons.ts` | one family; `<Icon>` is a server component (`<svg><use href>`), so no icon JavaScript reaches the client |
 | Dates | `date-fns-jalali` 4.4.0-0 for display; store UTC | Asia/Tehran |
@@ -26,8 +25,6 @@ this file in the same commit.
 Phase 3 pins every version exactly in `package.json`. Other pinned runtime
 packages: `payload-totp` 3.0.6 (MFA, section 8), zod 4.6.7 (validation),
 sharp 0.35.5 (media), pino 9.14.0 (logs), yaml 2.9.1 (seeders).
-`@phosphor-icons/core` (phase 4) and `@react-three/postprocessing` are
-pinned by the phase that first uses them.
 
 ## 2. Hosting and deployment
 
@@ -299,31 +296,19 @@ with zod; the forms also work as plain HTML posts.
 
 ## 7. Performance
 
-- Server HTML first; the experience canvas mounts after `load` and after
-  the intro's minimum duration, and renders no frames while the home hero
-  photo covers the viewport; scenes load in scroll order with `Preload`
-  and are disposed when far out of view.
-- Per-page budgets in `docs/experience-direction.md` section 4, enforced by
-  Lighthouse CI assertions and a bundle-size check in CI.
+- Server HTML first; every page is complete without JavaScript. The home
+  behaviors start after hydration and load their frames near the view.
+- Budgets: `docs/brief.md` section 7, enforced by Lighthouse CI
+  (`scripts/lhci.mjs`) and the bundle-size check (`tests/budgets/limits.json`).
 - Images: never `next/image`, because the style attribute it writes breaks
   the CSP (no inline styles in server HTML). `<Picture>` renders a
   `<picture>` from the Payload media sizes (AVIF with WebP fallback,
   responsive `srcset`). A missing photo renders `MediaPlaceholder`: the
-  exact aspect ratio, a brand-tinted token fill with the mark as a quiet
-  relief (the icon sprite, no image request) and a visible caption
-  «جای عکس: …», each with a row in `docs/content/gaps.md`. The home hero
-  photo is one art-directed `<picture>`: from 744 px the landscape crop is
-  the LCP element and is preloaded with `fetchpriority="high"` through one
-  preload with a media query; under 744 px a scrim text element (the H1 or
-  the subtext) is the LCP element, never an image, and the 4:5 band starts
-  below the first screen and loads without priority. Both crops come from
-  one shoot. Until that photo exists (gap 36), both crops are an abstract
-  raster stand-in (a defocused bright room drawn in SVG, no photo) that
-  sharp generates at prebuild (`public/placeholders/hero-*.avif` and `.jpg`
-  at the hero widths, rebuilt when the recipe stamp changes), so the
-  preload, `fetchpriority` and LCP pipeline is the real one; a fine grain
-  keeps each file above the low-entropy LCP cut. Its caption is DOM text.
-  On other pages the LCP image gets `fetchpriority="high"`.
+  exact aspect ratio, a plain panel and, on the preview, the caption
+  «جای عکس: …», each with a row in `docs/content/gaps.md`. The niche images
+  (`Niche`) and the clinic photos (`ClinicPhoto`) are static files, AVIF and
+  WebP, served by the web server under `/niche/` and `/photos/`.
+  The LCP image of a page gets `fetchpriority="high"`.
 - Build assets (`/_next/static`) immutable for one year. Media files
   `public, max-age=604800` (seven days), because crops regenerate under the
   same name when an editor moves the focal point. HTML renders per request

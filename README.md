@@ -1,7 +1,7 @@
 # Sefid Dental Clinic Website
 
 Custom Persian (RTL) website for کلینیک دندانپزشکی سفید, a digital dental clinic in south Tehran.
-Next.js 16.4 serves light, SEO-first content pages and a quality-tiered WebGL scroll experience on home.
+Next.js 16.4 serves light, SEO-first pages; the design system is «طاقچه» (`docs/design/DESIGN.md`), product decisions are in `docs/decisions.md`.
 Payload CMS 3.92 runs inside the same app at `/giris`, on PostgreSQL (production) or SQLite (tests, local).
 The admin path is `ADMIN_ROUTE` in `src/lib/paths.ts`; `/admin` answers the site's 404 like any
 unknown path, and no public file (robots.txt, sitemaps, pages, scripts) names the admin path.
@@ -173,7 +173,7 @@ PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium-1194/chrome-linux/chrome npm ru
   `MAINTENANCE_MODE=on` and `E2E_PORT+2` with `ALLOW_INDEXING=true`. Stop `npm run dev` first,
   or set another port: `E2E_PORT=3200 npm run test:e2e`.
 - Projects: six viewport and theme pairs (phone, tablet, desktop; light, dark), `http`, `admin`
-  (serial, no retry), `no-webgl2` and `perf-swiftshader`.
+  (serial, no retry) and `perf`.
 - The global setup resets the e2e accounts in `.data/e2e-users.json` and `.data/e2e-totp.json`.
 - `QA_SCREENSHOTS=phase-NN npm run test:e2e` writes screenshots to `docs/qa/phase-NN/`.
 
@@ -227,7 +227,7 @@ Then apply the new migration with `npm run migrate`. Never edit a migration that
 shared database; write a new one.
 
 Never commit these (gitignored, rebuilt by the tooling): `public/brand/`, `public/fonts/`,
-`public/detect-gpu/`, `public/maintenance.html` and `public/favicon.ico` (written by `predev`
+`public/maintenance.html` and `public/favicon.ico` (written by `predev`
 and `prebuild`), `next-env.d.ts`, `.next/`, `.data/`, `media/`.
 
 ## Folder map
@@ -244,7 +244,7 @@ and `prebuild`), `next-env.d.ts`, `.next/`, `.data/`, `media/`.
 | `src/seed/` | The seeder and its schemas |
 | `src/migrations/` | Generated migrations, one folder per database adapter |
 | `src/lib/` | Utilities (Persian text, slugs, phone, Jalali, hours, quality tier, form tokens), the environment schema (`env.ts`), data readers, HTTP and proxy rules, SEO, logging, theme, system pages |
-| `src/experience/` | Home experience: tier provider, scroll engine, canvas host, scenes, developer overlay |
+| `design/renders/`, `public/niche/` | The niche images: Blender scripts and their encoded output (`docs/design/DESIGN.md` 4) |
 | `src/admin/` | Custom admin views and components: System status, logo, icon |
 | `src/components/`, `src/blocks/`, `src/fields/`, `src/i18n/`, `src/content-gaps/` | Layout and SEO components, Payload blocks and shared fields, Persian UI strings, the `[[NEEDS_CLIENT]]` registry |
 | `src/proxy.ts`, `src/payload.config.ts`, `src/payload/` | The request proxy, the Payload config, the database adapter switch |

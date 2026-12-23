@@ -2,8 +2,8 @@
 
 Final for v1 unless the client objects at the phase 1 gate. Revised after the
 independent review. Keywords per URL: `docs/seo/keyword-map.md`. Conversion
-details: `docs/conversion.md`. Layout families: `docs/design-direction.md`
-section 6 (A-J) plus K and L defined below.
+details: `docs/conversion.md`. Layout families: `docs/design/DESIGN.md`
+section 6.
 
 ## 1. Sitemap
 
@@ -83,7 +83,7 @@ Desktop (one line, max 72 px, RTL so items start at the right):
   the phone drawer and the footer. Article traffic arrives from search.
 - The phone number is a `tel:` link in an LTR island, hidden below 1280 px
   where a call icon remains.
-- Active page: the long-bar motif under the item.
+- Active page: a bar under the item. The header is one opaque line, 76 px.
 
 Services mega menu (opens on click or keyboard; on fine pointers hover intent
 also opens it):
@@ -100,7 +100,8 @@ also opens it):
 | راهنمای بیمار   مقالات   درباره ما   درد شدید دارید؟                                 |
 ```
 
-Money services sit first in each column. Category titles link to category
+The menu opens under the header with a niche image per group. Money services
+sit first in each column. Category titles link to category
 pages.
 
 Phone header: logo, call icon button (closed-hours sheet applies), menu
@@ -109,13 +110,13 @@ rows, two levels max):
 
 1. «رزرو نوبت» (primary) and «تماس با کلینیک» side by side
 2. خدمات: three accordion groups, then ارتودنسی and دندانپزشکی کودکان as
-   direct links, then «همهٔ خدمات»
+   direct links, each with its niche image, then «همهٔ خدمات»
 3. پزشکان، قبل و بعد، هزینه و پرداخت
 4. راهنمای بیمار، مقالات، درباره ما، آدرس و ساعات
 5. «درد شدید دارید؟» with the warning token
 6. Theme toggle and socials
 
-Phone sticky bar: «تماس» | «واتساپ» | «رزرو نوبت». Rules in
+Phone sticky bar: «رزرو نوبت» | «تماس». Rules in
 `docs/conversion.md` section 4.
 
 ## 3. Footer
@@ -164,20 +165,7 @@ links per article.
 
 ## 6. Templates and section order
 
-Additional families:
-
-- **K, reading column:** long-form text, 62ch measure, optional sticky table
-  of contents on desktop, callouts, sources. Read mode.
-- **L, focused task:** one task per screen, minimal distraction, trust aside
-  on desktop (booking, emergency).
-
-Family variants used below (defined in `docs/design-direction.md` section 6):
-B is a fact row of 3-6 items; C is a grid or bento with exactly as many cells
-as items; G-static is the journey as vertical steps with no pinning or pan
-(the pinned pan exists only on the home page); J-form is the booking block
-without the map. A is the asymmetric split hero of inner pages: text at the
-start side, media in a plain 24 px radius frame, no mark mask. M is the
-full-bleed photo hero, used on home only (brief decision 19).
+The family codes are defined in `docs/design/DESIGN.md` section 6.
 
 Rules checked for every template: one H1; one primary CTA per section; no
 family more than twice; at most two consecutive image-and-text splits.
@@ -186,33 +174,24 @@ family more than twice; at most two consecutive image-and-text splits.
 
 | # | Section | Family | Job | CTA |
 |---|---|---|---|---|
-| 1 | Hero (direction B): positioning line and subtext (up to 20 words) on a scrim at the start side, over a full-bleed real clinic photo; floating booking card with the compact form (phone field plus the hidden fields) at the end side; phones: scrim, card, then a 4:5 photo band | M | Promise and first action | «ثبت درخواست» in the card (primary) + «تماس با کلینیک» on the scrim (secondary) |
-| 2 | Trust band: up to 4 verified facts, on the hero's bottom edge from 744 px (2x2 at 744-1023, one row of four from 1024) and on the bottom edge of the phone photo band | B | Credibility in 3 seconds | none |
-| 3 | Services bento: 5 cells (3 categories, orthodontics, pediatric); cosmetic is the large cell | C | Orientation | cell links |
-| 4 | Three restoration tiers: معمولی, VIP, CIP morph | D | Signature differentiator | «رزرو نوبت» with the tier |
-| 5 | Before/after: 1 featured compare slider plus 2 thumbnails | E | Proof for cosmetic money services | link «همهٔ نمونه‌ها» |
-| 6 | Dentists: cards with photo, specialty, council number | F | Authority, faces | link «همهٔ پزشکان» |
-| 7 | Patient videos: three testimonials with posters | H | Social proof | none |
-| 8 | First-visit journey: four steps from consultation to aftercare (pinned pan on desktop) | G | Remove fear and pressure | link «راهنمای اولین مراجعه» |
-| 9 | FAQ: price, pain, insurance, financing, duration, emergency | I | Objections | sticky aside: call, WhatsApp, booking |
-| 10 | Booking block with static map and hours; the full form, the second form instance on home | J | Action | «ثبت درخواست» |
+| 1 | Hero: positioning line, subtext (up to 20 words) and the one-field form beside the tooth in its niche | M | Promise and first action | «ثبت درخواست» |
+| 2 | Four verified facts | B | Credibility in 3 seconds | none |
+| 3 | Services: the five groups as rows; the niche image changes with the row | C | Orientation | row links, «همهٔ خدمات» |
+| 4 | The three restoration levels on one shelf | D | Signature differentiator | «رزرو نوبت» with the level |
+| 5 | The digital method: scan, design, make, result (the sticky scene) | S | How the work is done | none |
+| 6 | Before and after | E | Proof for cosmetic services | none until the cases page ships |
+| 7 | The clinic's rooms: a rail of real photos | R | The place | none |
+| 8 | Dentists | F | Faces | «همهٔ پزشکان» |
+| 9 | Patient videos | H | Social proof | none |
+| 10 | The first visit in steps | G | Remove fear | link «راهنمای اولین مراجعه» |
+| 11 | Questions | I | Objections | sticky aside: call, WhatsApp |
+| 12 | Booking on the green ground, one piece with the footer | J | Action | «ثبت درخواست» |
 
-The table is the order as built in phase 4: the order of
-`docs/experience-direction.md` where the two overlap, so the patient videos
-(scene 8) come before the first-visit journey, and the journey and the FAQ
-share scene 9 (`data-scene="first-visit"`). A section without published
-records renders nothing (before/after, dentists and patient videos until
-the client sends them, F9); the order of the rest stays.
-Exception: DEMO_CONTENT on the client preview only (docs/deploy.md 2.3),
-labelled, refused on the live site.
-The storyboard's digital-workflow scene («از اسکن تا لبخند») is not built:
-its captions are unconfirmed claims (gaps 7 and 48), and phase 7 decides.
-Section headings and intros live in the home page's `sections` field; the
-journey steps and the FAQ are the page's `steps` and `faq` blocks.
-
-Ten sections, ten families (M, B, C, D, E, F, G, H, I, J), no image-text
-split (the hero is full-bleed). The booking form appears twice (the hero
-card inside M and the booking block J), within the limit of two per family.
+A section without published records renders nothing (5, 6, 8 and 9 until the
+client sends them); the order of the rest stays. On the client preview
+(`DEMO_CONTENT`, docs/deploy.md 2.3) sections 5 and 8 show labelled samples;
+6 and 9 never do. Headings and intros live in the home page's `sections`
+field; the steps and the questions are the page's `steps` and `faq` blocks.
 
 ### T-service (17 pages; T-service-tiers adds section 3)
 
@@ -221,8 +200,8 @@ card inside M and the booking block J), within the limit of two per family.
 | 1 | Hero: H1, one-sentence summary, real photo or case, CTAs | A | breadcrumb above; root canal and extraction add the quiet «درد شدید دارید؟» link |
 | 2 | Fact row: sessions, duration, anesthesia, recovery, from-price | B | only filled facts render |
 | 3 | Tiers comparison (restoration page only) | D | anchor `#سطح-ترمیم` |
-| 4 | What it is, who it suits, who it does not, alternatives | K | in-page nav on desktop |
-| 5 | Treatment steps | G-static | |
+| 4 | What it is, who it suits, who it does not, alternatives | K | table of contents beside the text from 1024 px; the page's cautions in one panel «پیش از درمان بدانید»; sources in a closed disclosure at the end |
+| 5 | Treatment steps | G | |
 | 6 | Cases of this service | E | hidden when none |
 | 7 | Dentists who perform it | F | hidden when none |
 | 8 | One testimonial | H | hidden when none |
@@ -243,7 +222,7 @@ card inside M and the booking block J), within the limit of two per family.
 | T-guide-hub | compact hero (A) > guide list (C) > booking (J) |
 | T-guide | reading column with TOC, reviewer box, sources (K) > booking (J) |
 | T-emergency | focused task (L) in the order of `docs/conversion.md` section 7.1, ending with address and directions |
-| T-about | space photo hero (A) > story (K) > verified facts (B) > team (F) > how we work, digital workflow (G-static) > testimonials (H) > booking (J) |
+| T-about | space photo hero (A) > story (K) > verified facts (B) > team (F) > how we work, digital workflow (G) > testimonials (H) > booking (J) |
 | T-address | NAP, hours, call, WhatsApp, directions next to the static map (A) > access notes (K) > booking form without a second map (J-form) |
 | T-booking | form with trust aside: address, hours, insurers, privacy line (L) |
 | T-booking-success | confirmation, callback line, save contact, directions, what to bring (L) |
@@ -261,7 +240,7 @@ card inside M and the booking block J), within the limit of two per family.
 | Call, WhatsApp, booking on phones | sticky bar, always within thumb reach |
 | One H1 per template | yes |
 | One primary CTA per section | yes; per-case gallery links use the secondary style |
-| Home families | 10 distinct; no image-text split; the booking form twice (hero card and booking block), within the limit |
+| Home families | 11, none twice in a row; the booking form twice (hero and booking block), within the limit |
 | Service template | 10 sections and 10 families; 11 with D on the restoration page |
-| Signature scroll moments | home only (hero transition, tiers morph, journey pan); other pages use static variants |
+| Sticky scene | one, on home (the digital method) |
 | Every indexable URL has a keyword row | yes, see `docs/seo/keyword-map.md` |

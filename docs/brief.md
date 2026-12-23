@@ -1,7 +1,7 @@
 # Sefid Dental Clinic Website - Project Brief
 
 Status: v2, discovery complete and the experience brief revised (2026-10-11):
-Next.js, WebGL 2, cinematic scroll experience with game-style quality tiers.
+Next.js with Payload CMS; the design is «طاقچه» (`docs/design/DESIGN.md`).
 This file is the source of truth for every build phase. If code, a prompt or a
 report contradicts it, this file wins. If this file is wrong, fix it in the same
 commit as the change that revealed the error.
@@ -19,12 +19,10 @@ The new site must:
    possible, and build toward competitive service queries.
 2. Convert visitors into appointments through the fastest possible booking
    form, phone calls and WhatsApp.
-3. Look and feel like a large, premium, calm clinic, and deliver a cinematic
-   scroll experience in the spirit of Immersive Garden (immersive-g.com) and
-   hidokmeh.com: one continuous world built around the logo and the tooth,
-   direction changes (vertical, horizontal, diagonal), WebGL scenes, and a
-   playful footer. Visitors should keep scrolling for pleasure and ask who
-   designed it. Details: `docs/experience-direction.md`.
+3. Look and feel like a large, premium, calm clinic: clean, exact and
+   striking, with motion that explains. The first design (a WebGL scroll
+   journey) was replaced on 2026-12-23 (`docs/decisions.md`). Design:
+   `docs/design/DESIGN.md`.
 4. Be flawless on mobile first, then tablet and desktop. Alignment, spacing and
    typography must be exact.
 5. Be maintainable by the receptionist and the client (one blog post every 2-3
@@ -138,14 +136,11 @@ Research to apply (cite in reports, apply in design):
 - Palette (`content/brand/palette.pdf`): teal `#00827A` (primary), deep teal
   `#00655F`, navy `#0A243F`, orange `#E07F38`, peach `#E8AF76`, green
   `#77BA6B`, red `#DA2031`, yellow `#FFE95A`, sky `#59C1EF`, burgundy
-  `#8A2A38`. Roles are defined in `docs/design-direction.md`.
+  `#8A2A38`. Roles are defined in `docs/design/DESIGN.md`.
 - Feel: calm and warm, modern and premium, trustworthy. Patients should relax.
   Not sterile, not loud, not "startup".
-- Motion: cinematic on the home experience (quality-tiered WebGL, 60 fps
-  target), calm and light on content pages. Details in
-  `docs/experience-direction.md`.
-- Dark mode: automatic from the system, with a manual toggle. Both themes
-  equally polished.
+- Motion: few and meaningful moments on home, calm and light elsewhere
+  (`docs/design/DESIGN.md` section 9).
 
 ## 5. Scope v1
 
@@ -168,7 +163,7 @@ Pages (Persian slugs; the sitemap is `docs/ia.md`):
 Features:
 
 - Admin panel (Payload, Persian, RTL) with roles admin and editor
-- Home experience: 11 scroll scenes with WebGL, quality tiers, footer playground
+- Home page: sections and order in `docs/ia.md` section 6
 - Booking workflow with statuses, notes and click-to-call
 - Notification abstraction: log and email now; Telegram and Farapayamak SMS
   adapters later
@@ -180,8 +175,7 @@ Features:
 Out of scope for v1: online payment or deposit, real-time calendar booking,
 multilingual content (routing stays i18n-ready), patient portal, Instagram API
 feed (a curated manual grid is fine), clinic-software integration (keep the
-booking model mappable and exportable), WebGL on content pages beyond the
-optional molar on the restoration page, sound.
+booking model mappable and exportable), WebGL, sound.
 
 ## 6. Constraints
 
@@ -213,18 +207,15 @@ optional molar on the restoration page, sound.
 
 ## 7. Quality bar (non-negotiable)
 
-Performance on a simulated mid-range Android over 4G, per page class
-(full table in `docs/experience-direction.md` section 4):
+Performance on a simulated mid-range Android over 4G, per page class:
 
-| Metric | Home experience | Content pages | Booking and emergency |
+| Metric | Home | Content pages | Booking and emergency |
 |---|---|---|---|
-| LCP | <= 2.5 s (scrim text on phones, the hero photo from 744 px) | <= 2.5 s | <= 2.0 s |
+| LCP | <= 2.5 s | <= 2.5 s | <= 2.0 s |
 | INP | <= 200 ms | <= 200 ms | <= 200 ms |
 | CLS | <= 0.05 | <= 0.05 | <= 0.05 |
-| Initial JS (gzipped) | <= 180 KB | <= 90 KB | <= 70 KB |
-| WebGL assets | tiered: 2.5 MB / 1.2 MB / 0.5 MB / none | none | none |
-| Frame rate | 60 fps at tiers 3 and 2, >= 50 fps at tier 1, no WebGL at tier 0 | n/a | n/a |
-| Lighthouse mobile | Performance >= 90 (tier 1 settings), others 100 | Performance >= 95, others 100 | Performance >= 95, others 100 |
+| Initial JS (gzipped) | <= 90 KB | <= 90 KB | <= 70 KB |
+| Lighthouse mobile | Performance >= 95, others 100 | Performance >= 95, others 100 | Performance >= 95, others 100 |
 
 CSS <= 50 KB gzipped. Fonts <= 120 KB. Lighthouse targets apply in both
 themes.
@@ -232,7 +223,7 @@ themes.
 Initial JS as measured in phase 3: an empty Next.js 16.4 and React 19.3 page
 already ships 131.8 KiB gzipped (the framework floor), above the 90 KB and
 70 KB targets. CI therefore gates interim limits, about the floor plus a
-route allowance per page class: home 215 KiB, content pages 150 KiB,
+route allowance per page class: home 140 KiB, content pages 150 KiB,
 booking and emergency 150 KiB (`tests/budgets/limits.json`).
 The targets in the table stay the documented goal, and every phase report
 shows them next to the measured values. Lighthouse cannot audit an HTTP 404
@@ -300,6 +291,9 @@ Placeholders are explicit `[[NEEDS_CLIENT: ...]]` markers and are tracked in
 (docs/deploy.md 2.3), labelled, refused on the live site.
 
 ## 8. Decisions log
+
+Up to phase 9. Newer decisions, and those that replace rows here (7, 8, 16, 19,
+20, 22), are in `docs/decisions.md`.
 
 | # | Decision | Rationale |
 |---|---|---|
