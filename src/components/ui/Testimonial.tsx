@@ -24,7 +24,7 @@ export function TestimonialCard(props: {
 }) {
   return (
     <figure className={cx('grid content-start gap-3', props.className)}>
-      <div className="relative aspect-[4/5] overflow-hidden rounded-media bg-surface-sunken">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-card bg-surface-sunken">
         {props.video ? (
           <video
             controls

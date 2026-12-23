@@ -1,16 +1,19 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 
 import { cx } from './cx';
 
 const TONE = {
   plain: '',
   sunken: 'bg-surface-sunken',
-  // The warm stage behind the booking scene (DESIGN.md section 1).
-  warm: 'bg-warm-soft',
+  raised: 'bg-surface-raised',
+  soft: 'bg-brand-soft',
+  // The page's green foot (the booking block): it runs under the footer's rounded top, so the two
+  // are one ground. Always the last section. Its texts take `data-tone="deep"`, its panels do not.
+  deep: '-mb-(--radius-base) rounded-t-base bg-deep pb-[calc(var(--section-y)*.75+var(--radius-base))]',
 } as const;
 
 /**
- * A page section: the section rhythm (`--section-y`), the 1280 px content container with the
+ * A page section: the section rhythm (`--section-y`), the 1360 px content container with the
  * gutter, and an accessible name from its heading.
  */
 export function Section(props: {
@@ -48,7 +51,7 @@ export function SectionHeader(props: {
   return (
     <div
       className={cx(
-        'mb-8 grid gap-4 md:mb-12 md:flex md:items-end md:justify-between md:gap-8',
+        'rise mb-8 grid gap-4 md:mb-12 md:flex md:items-end md:justify-between md:gap-8',
         props.className,
       )}
     >
@@ -63,28 +66,88 @@ export function SectionHeader(props: {
   );
 }
 
-// DESIGN.md 2: headlines take at most two lines at 1440 px. Display-1 holds about 34 characters
-// there in the hero's text column (measured in phase 4); a longer H1 takes the hero size, which
-// stays a step above the display-2 section H2s.
-const LONG_TITLE = 34;
-
-/** The PageHero `titleSize` for an H1 text: `hero` when display-1 would wrap past two lines. */
-export const heroTitleSize = (title: string): 'display-1' | 'hero' =>
-  [...title].length > LONG_TITLE ? 'hero' : 'display-1';
+export type Tone = 'plain' | 'soft';
 
 /**
- * Inner-page hero, family A (DESIGN.md section 6; brief decision 19): text at the start side,
- * media in a plain 24 px frame at the end side, no mark mask. Phones stack text, media, then the
- * CTAs; from 744 px the text and CTAs sit beside the media, centered on it. `compact` (hubs) has
- * no media and a display-2 H1. The H1 takes the whole text column; the summary keeps the reading
- * measure. One H1 per page: this one.
+ * The sections that have content, in order, on alternating plain and soft grounds, so two
+ * neighbours never share a tone whatever subset of a template renders.
+ */
+export function Alternating(props: { sections: Array<((tone: Tone) => ReactNode) | null> }) {
+  return props.sections
+    .filter((render) => render !== null)
+    .map((render, i) => <Fragment key={i}>{render(i % 2 === 0 ? 'plain' : 'soft')}</Fragment>);
+}
+
+/**
+ * One section of an inner template: an H2 from its `id` (or none when the content brings its own
+ * H2s), its layout family on `data-family` for the e2e checks, an action link. `split` keeps the
+ * heading, and `beside` under it, at the start side of the content from 1024 px, sticky.
+ */
+export function Band(props: {
+  id: string;
+  family: string;
+  title?: ReactNode;
+  lead?: ReactNode;
+  action?: ReactNode;
+  tone?: Tone;
+  anchor?: string;
+  split?: boolean;
+  beside?: ReactNode;
+  children: ReactNode;
+}) {
+  const titleId = props.title ? `${props.id}-title` : undefined;
+  const header = titleId ? (
+    <SectionHeader
+      id={titleId}
+      title={props.title}
+      lead={props.lead}
+      action={props.action}
+      className={props.split ? 'lg:mb-6 lg:block' : undefined}
+    />
+  ) : null;
+  return (
+    <div data-section={props.id} data-family={props.family}>
+      <Section id={props.anchor} labelledBy={titleId} tone={props.tone}>
+        {props.split ? (
+          <div className="grid lg:grid-cols-[minmax(0,.7fr)_minmax(0,1.3fr)] lg:gap-16 xl:gap-24">
+            <div className="lg:sticky lg:top-[calc(var(--nav-h)+var(--space-8))] lg:self-start">
+              {header}
+              {props.beside}
+            </div>
+            <div className="min-w-0">{props.children}</div>
+          </div>
+        ) : (
+          <>
+            {header}
+            {props.children}
+          </>
+        )}
+      </Section>
+    </div>
+  );
+}
+
+// Headlines take at most two lines at 1440 px: display-1 holds about 34 characters in the hero's
+// text column; a longer H1 takes the hero size.
+const LONG_TITLE = 34;
+
+/** The PageHero `titleSize` for an H1 text: display-2 when display-1 would wrap past two lines. */
+export const heroTitleSize = (title: string): 'display-1' | 'display-2' =>
+  [...title].length > LONG_TITLE ? 'display-2' : 'display-1';
+
+/**
+ * Inner-page hero, family A: the breadcrumb, the H1 with one sentence and the actions at the start
+ * side, and `media` (a niche or a room photo in the niche's arch, NicheFrame) standing on its oak
+ * ledge at the end side, under the text on phones, so the actions stay in the first screen.
+ * `compact` (hubs, long texts) has no media and a display-2 H1. A hairline closes it, because the
+ * first section shares its ground. One H1 per page: this one.
  */
 export function PageHero(props: {
   breadcrumbs?: ReactNode;
   label?: ReactNode;
   title: ReactNode;
-  /** Display-1 by default; `hero` for a long H1 (heroTitleSize). Ignored when `compact`. */
-  titleSize?: 'display-1' | 'hero';
+  /** Display-1 by default; display-2 for a long H1 (heroTitleSize). Ignored when `compact`. */
+  titleSize?: 'display-1' | 'display-2';
   summary?: ReactNode;
   actions?: ReactNode;
   /** Under the CTAs, e.g. the quiet «درد شدید دارید؟» link of the root-canal page. */
@@ -95,52 +158,40 @@ export function PageHero(props: {
 }) {
   const split = Boolean(props.media) && !props.compact;
   return (
-    <header
-      className={cx(
-        'mx-auto w-full max-w-content px-gutter pt-4 pb-12 md:pt-6 md:pb-16',
-        props.className,
-      )}
-    >
+    <header className={cx('mx-auto w-full max-w-content px-gutter pt-4', props.className)}>
       {props.breadcrumbs}
       <div
         className={cx(
-          'mt-6 grid gap-6 md:mt-8',
-          split
-            ? "[grid-template-areas:'text'_'media'_'actions'] md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:grid-rows-[1fr_auto_auto_1fr] md:gap-x-12 md:gap-y-6 md:[grid-template-areas:'._media'_'text_media'_'actions_media'_'._media'] lg:gap-x-16"
-            : "[grid-template-areas:'text'_'actions']",
+          'grid gap-8 border-b border-line pt-4 pb-12 md:pb-16',
+          split &&
+            'md:grid-cols-[minmax(0,1.2fr)_minmax(0,.8fr)] md:items-center md:gap-12 lg:gap-24 lg:pt-2',
         )}
       >
-        <div className="grid gap-4 [grid-area:text]">
+        <div className="grid justify-items-start gap-4 md:gap-6">
           {props.label ? (
             <p className="text-small font-semibold text-brand-strong">{props.label}</p>
           ) : null}
           <h1
             className={cx(
               'font-display font-bold',
-              props.compact
+              props.compact || props.titleSize === 'display-2'
                 ? 'text-display-2'
-                : props.titleSize === 'hero'
-                  ? 'text-hero'
-                  : 'text-display-1',
+                : 'text-display-1',
             )}
           >
             {props.title}
           </h1>
           {props.summary ? (
-            <p className="max-w-measure text-body-lg text-ink-muted">{props.summary}</p>
+            <p className="max-w-[48ch] text-body-lg text-ink-muted">{props.summary}</p>
           ) : null}
+          {props.actions ? (
+            <div className="mt-2 flex w-full flex-wrap gap-3 max-md:[&>*]:grow">
+              {props.actions}
+            </div>
+          ) : null}
+          {props.note}
         </div>
-        {split ? (
-          <div className="w-full max-w-[30rem] [grid-area:media] md:justify-self-end">
-            {props.media}
-          </div>
-        ) : null}
-        {props.actions || props.note ? (
-          <div className="grid justify-items-start gap-4 [grid-area:actions]">
-            {props.actions ? <div className="flex flex-wrap gap-3">{props.actions}</div> : null}
-            {props.note}
-          </div>
-        ) : null}
+        {split ? props.media : null}
       </div>
     </header>
   );

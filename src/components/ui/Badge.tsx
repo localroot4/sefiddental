@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 import { cx } from './cx';
 
 const BADGE = {
-  // The selected tier only: one warm element per viewport (DESIGN.md section 1).
-  warm: 'bg-warm text-on-warm',
+  // The selected tier only: one oak element per viewport.
+  oak: 'bg-oak text-on-oak',
   // Emergency: warning fill with navy text, never red (DESIGN.md section 1).
   emergency: 'bg-warning-fill text-on-fill',
   neutral: 'bg-surface-sunken text-ink-muted',
@@ -35,7 +35,7 @@ export function Badge(props: {
  */
 export function Tag(props: { children: ReactNode; href?: string; className?: string }) {
   const classes = cx(
-    'inline-flex min-h-8 items-center rounded-pill bg-brand-soft px-3 text-caption font-medium text-brand-strong',
+    'inline-flex min-h-8 items-center rounded-control bg-brand-soft px-3 text-caption font-medium text-brand-strong',
     props.href &&
       "relative transition-colors after:absolute after:inset-x-0 after:inset-y-[-6px] after:content-[''] hover:bg-[color-mix(in_srgb,var(--color-brand)_18%,var(--color-brand-soft))]",
     props.className,

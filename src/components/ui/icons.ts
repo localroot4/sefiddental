@@ -1,6 +1,5 @@
 /**
- * The icon set of the site (DESIGN.md section 4, freeze F2): Phosphor regular for the interface,
- * Phosphor duotone for the category icons, plus the brand mark. Only these names reach the sprite
+ * The icon set of the site (DESIGN.md section 4, freeze F2): Phosphor regular. Only these names reach the sprite
  * `public/brand/icons.svg`, built at predev and prebuild by scripts/sync-public-assets.mjs.
  * Sources: `phosphor/<weight>/<file>` in @phosphor-icons/core 2.1.1 (MIT), `brand/<file>` in
  * design/brand. No imports: Node runs this file directly from the sync script.
@@ -31,12 +30,6 @@ export const ICONS = {
   'warning-circle': 'phosphor/regular/warning-circle',
   whatsapp: 'phosphor/regular/whatsapp-logo',
   'x-circle': 'phosphor/regular/x-circle',
-  'duo-baby': 'phosphor/duotone/baby-duotone',
-  'duo-bandaids': 'phosphor/duotone/bandaids-duotone',
-  'duo-smiley': 'phosphor/duotone/smiley-duotone',
-  'duo-sparkle': 'phosphor/duotone/sparkle-duotone',
-  'duo-tooth': 'phosphor/duotone/tooth-duotone',
-  mark: 'brand/logo-mark',
 } as const;
 
 export type IconName = keyof typeof ICONS;
@@ -52,4 +45,4 @@ export const MIRRORED_ICONS: readonly IconName[] = ['arrow-forward', 'caret-back
  * The sync script and test IS1 fail when it no longer matches, so a changed name list or package
  * version can never serve a stale sprite from the week-long /brand cache.
  */
-export const ICON_SPRITE_HASH = '81d38e27';
+export const ICON_SPRITE_HASH = 'd0e91ad4';

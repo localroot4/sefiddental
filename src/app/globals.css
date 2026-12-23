@@ -8,19 +8,15 @@
 /* Banned: h-screen (use min-h-[100dvh]). */
 @source not inline('h-screen');
 
-/* Tokens documented in DESIGN.md but missing from design/tokens.css. The backdrop behind modal
-   dialogs and sheets is a studio decision (phase 4): navy at 45% in light, near-black at 60% in
-   dark, where a navy veil would not dim the navy page. The danger button hover is the light
-   `danger` red in both themes, like the fill it darkens (white label 5.70:1). */
+/* The backdrop behind modal dialogs and sheets: navy at 45% in light, near-black at 60% in dark,
+   where a navy veil would not dim the page. The danger button hover is the light `danger` red in
+   both themes, like the fill it darkens (white label 5.70:1). */
 :root {
-  --leading-caption: 1.6;
-  --text-hero: clamp(2rem, 1rem + 3vw, 3.75rem);
   --color-on-danger: #ffffff;
   --color-danger-strong: #c81e2e;
   --color-backdrop: rgb(10 36 63 / 0.45);
-  /* The site header's height: h-16 plus its hairline under 1024 px, the nav from 1024 px (the
-     light notice sits under it). */
-  --header-h: calc(4rem + 1px);
+  /* The site header's height: 68 px under 1024 px, the nav from there. */
+  --header-h: 4.25rem;
 }
 @media (min-width: 1024px) {
   :root {
@@ -116,7 +112,6 @@
   --color-brand-strong: var(--color-brand-strong);
   --color-brand-soft: var(--color-brand-soft);
   --color-on-brand: var(--color-on-brand);
-  --color-brand-glow: var(--color-brand-glow);
   --color-ink: var(--color-ink);
   --color-ink-muted: var(--color-ink-muted);
   --color-ink-faint: var(--color-ink-faint);
@@ -125,9 +120,13 @@
   --color-surface-sunken: var(--color-surface-sunken);
   --color-line: var(--color-line);
   --color-line-strong: var(--color-line-strong);
-  --color-warm: var(--color-warm);
-  --color-warm-soft: var(--color-warm-soft);
-  --color-on-warm: var(--color-on-warm);
+  --color-oak: var(--color-oak);
+  --color-oak-soft: var(--color-oak-soft);
+  --color-on-oak: var(--color-on-oak);
+  --color-deep: var(--color-deep);
+  --color-deeper: var(--color-deeper);
+  --color-on-deep: var(--color-on-deep);
+  --color-on-deep-muted: var(--color-on-deep-muted);
   --color-success: var(--color-success);
   --color-success-fill: var(--color-success-fill);
   --color-danger: var(--color-danger);
@@ -139,20 +138,15 @@
   --color-info: var(--color-info);
   --color-info-fill: var(--color-info-fill);
   --color-on-fill: var(--color-on-fill);
-  --color-cat-cosmetic: var(--color-cat-cosmetic);
-  --color-cat-surgery: var(--color-cat-surgery);
-  --color-cat-restorative: var(--color-cat-restorative);
-  --color-cat-ortho: var(--color-cat-ortho);
-  --color-cat-kids: var(--color-cat-kids);
   --color-focus: var(--color-focus);
   --color-backdrop: var(--color-backdrop);
 
   --text-hero: var(--text-hero);
-  --text-hero--line-height: var(--leading-display);
+  --text-hero--line-height: var(--leading-hero);
   --text-display-1: var(--text-display-1);
   --text-display-1--line-height: var(--leading-display);
   --text-display-2: var(--text-display-2);
-  --text-display-2--line-height: var(--leading-display-2);
+  --text-display-2--line-height: var(--leading-display);
   --text-heading: var(--text-heading);
   --text-heading--line-height: var(--leading-heading);
   --text-body-lg: var(--text-body-lg);
@@ -165,11 +159,10 @@
   --text-caption--line-height: var(--leading-caption);
 
   --radius-badge: var(--radius-badge);
-  --radius-input: var(--radius-input);
+  --radius-control: var(--radius-control);
   --radius-card: var(--radius-card);
-  --radius-media: var(--radius-media);
-  --radius-sheet: var(--radius-sheet);
-  --radius-pill: var(--radius-pill);
+  --radius-niche: var(--radius-niche);
+  --radius-base: var(--radius-base);
   --shadow-raised: var(--shadow-raised);
   --shadow-floating: var(--shadow-floating);
 
@@ -194,7 +187,6 @@
   --spacing-sticky-bar: var(--sticky-bar-h);
 
   --container-content: var(--container);
-  --container-wide: var(--container-wide);
   --container-measure: var(--measure);
 }
 
@@ -206,9 +198,8 @@
     font-synthesis: none;
     accent-color: var(--color-brand);
     caret-color: var(--color-brand);
-    /* Anchors such as #سطح-ترمیم land below the sticky header, and below the light notice
-       while it is open (it writes --light-notice-h on <html>; WCAG 2.4.11). */
-    scroll-padding-block-start: calc(var(--nav-h) + var(--space-4) + var(--light-notice-h, 0px));
+    /* Anchors such as #سطح-ترمیم land below the sticky header (WCAG 2.4.11). */
+    scroll-padding-block-start: calc(var(--header-h) + var(--space-4));
   }
   body {
     background: var(--color-surface);
@@ -217,8 +208,8 @@
     line-height: var(--leading-body);
   }
   ::selection {
-    background: var(--color-brand-soft);
-    color: var(--color-ink);
+    background: var(--color-oak);
+    color: var(--color-on-oak);
   }
   /* An outline, not a box-shadow: it survives forced-colors mode and shadow utilities (F20, D-1).
      2 px ring, 2 px gap, 3:1 in both themes (DESIGN.md 1.1). */
@@ -239,11 +230,6 @@
   .ltr {
     unicode-bidi: isolate;
   }
-  /* Stacking context above the home canvas layer (portal to body). */
-  .site {
-    position: relative;
-    z-index: 1;
-  }
   .skip-link {
     position: absolute;
     inset-inline-start: var(--space-4);
@@ -254,7 +240,7 @@
     align-items: center;
     min-block-size: var(--target);
     padding-inline: var(--space-4);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-control);
     background: var(--color-brand);
     color: var(--color-on-brand);
     font-size: var(--text-small);
@@ -269,478 +255,268 @@
   }
 }
 
-/* Scene 6's WebGL wipe (src/experience/scenes/webgl/compare.tsx) draws the compare slider's two
-   photos while its world slot is live: the slider box lets the canvas through and its photo layers
-   (the box's only div children) hide; the labels, the divider, the handle and the range input
-   stay. Here, not in CompareSlider's classes: the slider island ships on every service page. */
-[data-world-slot='compare'][data-world-live] figure > div:first-child {
-  background: transparent;
+/* The header is part of the wall at the top of a page; its hairline comes with the first scroll. */
+.site-header {
+  box-shadow: 0 1px 0 var(--color-line);
 }
-[data-world-slot='compare'][data-world-live] figure > div:first-child > div {
-  visibility: hidden;
-}
-/* The slot itself sits above the canvas (z 1, journey/attrs.ts COURIER_Z): its entrance (a
-   transform and an opacity on `[data-enter]`) makes it a stacking context, inside which the
-   labels' z-index cannot beat the canvas; the labels, the divider and the handle with its focus
-   ring then hid under the wipe until the entrance ended (a11y T-KB, WebKit). The box stays
-   transparent where the canvas draws the photos. */
-[data-world-slot='compare'][data-world-live] {
-  position: relative;
-  z-index: 2;
-}
-/* The canvas paints above the sections (the courier's layer, journey/attrs.ts COURIER_Z): the
-   labels and the divider stay above the wipe it draws (the range input is z-10 already). */
-[data-world-slot='compare'][data-world-live] figure > div:first-child > span {
-  z-index: 2;
-}
-
-/* The scroll engine's settle (phone spec D25): while `data-settling` is on the experience root
-   (one --dur-3 window after the engine starts and when it goes), the targets it scrubs ease to
-   and from their scrubbed state instead of jumping. Only the marked targets get it, so no other
-   element's own transition is overridden. Unlayered, so it wins over a utility. The tokens are
-   0 ms under reduced motion. */
-[data-experience-root][data-settling] [data-scrub] {
-  transition-property: transform, translate, scale, opacity;
-  transition-duration: var(--dur-3);
-  transition-timing-function: var(--ease-out);
-}
-
-/* The Drift A/B (phone spec 2.5, `?scrollcss=1`): the hero scene writes `data-scroll-css` on the
-   hero instead of scrubbing the photo with gsap, and the img drifts -4 % to +4 % of its band over
-   the band's pass through the viewport on the compositor, under 744 px. The hero is the timeline's
-   subject: it clips with `overflow: hidden`, so it is the band's scroll container and a view
-   timeline of the band itself would never move. The band is the hero's last row, 125vw tall (4:5
-   at full width), so the range runs from the band's top at the viewport's bottom to its bottom at
-   the viewport's top, as the gsap Drift's. Without support the photo stays still. */
-@supports (animation-timeline: view()) {
-  @media (width < 46.5rem) {
-    [data-scroll-css] {
-      view-timeline: --hero-drift block;
-      /* The viewport's edges, as gsap's: the default inset is the root's scroll padding. */
-      view-timeline-inset: 0px;
-    }
-    [data-scroll-css] [data-hero-photo] img {
-      animation: hero-drift linear both;
-      animation-timeline: --hero-drift;
-      /* The end stays `normal`, the timeline's end (cover 100 %): the minifier rewrites a written
-         end of `exit-crossing 100%` or `cover 100%` in the shorthand as `0%`. */
-      animation-range-start: entry-crossing calc(100% - 125vw);
-    }
+@supports (animation-timeline: scroll()) {
+  .site-header {
+    animation: header-line linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 24px;
   }
 }
-@keyframes hero-drift {
+@keyframes header-line {
   from {
-    translate: 0 -4%;
-  }
-  to {
-    translate: 0 4%;
+    box-shadow: 0 1px 0 transparent;
   }
 }
 
-/* The journey (phase 8's scene 10 rule, extended to the footer): the booking and footer stages
-   are transparent only while the journey layer paints their own colours under them
-   (journey/driver.ts writes the attribute while its layer is mounted), so the courier shows over
-   them and every text pair keeps the contrast it has on the opaque stage. */
-[data-world-stage] [data-home-section='booking'] > section,
-[data-world-stage] [data-scene='footer'] {
-  background-color: transparent;
+/* A soft entrance as a block comes into view, on the compositor, where the browser has scroll-driven
+   animations; elsewhere, in print and under reduced motion the block is simply there. */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .rise {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(28px);
+  }
 }
 
-/* The footer's emblem: the mark's outline in the horizon's light, strongest at the floor and
-   gone before the content's top (docs/experience/footer.md 5). */
-.footer-emblem {
-  color: rgb(127 227 217 / 0.45);
-  mask-image: linear-gradient(to top, #000 35%, rgb(0 0 0 / 0.25) 80%, transparent);
+/* The oak ledge under a niche (public/niche/sill.webp): it runs a little past the niche's sides
+   and hangs below its box, so the box around it keeps the ledge's height free. */
+.sill {
+  position: absolute;
+  inset-inline: -4%;
+  inset-block-start: 100%;
+  block-size: clamp(16px, 1.9vw, 28px);
+  border-radius: 0 0 8px 8px;
+  background: url('/niche/sill.webp') center / 100% 100%;
 }
 
-/* The footer's floor (docs/experience/footer.md 1), on every page: a fine lit horizon over the
-   bottom bar, fading out at both ends, with a soft reflection under it. On home the playground's
-   parts land on it. Light only, no shapes. */
-.footer-floor::before,
-.footer-floor::after {
+/* The levels' ledge: each niche lays its own piece, and from 744 px the pieces meet in the gaps. */
+.shelf::after {
   content: '';
   position: absolute;
-  pointer-events: none;
+  inset-inline: -3%;
+  inset-block-start: 100%;
+  block-size: clamp(18px, 2vw, 30px);
+  border-radius: 0 0 8px 8px;
+  background: url('/niche/sill.webp') center / 100% 100%;
 }
-.footer-floor::before {
-  inset-inline: 0;
-  top: 0;
-  height: 1px;
-  background-image: linear-gradient(
-    to right,
-    transparent,
-    rgb(127 227 217 / 0.45) 18%,
-    rgb(127 227 217 / 0.45) 82%,
-    transparent
-  );
+@media (min-width: 46.5rem) {
+  .shelf::after {
+    inset-inline: calc(var(--space-8) / -2);
+    border-radius: 0;
+  }
 }
-.footer-floor::after {
-  inset-inline: 12%;
-  top: 1px;
-  height: 2.5rem;
-  background-image: radial-gradient(50% 100% at 50% 0%, rgb(43 181 170 / 0.12), transparent);
+@media (min-width: 64rem) {
+  .shelf::after {
+    inset-inline: calc(var(--space-16) / -2);
+  }
 }
 
-/* The footer's mark part is the logo's teal in both themes, the colour of the header logo and of
-   the courier (one look everywhere, owner 2026-11-13), so the landing hands over without a jump. */
-[data-playground-part='mark'] {
-  color: var(--color-brand-logo);
+/* A sideways row scrolls by touch, wheel, keys or drag; the cut-off next item is its scrollbar. */
+.snap-row {
+  scrollbar-width: none;
 }
 
-/* The journey (docs/experience/journey.md, src/experience/journey): the footer's mark part stays
-   away until the courier lands on its box (the hand-off), the services mark steps aside for the
-   courier that docks in its box (D2), and the DOM courier breathes on the
-   compositor, so a page at rest runs no script loop. `--breathe` (0..1) fades the breath out on
-   the way into the footer, where the mark must land still; `--breathe-k` is the courier's scale. Tier
-   0 never sets either. */
-[data-courier-away],
-[data-courier-here] {
-  visibility: hidden;
+/* The hero's lamp comes on once at load; the light then follows a fine pointer (nicheSpin.ts). */
+.niche-lamp {
+  animation: lamp-on 1.3s var(--ease-out) both;
 }
-/* The mark's outline in the logos the courier leaves and lands in (BrandLogo, the footer's mark
-   part): a faint socket while the courier carries the mark, so a logo never looks broken, and an
-   echo that spreads from it once as the mark lands back (the driver's data-courier-landed). */
-[data-logo-socket] {
-  fill: none;
-  stroke: var(--color-brand-logo);
-  stroke-width: 1.25px;
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: opacity 250ms var(--ease-out);
-}
-/* On a dark ground the logo teal sinks: the line takes the courier's rim teal (the footer's emblem). */
-[data-theme='dark'] [data-logo-socket] {
-  stroke: rgb(127 227 217);
-}
-/* The header's socket follows the mark's window; the footer's is inside the hidden part, shown
-   only while the playground's field is (footer.ts drops its `invisible`). */
-[data-courier-away] + svg [data-logo-socket],
-[data-playground-field]:not(.invisible) [data-courier-away] [data-logo-socket] {
-  opacity: 0.4;
-  visibility: visible;
-}
-[data-courier-landed] + svg [data-logo-socket],
-[data-courier-landed] [data-logo-socket] {
-  animation: courier-echo 700ms var(--ease-out) 1;
-}
-@keyframes courier-echo {
+@keyframes lamp-on {
   from {
-    opacity: 0.75;
-    transform: scale(1);
-    stroke-width: 2px;
+    filter: brightness(0.72);
   }
-  to {
-    opacity: 0;
-    transform: scale(1.35);
-    stroke-width: 1px;
-  }
+}
+.niche-light {
+  background: radial-gradient(
+    circle at var(--x, 60%) var(--y, 25%),
+    rgb(255 247 230 / 0.55),
+    transparent 46%
+  );
+  mix-blend-mode: soft-light;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-courier-landed] + svg [data-logo-socket],
-  [data-courier-landed] [data-logo-socket] {
+  .niche-lamp {
     animation: none;
   }
 }
-/* One breath, never a loop: nothing on the page moves on its own for more than 5 s (WCAG 2.2.2;
-   the «کیفیت جلوه‌ها» control that could stop it is gone, owner 2026-11-16). */
-[data-courier-breathe] {
-  animation: courier-breathe 5s var(--ease-in-out) 1;
+
+/* The service index's niche: the picked image wipes up over the last one (serviceIndex.ts). */
+.service-stage > [data-stage] {
+  clip-path: inset(100% 0 0 0);
 }
-[data-courier-breathe]:not([data-shown]) {
-  animation-play-state: paused;
+.service-stage > [data-was] {
+  clip-path: inset(0);
 }
-@keyframes courier-breathe {
-  0%,
-  100% {
-    translate: 0 calc(-3px * var(--breathe, 1) * var(--breathe-k, 1));
-    scale: 1;
+.service-stage > [data-on] {
+  z-index: 1;
+  clip-path: inset(0);
+  transition: clip-path var(--dur-4) var(--ease-out);
+}
+
+/* The digital method. As a list: every step with its still, two by two from 1024 px. */
+.wf {
+  padding-block: var(--section-y);
+}
+.wf-list {
+  display: grid;
+  gap: var(--space-12) var(--space-16);
+  margin-block-start: var(--space-8);
+}
+.wf-list > li {
+  display: grid;
+  gap: var(--space-6);
+}
+.wf-still {
+  inline-size: min(100%, 20rem);
+}
+.wf-text {
+  display: grid;
+  align-content: center;
+  gap: var(--space-3);
+}
+.wf-number {
+  font-size: clamp(3.25rem, 1.5rem + 6vw, 7.5rem);
+  font-weight: 800;
+  line-height: 1;
+}
+@media (min-width: 46.5rem) {
+  .wf-list > li {
+    grid-template-columns: 1fr minmax(0, 20rem);
+    gap: var(--space-8);
   }
-  50% {
-    translate: 0 calc(3px * var(--breathe, 1) * var(--breathe-k, 1));
-    scale: calc(1 + 0.015 * var(--breathe, 1));
+}
+/* The scene's height is there from the first paint, so a restored scroll place stays true when
+   the script takes the list over. */
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .wf-scene {
+    min-block-size: 400svh;
+  }
+  @media (min-width: 46.5rem) {
+    .wf-scene {
+      min-block-size: 460svh;
+    }
+  }
+}
+/* As a scene (`data-live`, nicheSequence.ts): the stage sticks while the section scrolls by, and
+   the steps lie over each other on one grid, text beside the niche, under it on phones. */
+@media screen {
+  .wf[data-live] {
+    block-size: 400svh;
+    padding-block: 0;
+
+    .wf-stage {
+      position: sticky;
+      inset-block-start: 0;
+      display: grid;
+      grid-template: auto auto 1fr / minmax(0, 1fr);
+      gap: var(--space-4) 0;
+      block-size: 100svh;
+      padding-block-start: calc(var(--header-h) + var(--space-4));
+    }
+    .wf-head {
+      grid-area: 1 / 1;
+    }
+    .wf-list {
+      grid-area: 1 / 1 / -1 / -1;
+      display: grid;
+      grid-template: subgrid / subgrid;
+      gap: inherit;
+      margin: 0;
+    }
+    .wf-list > li {
+      grid-area: 1 / 1 / -1 / -1;
+      display: grid;
+      grid-template: subgrid / subgrid;
+      gap: inherit;
+    }
+    .wf-text {
+      grid-area: 3 / 1;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-content: start;
+      align-items: center;
+      gap: var(--space-1) var(--space-4);
+      opacity: 0;
+      transform: translateY(24px);
+      transition:
+        opacity var(--dur-3),
+        transform var(--dur-4) var(--ease-out);
+
+      > p {
+        grid-column: 1 / -1;
+      }
+    }
+    [data-past] .wf-text {
+      transform: translateY(-24px);
+    }
+    [data-on] .wf-text {
+      opacity: 1;
+      transform: none;
+      transition-delay: var(--dur-1);
+    }
+    .wf-still,
+    .wf-canvas {
+      grid-area: 2 / 1;
+      place-self: center;
+      inline-size: min(100%, 43svh, 24rem);
+      aspect-ratio: 4 / 5;
+    }
+    .wf-still {
+      opacity: 0;
+      transition: opacity var(--dur-3);
+    }
+    [data-on] .wf-still {
+      opacity: 1;
+    }
+  }
+  @media (min-width: 46.5rem) {
+    .wf[data-live] {
+      block-size: 460svh;
+
+      .wf-stage {
+        grid-template: 1fr auto auto 1fr / minmax(0, 1fr) minmax(0, 0.9fr);
+        gap: 0 clamp(2rem, 6vw, 6rem);
+        padding-block-start: var(--header-h);
+      }
+      .wf-head {
+        grid-area: 2 / 1;
+        margin-block-end: var(--space-6);
+      }
+      .wf-text {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-3);
+      }
+      .wf-still,
+      .wf-canvas {
+        grid-area: 1 / 2 / -1 / 3;
+        inline-size: min(100%, 62svh, 37rem);
+      }
+    }
   }
 }
 
-/* The whip's burst (journey/JourneyLayer.tsx): a rim-teal flash and eight motes that fly out half
-   the courier's size and fade, once (550 ms). The light's trail is the WebGL courier's
-   (journey/trailRibbon.ts). */
-[data-courier-burst] {
-  visibility: hidden;
-}
-[data-courier-burst][data-on] {
-  visibility: visible;
-}
-[data-courier-burst] > span {
-  position: absolute;
-  left: 0;
-  top: 0;
-  border-radius: 9999px;
-  opacity: 0;
-}
-[data-courier-burst] > [data-mote] {
-  width: 6px;
-  height: 6px;
-  margin: -3px;
-  background: #5fd3c8;
-  box-shadow: 0 0 8px 2px rgb(0 130 122 / 0.45);
-}
-[data-courier-burst] > [data-flash] {
-  /* A fixed box scaled by --k (the courier's box over 100 px): no layout moves. */
-  width: 80px;
-  height: 80px;
-  margin: -40px;
-  background: radial-gradient(
-    circle,
-    rgb(95 211 200 / 0.6),
-    rgb(95 211 200 / 0.2) 40%,
-    transparent 70%
-  );
-}
-/* On the dark ground the light is white at its heart. */
-[data-theme='dark'] [data-courier-burst] > [data-mote] {
-  background: #e9fffc;
-  box-shadow: 0 0 8px 2px rgb(127 227 217 / 0.8);
-}
-[data-theme='dark'] [data-courier-burst] > [data-flash] {
-  background: radial-gradient(
-    circle,
-    rgb(255 255 255 / 0.8),
-    rgb(127 227 217 / 0.35) 35%,
-    transparent 70%
-  );
-}
-[data-courier-burst][data-on] > [data-mote] {
-  animation: courier-mote 550ms var(--ease-out) 1 both;
-}
-[data-courier-burst][data-on] > [data-flash] {
-  animation: courier-flash 320ms var(--ease-out) 1 both;
-}
-[data-mote]:nth-child(2) {
-  --a: 0deg;
-}
-[data-mote]:nth-child(3) {
-  --a: 45deg;
-}
-[data-mote]:nth-child(4) {
-  --a: 90deg;
-}
-[data-mote]:nth-child(5) {
-  --a: 135deg;
-}
-[data-mote]:nth-child(6) {
-  --a: 180deg;
-}
-[data-mote]:nth-child(7) {
-  --a: 225deg;
-}
-[data-mote]:nth-child(8) {
-  --a: 270deg;
-}
-[data-mote]:nth-child(9) {
-  --a: 315deg;
-}
-@keyframes courier-mote {
-  from {
-    opacity: 1;
-    transform: rotate(var(--a)) translateX(calc(var(--d, 40px) * 0.3)) scale(1);
+/* An answer opens smoothly where the browser can animate it. */
+@supports selector(::details-content) {
+  .faq {
+    interpolate-size: allow-keywords;
   }
-  to {
-    opacity: 0;
-    transform: rotate(var(--a)) translateX(var(--d, 40px)) scale(0.4);
+  .faq::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size var(--dur-3) var(--ease-out),
+      content-visibility var(--dur-3) allow-discrete;
   }
-}
-@keyframes courier-flash {
-  from {
-    opacity: 0.9;
-    transform: scale(calc(var(--k, 0.8) * 0.5));
-  }
-  to {
-    opacity: 0;
-    transform: scale(calc(var(--k, 0.8) * 1.3));
-  }
-}
-
-/* A heading that waits for its rise (scenes/dom/reveal.ts) prints where it rests. */
-@media print {
-  [data-rise] {
-    opacity: 1 !important;
-    transform: none !important;
-    clip-path: none !important;
-  }
-}
-
-/* Cards that turn toward a fine pointer (scenes/dom/cardTilt.ts sets data-tilt from 1024 px with
-   a fine pointer): a soft light follows the pointer over the card while data-lit is on. Above the
-   content, never its events. */
-[data-tilt] {
-  position: relative;
-  isolation: isolate;
-}
-/* Under the card's content, over its own background: the light never pales its text. */
-[data-tilt]::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(
-    circle at var(--mx, 50%) var(--my, 50%),
-    rgb(95 211 200 / 0.16),
-    transparent 60%
-  );
-  opacity: 0;
-  transition: opacity var(--dur-3) var(--ease-out);
-}
-[data-theme='dark'] [data-tilt]::after {
-  background: radial-gradient(
-    circle at var(--mx, 50%) var(--my, 50%),
-    rgb(127 227 217 / 0.1),
-    transparent 60%
-  );
-}
-[data-tilt][data-lit]::after {
-  opacity: 1;
-}
-
-/* D6 of the journey (docs/experience/journey.md): as the courier's mark arrives at the dentists'
-   heading, a soft teal light sweeps across the cards' portraits from the left, on their top edge
-   only (away from the faces' eyes and from every text); the driver writes --sweep 0..1. */
-[data-home-section='dentists'] [data-portrait] {
-  position: relative;
-  --at: calc(var(--sweep, 0) * 1.7 - var(--d, 0));
-}
-[data-home-section='dentists'] [role='region'] > :nth-last-child(2) [data-portrait] {
-  --d: 0.35;
-}
-[data-home-section='dentists'] [role='region'] > :nth-last-child(3) [data-portrait] {
-  --d: 0.7;
-}
-[data-home-section='dentists'] [data-portrait]::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-      100deg,
-      transparent 40%,
-      color-mix(in oklab, var(--color-brand) 34%, transparent) 50%,
-      transparent 60%
-    )
-    no-repeat;
-  background-size: 300% 100%;
-  background-position-x: calc(150% - var(--at) * 200%);
-  mask-image: linear-gradient(to bottom, #000, transparent 34%);
-}
-
-/* The intro hand-off where the courier cannot glide clear of the text and the cards (and on every
-   phone): its mark fades out in the intro's hole with the frame's own fade (introScript.ts INTRO_CSS,
-   `#intro.s3 .i-f`: i-fade .4s linear), and it shows on its pose after the lift. */
-[data-courier-hole-out] {
-  animation: courier-hole-out 0.4s linear both;
-}
-@keyframes courier-hole-out {
-  to {
-    opacity: 0;
-  }
-}
-
-/* A switch for checks that judge the page's own pixels (the a11y contrast judge): the courier's
-   DOM layer paints nothing, and the WebGL courier skips its passes (WebglCourier.tsx); every other
-   WebGL scene still draws. */
-[data-courier-off] [data-courier-layer] {
-  opacity: 0;
-}
-
-/* D3's top view of the DOM courier (JourneyLayer.tsx): each level shows its own restoration and
-   plays it once when it is chosen. Plain: a cavity outline, then one flat composite fill with its
-   margin in view. VIP: a crisp ceramic inlay comes down, turns into line and seats with a click;
-   a gloss passes over the perfect fit. CIP: dentine, then a translucent enamel layer, then the
-   fissures stained by hand, and a slow shimmer. */
-.courier-top .ct-vip,
-.courier-top .ct-cip {
-  opacity: 0;
-}
-.courier-top[data-top-level='1'] .ct-plain,
-.courier-top[data-top-level='2'] .ct-plain {
-  opacity: 0;
-}
-.courier-top[data-top-level='1'] .ct-vip,
-.courier-top[data-top-level='2'] .ct-cip {
-  opacity: 1;
-}
-.courier-top [class^='ct-'] {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.courier-top[data-top-level='0'] .ct-outline {
-  animation: ct-draw 500ms var(--ease-out) both;
-}
-.courier-top[data-top-level='0'] .ct-fill {
-  animation: ct-fade 400ms var(--ease-out) 450ms both;
-}
-.courier-top[data-top-level='1'] .ct-inlay {
-  animation: ct-seat 700ms var(--ease-out) both;
-}
-.courier-top[data-top-level='1'] .ct-gloss {
-  animation: ct-sweep 900ms var(--ease-in-out) 650ms both;
-}
-.courier-top[data-top-level='2'] .ct-dentine {
-  animation: ct-fade 350ms var(--ease-out) both;
-}
-.courier-top[data-top-level='2'] .ct-enamel {
-  animation: ct-fade 450ms var(--ease-out) 300ms both;
-}
-.courier-top[data-top-level='2'] .ct-stain {
-  animation: ct-draw 700ms var(--ease-out) 700ms both;
-}
-.courier-top[data-top-level='2'] .ct-shimmer {
-  animation: ct-sweep 1600ms var(--ease-in-out) 1300ms both;
-}
-@keyframes ct-draw {
-  from {
-    stroke-dashoffset: 70;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes ct-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes ct-seat {
-  0% {
-    opacity: 0;
-    transform: translateY(-16px) rotate(-14deg) scale(1.14);
-  }
-  70% {
-    opacity: 1;
-    transform: translateY(0) rotate(0) scale(1.02);
-  }
-  82% {
-    transform: scale(0.97);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes ct-sweep {
-  0% {
-    opacity: 0;
-    transform: translateX(0) skewX(-18deg);
-  }
-  40% {
-    opacity: 0.55;
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(60px) skewX(-18deg);
+  .faq[open]::details-content {
+    block-size: auto;
   }
 }

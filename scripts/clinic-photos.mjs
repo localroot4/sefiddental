@@ -1,7 +1,7 @@
-// The clinic's own photos into the preview's photo slots (public/demo-photos, src/lib/demoPhotos.ts):
-// the same files the stock photos had, so the slots need no code change. Each source is a photo
-// of the clinic in content/photos/clinic; a 3:2 (`wide`) or 4:5 (`tall`) crop at its focal point,
-// then AVIF (quality 50) and WebP (quality 72) at the widths of src/lib/demoPhotos.ts.
+// The clinic's photos for the site, each a crop of a photo in content/photos/clinic at its focal
+// point: the empty rooms, which every environment shows (public/photos, ratios and widths from
+// src/lib/clinicPhotos.ts), and the two dentist portraits of the client preview
+// (public/demo-photos, src/lib/demoPhotos.ts).
 //   node scripts/clinic-photos.mjs
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
@@ -9,77 +9,33 @@ import { fileURLToPath } from 'node:url';
 
 import sharp from 'sharp';
 
+import { CLINIC_PHOTOS } from '../src/lib/clinicPhotos.ts';
+import { DEMO_WIDTHS } from '../src/lib/demoPhotos.ts';
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(root, 'content/photos/clinic');
 const OUT = path.join(root, 'public/demo-photos');
+const ROOMS_OUT = path.join(root, 'public/photos');
 
-// Widths per slot kind (src/lib/demoPhotos.ts DEMO_KINDS and DEMO_HERO).
-const KIND = {
-  hero: { wide: [1280, 1600, 1920, 2560], tall: [640, 828, 1080] },
-  frame: { wide: [960, 1440], tall: [640, 1080] },
-  card: { wide: [640, 1280], tall: [] },
-  portrait: { wide: [], tall: [640, 1080] },
+/** Portrait of src/lib/demoPhotos.ts → source file, focal point (0..1) and zoom. */
+const DENTISTS = {
+  'dentist-1': ['dr-woman.jpg', 0.5, 0.36, 1.5],
+  'dentist-2': ['dr-man.jpg', 0.5, 0.33, 1.5],
 };
 
-/** Slot → source file, focal point (0..1) and zoom per crop. */
-const SLOTS = {
-  hero: {
-    kind: 'hero',
-    wide: ['treatment-at-work.jpg', 0.45, 0.5],
-    tall: ['room-chair.jpg', 0.5, 0.45],
-  },
-  'services-hub': {
-    kind: 'frame',
-    wide: ['room-window.jpg', 0.5, 0.5],
-    tall: ['room-window.jpg', 0.55, 0.5],
-  },
-  cosmetic: {
-    kind: 'frame',
-    wide: ['exam-smile.jpg', 0.6, 0.5],
-    tall: ['exam-smile.jpg', 0.6, 0.5],
-  },
-  'surgery-replacement': {
-    kind: 'frame',
-    wide: ['implant-kit.jpg', 0.5, 0.5],
-    tall: ['implant-kit.jpg', 0.45, 0.5],
-  },
-  restorative: {
-    kind: 'frame',
-    wide: ['curing-light.jpg', 0.5, 0.5],
-    tall: ['curing-light.jpg', 0.45, 0.5],
-  },
-  orthodontics: {
-    kind: 'frame',
-    wide: ['braces-mirror.jpg', 0.5, 0.5],
-    tall: ['braces-mirror.jpg', 0.5, 0.5],
-  },
-  pediatric: {
-    kind: 'frame',
-    wide: ['desk-toys.jpg', 0.5, 0.5],
-    tall: ['desk-toys.jpg', 0.45, 0.5],
-  },
-  about: { kind: 'frame', wide: ['lounge.jpg', 0.5, 0.55], tall: ['reception.jpg', 0.5, 0.6] },
-  'guide-hub': {
-    kind: 'frame',
-    wide: ['doctor-monitor.jpg', 0.5, 0.5],
-    tall: ['doctor-monitor.jpg', 0.35, 0.5],
-  },
-  'dentists-hub': {
-    kind: 'frame',
-    wide: ['doctor-treating.jpg', 0.45, 0.45],
-    tall: ['doctor-treating.jpg', 0.3, 0.45],
-  },
-  'workflow-scan': { kind: 'card', wide: ['scan-screen.jpg', 0.5, 0.5] },
-  'workflow-design': { kind: 'card', wide: ['xray-review.jpg', 0.6, 0.45] },
-  'workflow-make': { kind: 'card', wide: ['implant-parts.jpg', 0.5, 0.5] },
-  'workflow-smile': { kind: 'card', wide: ['smile-exam.jpg', 0.6, 0.5] },
-  'shade-guide': { kind: 'card', wide: ['instrument-tray.jpg', 0.5, 0.5] },
-  'dentist-1': { kind: 'portrait', tall: ['dr-woman.jpg', 0.5, 0.36, 1.5] },
-  'dentist-2': { kind: 'portrait', tall: ['dr-man.jpg', 0.5, 0.33, 1.5] },
-  'voice-1': { kind: 'portrait', tall: ['smile-braces.jpg', 0.5, 0.5, 1.2] },
-  'voice-2': { kind: 'portrait', tall: ['smile-mirror.jpg', 0.45, 0.5, 1.2] },
-  'voice-3': { kind: 'portrait', tall: ['curing-shield.jpg', 0.4, 0.5, 1.2] },
+/** Photo of src/lib/clinicPhotos.ts → source file, focal point and zoom. */
+const ROOMS = {
+  reception: ['reception.jpg', 0.5, 0.42],
+  lounge: ['lounge.jpg', 0.55, 0.5, 1],
+  chair: ['room-chair.jpg', 0.5, 0.55],
+  room: ['room-window.jpg', 0.5, 0.5],
+  desk: ['desk-toys.jpg', 0.5, 0.5],
+  tray: ['instrument-tray.jpg', 0.6, 0.45, 1.15],
+  entrance: ['entrance.jpg', 0.38, 0.5, 1.3],
 };
+
+/** Exposure of the photos taken against the window or in a dim room. */
+const LIGHT = { chair: 1.3, room: 1.5, desk: 1.35, tray: 1.15 };
 
 /** The largest `ratio` box around (fx, fy) inside the image, shrunk by `zoom`, kept inside. */
 function cropBox(w, h, ratio, fx, fy, zoom = 1) {
@@ -96,24 +52,27 @@ function cropBox(w, h, ratio, fx, fy, zoom = 1) {
   return { left, top, width: cw, height: ch };
 }
 
-async function encode(slot, crop, [file, fx, fy, zoom], widths) {
-  const src = sharp(path.join(SRC, file)).rotate();
-  const { width, height } = await src.metadata();
-  const box = cropBox(width, height, crop === 'wide' ? 3 / 2 : 4 / 5, fx, fy, zoom);
+/** One crop at every width, as AVIF and WebP; `base` is the output path without the width. */
+async function encode(base, ratio, widths, [file, ...focus], light = 1) {
+  const input = path.join(SRC, file);
+  const { width, height } = await sharp(input).metadata();
+  const box = cropBox(width, height, ratio, ...focus);
   for (const w of widths) {
-    const base = path.join(OUT, `${slot}-${crop === 'tall' ? 'p' : ''}${w}`);
-    const img = sharp(path.join(SRC, file)).rotate().extract(box).resize({ width: w });
-    await img.clone().avif({ quality: 50 }).toFile(`${base}.avif`);
-    await img.clone().webp({ quality: 72 }).toFile(`${base}.webp`);
+    const img = sharp(input).extract(box).resize({ width: w }).modulate({ brightness: light });
+    await img.clone().avif({ quality: 55 }).toFile(`${base}${w}.avif`);
+    await img.clone().webp({ quality: 78 }).toFile(`${base}${w}.webp`);
   }
-  return `${slot} ${crop} ${file} ${box.width}x${box.height}`;
+  console.log(`${path.basename(base)} ${file} ${box.width}x${box.height}`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   mkdirSync(OUT, { recursive: true });
-  for (const [slot, spec] of Object.entries(SLOTS)) {
-    for (const crop of ['wide', 'tall']) {
-      if (spec[crop]) console.log(await encode(slot, crop, spec[crop], KIND[spec.kind][crop]));
-    }
+  mkdirSync(ROOMS_OUT, { recursive: true });
+  for (const [key, spec] of Object.entries(ROOMS)) {
+    const { ratio, widths } = CLINIC_PHOTOS[key];
+    await encode(path.join(ROOMS_OUT, `${key}-`), ratio[0] / ratio[1], widths, spec, LIGHT[key]);
+  }
+  for (const [key, spec] of Object.entries(DENTISTS)) {
+    await encode(path.join(OUT, `${key}-p`), 4 / 5, DEMO_WIDTHS, spec);
   }
 }

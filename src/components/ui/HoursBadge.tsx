@@ -27,7 +27,7 @@ export function HoursBadge(props: {
   className?: string;
 }) {
   if (!props.state) {
-    return <Skeleton className={cx('h-8 w-[9rem] rounded-pill', props.className)} />;
+    return <Skeleton className={cx('h-8 w-[9rem] rounded-control', props.className)} />;
   }
   return (
     <span

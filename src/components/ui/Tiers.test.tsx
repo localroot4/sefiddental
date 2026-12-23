@@ -38,16 +38,15 @@ describe('tier choice mode (freeze G13, F24)', () => {
     expect(screen.getByRole('radio', { name: 'VIP' }).closest('h3')).not.toBeNull();
   });
 
-  it('TC2 the checked card turns warm and shows its badge: data-checked with JavaScript, :has() only without', () => {
+  it('TC2 the checked card gets the oak border and shows its badge: data-checked with JavaScript, :has() only without', () => {
     render(<TierComparison label="سطح‌ها" tiers={TIERS} choice={choice} />);
     const card = screen.getByRole('radio', { name: 'VIP' }).closest('article')!;
     expect(card.hasAttribute('data-choice-item')).toBe(true);
     const cls = card.className.split(' ');
-    expect(cls).toContain('data-checked:bg-warm-soft');
-    expect(cls).toContain('data-checked:border-warm');
-    expect(cls).toContain('noscript:has-[input:checked]:bg-warm-soft');
-    expect(cls).toContain('noscript:has-[input:checked]:border-warm');
-    expect(card.className).not.toMatch(/(^|\s)bg-warm-soft/);
+    expect(cls).toContain('data-checked:bg-surface');
+    expect(cls).toContain('data-checked:border-oak');
+    expect(cls).toContain('noscript:has-[input:checked]:bg-surface');
+    expect(cls).toContain('noscript:has-[input:checked]:border-oak');
     const badge = [...card.querySelectorAll('span')].findLast(
       (s) => s.textContent === 'انتخاب شما',
     );

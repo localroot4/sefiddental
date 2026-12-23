@@ -1,28 +1,33 @@
-/* Sefid Dental design tokens. Source of truth for Tailwind v4 @theme in phase 3.
-   Light values on :root; dark values under [data-theme="dark"] and the system
-   preference when no explicit theme is set. Never use raw hex in components. */
+/* Sefid Dental design tokens («طاقچه»: a lit green niche with an oak sill, docs/design/DESIGN.md).
+   Light values on :root; dark values under [data-theme="dark"] and the system preference when no
+   explicit theme is set (one list, written twice: CSS cannot share it). [data-tone="deep"] is the
+   green ground of the booking block and the footer. Never use raw hex in components. */
 :root {
   color-scheme: light;
   /* brand */
   --color-brand: #007A72;        /* UI teal: AA on the surface; the logo keeps #00827A */
   --color-brand-logo: #00827A;
   --color-brand-strong: #00655F;
-  --color-brand-soft: #ECF6F4;
+  --color-brand-soft: #E6F1EF;
   --color-on-brand: #FFFFFF;
-  --color-brand-glow: rgb(0 130 122 / 0.18);
   /* ink and surfaces */
   --color-ink: #0A243F;
   --color-ink-muted: #4A5C70;
   --color-ink-faint: #7B8A9A;
-  --color-surface: #F7F8F7;
+  --color-surface: #F5F8F7;
   --color-surface-raised: #FFFFFF;
-  --color-surface-sunken: #EEF2F1;
-  --color-line: #D9E0E0;         /* decorative hairlines */
+  --color-surface-sunken: #EBF1EF;
+  --color-line: #D7E0DE;         /* decorative hairlines */
   --color-line-strong: #7F909E;  /* input borders and icons: 3:1 */
-  /* warm highlight (max one element per viewport) */
-  --color-warm: #E8AF76;
-  --color-warm-soft: #FBF1E6;
-  --color-on-warm: #0A243F;
+  /* oak: the sill; numerals and selected states only */
+  --color-oak: #E2BD8B;
+  --color-oak-soft: #F6EEE2;
+  --color-on-oak: #0A243F;
+  /* the green ground: the workflow scene, the booking block and the footer */
+  --color-deep: #073F3B;
+  --color-deeper: #052F2D;
+  --color-on-deep: #F2F7F6;
+  --color-on-deep-muted: #B4D0CC;
   /* semantic */
   --color-success: #2F7A3C;
   --color-success-fill: #77BA6B;
@@ -33,31 +38,26 @@
   --color-info: #1A6F94;
   --color-info-fill: #59C1EF;
   --color-on-fill: #0A243F;      /* text on success, info and warning fills; danger fill takes white */
-  /* category accents: icons and illustrations only */
-  --color-cat-cosmetic: #C4606F;   /* rose: distinct from the warm accent, 3.8:1 on the surface */
-  --color-cat-surgery: #00827A;
-  --color-cat-restorative: #77BA6B;
-  --color-cat-ortho: #59C1EF;
-  --color-cat-kids: #FFE95A;
   /* focus */
   --color-focus: #007A72;
-  --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-focus);
   /* typography */
   --font-body: "Vazirmatn", "Vazirmatn Fallback", system-ui, sans-serif;
   --font-display: "Estedad", "Vazirmatn", system-ui, sans-serif;
-  --text-display-1: clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem);
-  --text-display-2: clamp(1.75rem, 1.2rem + 2.2vw, 3rem);
-  --text-heading: clamp(1.375rem, 1.1rem + 1.1vw, 1.875rem);
+  --text-hero: clamp(2.1rem, 1rem + 3.6vw, 4.5rem);
+  --text-display-1: clamp(2rem, 1.35rem + 2.7vw, 3.75rem);
+  --text-display-2: clamp(1.75rem, 1.2rem + 2.2vw, 3.125rem);
+  --text-heading: clamp(1.3rem, 1.1rem + 0.8vw, 1.75rem);
   --text-body-lg: 1.125rem;
   --text-body: 1rem;
-  --text-small: 0.875rem;
-  --text-caption: 0.8125rem;
-  --leading-display: 1.15;
-  --leading-display-2: 1.2;
-  --leading-heading: 1.3;
-  --leading-body: 1.85;
+  --text-small: 0.9375rem;
+  --text-caption: 0.875rem;
+  --leading-hero: 1.28;
+  --leading-display: 1.35;
+  --leading-heading: 1.5;
+  --leading-body: 1.9;
   --leading-body-lg: 1.9;
-  --leading-small: 1.7;
+  --leading-small: 1.8;
+  --leading-caption: 1.7;
   --measure: 62ch;
   /* spacing (4 px base) */
   --space-1: 0.25rem;
@@ -70,17 +70,15 @@
   --space-16: 4rem;
   --space-24: 6rem;
   --space-32: 8rem;
-  --section-y: clamp(4rem, 6vw + 1rem, 8rem);
-  --container: 80rem;      /* 1280 */
-  --container-wide: 90rem; /* 1440 */
-  --gutter: 1rem;
-  /* radius system */
+  --section-y: clamp(4rem, 8vw, 7.5rem);
+  --container: 85rem;      /* 1360 */
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  /* radius system: small marks, controls, cards and media, and the niche's own arch */
   --radius-badge: 8px;
-  --radius-input: 12px;
-  --radius-card: 20px;
-  --radius-media: 24px;
-  --radius-sheet: 28px;
-  --radius-pill: 999px;
+  --radius-control: 14px;
+  --radius-card: 24px;
+  --radius-niche: 30% 30% 0 0 / 24% 24% 0 0;
+  --radius-base: clamp(2rem, 5vw, 4.5rem); /* the top corners of the green ground */
   /* elevation (navy-tinted) */
   --shadow-raised: 0 1px 2px rgb(10 36 63 / 0.06), 0 8px 24px rgb(10 36 63 / 0.08);
   --shadow-floating: 0 12px 40px rgb(10 36 63 / 0.18);
@@ -88,44 +86,37 @@
   --dur-1: 120ms;
   --dur-2: 200ms;
   --dur-3: 320ms;
-  --dur-4: 600ms;
-  --dur-5: 1250ms;   /* the intro only; hard cap 1400 ms */
-  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+  --dur-4: 700ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   /* targets */
   --target: 44px;
   --target-lg: 52px;
-  --nav-h: 72px;
-  --sticky-bar-h: 64px;
+  --nav-h: 76px;
+  --sticky-bar-h: 72px;
 }
-@media (min-width: 744px) { :root { --gutter: 1.5rem; } }
-@media (min-width: 1280px) { :root { --gutter: 2rem; } }
 
 [data-theme="dark"] {
   color-scheme: dark;
   --color-brand: #2BB5AA;
   --color-brand-strong: #5FD0C6;
-  --color-brand-soft: #0F3B3A;
-  --color-on-brand: #071A2B;
-  --color-brand-glow: rgb(43 181 170 / 0.22);
+  --color-brand-soft: #0F3337;
+  --color-on-brand: #06201F;
   --color-ink: #EAF1F4;
-  --color-ink-muted: #A9B8C6;
-  --color-ink-faint: #7C8FA1;
-  --color-surface: #071A2B;
-  --color-surface-raised: #0D2A45;
-  --color-surface-sunken: #051522;
-  --color-line: #1E3A52;
-  --color-line-strong: #5A7995;
-  --color-warm: #E8AF76;
-  --color-warm-soft: #1D2433;
+  --color-ink-muted: #A9BCC6;
+  --color-ink-faint: #7C93A0;
+  --color-surface: #071A22;
+  --color-surface-raised: #0E2831;
+  --color-surface-sunken: #0A212A;
+  --color-line: #1D3A44;
+  --color-line-strong: #5A7B88;
+  --color-oak-soft: #22302F;
+  --color-deep: #063532;
+  --color-deeper: #042423;
   --color-success: #9BD28F;
-  --color-success-fill: #77BA6B;
   --color-danger: #FF8A8A;
-  --color-danger-fill: #DA2031;
   --color-warning: #F0A05A;
-  --color-warning-fill: #E07F38;
   --color-info: #8FD6F7;
-  --color-info-fill: #59C1EF;
   --color-focus: #5FD0C6;
   --shadow-raised: 0 1px 0 rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.35);
   --shadow-floating: 0 12px 40px rgb(0 0 0 / 0.5);
@@ -135,32 +126,52 @@
     color-scheme: dark;
     --color-brand: #2BB5AA;
     --color-brand-strong: #5FD0C6;
-    --color-brand-soft: #0F3B3A;
-    --color-on-brand: #071A2B;
-    --color-brand-glow: rgb(43 181 170 / 0.22);
+    --color-brand-soft: #0F3337;
+    --color-on-brand: #06201F;
     --color-ink: #EAF1F4;
-    --color-ink-muted: #A9B8C6;
-    --color-ink-faint: #7C8FA1;
-    --color-surface: #071A2B;
-    --color-surface-raised: #0D2A45;
-    --color-surface-sunken: #051522;
-    --color-line: #1E3A52;
-    --color-line-strong: #5A7995;
-    --color-warm: #E8AF76;
-    --color-warm-soft: #1D2433;
+    --color-ink-muted: #A9BCC6;
+    --color-ink-faint: #7C93A0;
+    --color-surface: #071A22;
+    --color-surface-raised: #0E2831;
+    --color-surface-sunken: #0A212A;
+    --color-line: #1D3A44;
+    --color-line-strong: #5A7B88;
+    --color-oak-soft: #22302F;
+    --color-deep: #063532;
+    --color-deeper: #042423;
     --color-success: #9BD28F;
-    --color-success-fill: #77BA6B;
     --color-danger: #FF8A8A;
-    --color-danger-fill: #DA2031;
     --color-warning: #F0A05A;
-    --color-warning-fill: #E07F38;
     --color-info: #8FD6F7;
-    --color-info-fill: #59C1EF;
     --color-focus: #5FD0C6;
     --shadow-raised: 0 1px 0 rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.35);
     --shadow-floating: 0 12px 40px rgb(0 0 0 / 0.5);
   }
 }
+
+/* Text, lines and links on the green ground, the same in both themes but for the ground itself.
+   A panel with the page's own colours (the booking form) sits beside this scope, never inside. */
+[data-tone="deep"] {
+  color-scheme: dark;
+  color: var(--color-ink);
+  --color-brand: #5FD0C6;
+  --color-brand-strong: #9BE3DB;
+  --color-brand-soft: rgb(255 255 255 / 0.1);
+  --color-on-brand: #06201F;
+  --color-ink: var(--color-on-deep);
+  --color-ink-muted: var(--color-on-deep-muted);
+  --color-ink-faint: #7FA9A3;
+  --color-surface: var(--color-deep);
+  --color-surface-raised: var(--color-deeper);
+  --color-surface-sunken: var(--color-deeper);
+  --color-line: rgb(255 255 255 / 0.16);
+  --color-line-strong: #7FB3AC;
+  --color-danger: #FFB0B0;
+  --color-warning: #F3BF8F;
+  --color-success: #B5E0AC;
+  --color-focus: #E2BD8B;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-1: 0ms; --dur-2: 0ms; --dur-3: 0ms; --dur-4: 0ms; --dur-5: 0ms; }
+  :root { --dur-1: 0ms; --dur-2: 0ms; --dur-3: 0ms; --dur-4: 0ms; }
 }

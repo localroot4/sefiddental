@@ -6,7 +6,7 @@ import type { IconName } from './icons';
 
 export type AlertTone = 'info' | 'success' | 'warning' | 'danger';
 
-// Tinted fill with ink text (styleguide; DESIGN.md X-12): the fill token mixed into the raised
+// Tinted fill with ink text (DESIGN.md 1.1): the fill token mixed into the raised
 // surface, the border in the fill, the icon in the semantic text color. Both themes measured in
 // the phase 4 report; red only for errors.
 const TONE: Record<AlertTone, { box: string; icon: string; name: IconName }> = {
@@ -21,7 +21,7 @@ const TONE: Record<AlertTone, { box: string; icon: string; name: IconName }> = {
     name: 'check-circle',
   },
   warning: {
-    box: 'border-warning-fill bg-[color-mix(in_srgb,var(--color-warning-fill)_22%,var(--color-surface-raised))] dark:bg-[color-mix(in_srgb,var(--color-warning-fill)_22%,var(--color-warm-soft))]',
+    box: 'border-warning-fill bg-[color-mix(in_srgb,var(--color-warning-fill)_22%,var(--color-surface-raised))] dark:bg-[color-mix(in_srgb,var(--color-warning-fill)_22%,var(--color-oak-soft))]',
     icon: 'text-warning',
     name: 'warning',
   },

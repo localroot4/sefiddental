@@ -1,19 +1,18 @@
 import type { ReactNode } from 'react';
 
+import { formatNumberFa } from '@/lib/persianText';
+
 import { cx } from './cx';
 import { Icon } from './Icon';
 
 export type FactItem = { value: ReactNode; caption?: ReactNode };
 
 /**
- * Fact (DESIGN.md Fact, b.html): the value in body 600, a caption line in ink-muted, a 2 px brand
- * line at the start side. `number` is the display-2 variant for verified statistics only (gap 15).
+ * Fact (DESIGN.md Fact, b.html): the value in body 600, then a caption line in ink-muted. `number` is the display-2 variant for verified statistics only (gap 15).
  */
 export function Fact(props: FactItem & { number?: boolean; className?: string }) {
   return (
-    <div
-      className={cx('grid content-start gap-[2px] border-s-2 border-brand ps-3', props.className)}
-    >
+    <div className={cx('grid content-start gap-[2px]', props.className)}>
       <p
         className={
           props.number
@@ -66,24 +65,24 @@ export function FactsRow(props: {
 export type FaqEntry = { question: ReactNode; answer: ReactNode; open?: boolean };
 
 /**
- * FAQ (DESIGN.md FAQ item): native `<details>`, 44 px summary, the chevron turns on open; no
- * height animation. Works without JavaScript. The page adds the FAQPage JSON-LD.
+ * FAQ: native `<details>`, a tall summary, the chevron turns and the answer opens smoothly where
+ * the browser can animate `::details-content` (`.faq`, globals.css). Works without JavaScript. The page adds the FAQPage JSON-LD.
  */
 export function FaqList(props: { items: FaqEntry[]; className?: string }) {
   if (props.items.length === 0) return null;
   return (
-    // self-start: in a grid row beside a taller column the bottom rule stays under the last item.
-    <div className={cx('self-start border-b border-line', props.className)}>
+    // self-start: in a grid row beside a taller column the top rule sits right over the first item.
+    <div className={cx('self-start border-t border-line', props.className)}>
       {props.items.map((item, i) => (
-        <details key={i} open={item.open} className="group border-t border-line">
-          <summary className="flex min-h-target cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold transition-colors hover:text-brand-strong [&::-webkit-details-marker]:hidden">
+        <details key={i} open={item.open} className="faq group border-b border-line">
+          <summary className="flex min-h-[4.5rem] cursor-pointer list-none items-center justify-between gap-4 py-4 text-body-lg leading-[1.7] font-semibold transition-colors hover:text-brand-strong [&::-webkit-details-marker]:hidden">
             {item.question}
             <Icon
               name="caret-down"
               className="text-brand transition-transform group-open:rotate-180"
             />
           </summary>
-          <div className="max-w-measure pb-4 text-small text-ink-muted">{item.answer}</div>
+          <div className="max-w-measure pb-6 text-ink-muted">{item.answer}</div>
         </details>
       ))}
     </div>
@@ -93,36 +92,49 @@ export function FaqList(props: { items: FaqEntry[]; className?: string }) {
 export type StepEntry = { title: ReactNode; text?: ReactNode };
 
 /**
- * Steps, family G-static (DESIGN.md section 5): a vertical list with the diamond markers joined by
- * a hairline. The order is the list order; no «مرحلهٔ ۱» labels.
+ * Steps in a real order under big numerals: side by side from 1024 px (rows of three past five
+ * steps, two by two on tablets), or one under the other with `stacked`, for a reading column.
  */
-export function Steps(props: {
+export function NumberedSteps(props: {
   items: StepEntry[];
-  headingLevel?: 'h3' | 'h4';
+  stacked?: boolean;
   className?: string;
 }) {
   if (props.items.length === 0) return null;
-  const Heading = props.headingLevel ?? 'h3';
+  const wide = !props.stacked;
   return (
-    <ol className={cx('grid', props.className)}>
+    <ol
+      className={cx(
+        'grid gap-8',
+        wide && 'md:grid-cols-2',
+        wide &&
+          (props.items.length > 5
+            ? 'lg:grid-cols-3 lg:gap-12'
+            : 'lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none'),
+        props.className,
+      )}
+    >
       {props.items.map((step, i) => (
         <li
           key={i}
-          className="group relative grid grid-cols-[1rem_minmax(0,1fr)] gap-x-4 pb-8 last:pb-0"
+          className={cx(
+            'rise grid grid-cols-[3rem_minmax(0,1fr)] content-start gap-x-4',
+            wide && 'lg:block',
+          )}
         >
-          <span aria-hidden="true" className="flex justify-center pt-2">
-            <span className="size-2 rotate-45 bg-brand" />
-          </span>
           <span
             aria-hidden="true"
-            className="absolute start-[calc(.5rem-.5px)] top-6 bottom-1 w-px bg-line group-last:hidden"
-          />
-          <div className="grid gap-1">
-            <Heading className="text-body-lg leading-[1.4] font-semibold">{step.title}</Heading>
-            {step.text ? (
-              <p className="max-w-measure text-small text-ink-muted">{step.text}</p>
-            ) : null}
-          </div>
+            className={cx(
+              'row-span-2 font-display text-[3rem] leading-none font-bold text-brand',
+              wide && 'lg:text-[3.5rem]',
+            )}
+          >
+            {formatNumberFa(i + 1)}
+          </span>
+          <h3 className={cx('font-display text-heading font-bold', wide && 'lg:mt-4')}>
+            {step.title}
+          </h3>
+          {step.text ? <p className="mt-1 text-small text-ink-muted">{step.text}</p> : null}
         </li>
       ))}
     </ol>

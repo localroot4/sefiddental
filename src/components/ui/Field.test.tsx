@@ -123,7 +123,7 @@ describe('form fields (DESIGN.md Input and Chips; conversion.md 5.2)', () => {
     expect(pill).toEqual(
       expect.arrayContaining([
         'min-h-target',
-        'rounded-pill',
+        'rounded-control',
         'border-[1.5px]',
         'border-line-strong',
         'bg-surface-raised',
@@ -138,7 +138,7 @@ describe('form fields (DESIGN.md Input and Chips; conversion.md 5.2)', () => {
     );
     expect(enabled!.children[1]!.textContent).toBe('صبح');
     expect(enabled!.className.split(' ')).toEqual(
-      expect.arrayContaining(['relative', 'rounded-pill', 'group/chip', 'cursor-pointer']),
+      expect.arrayContaining(['relative', 'rounded-control', 'group/chip', 'cursor-pointer']),
     );
     // Disabled is known when it renders: the whole pill dims, no hover.
     expect(disabled!.className.split(' ')).toEqual(

@@ -23,11 +23,12 @@ export const Vazirmatn = localFont({
   adjustFontFallback: false,
 });
 
-// Persian-only display face: no Latin letters, so no metric-adjusted fallback; the token
+// Persian-only display face (a subset of @fontsource-variable/estedad 5.3.1, OFL): no Latin
+// letters, so no metric-adjusted fallback; the token
 // stack falls back to Vazirmatn.
 export const Estedad = localFont({
-  src: '../../design/fonts/Estedad-Bold.woff2',
-  weight: '700',
+  src: '../../public/fonts/Estedad-wght.woff2',
+  weight: '100 900',
   style: 'normal',
   display: 'swap',
   variable: '--font-estedad',

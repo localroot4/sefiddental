@@ -5,29 +5,29 @@ import { formatJalali } from '@/lib/jalali';
 import { toPersianDigits } from '@/lib/persianText';
 
 import { cx } from './cx';
+import { Icon } from './Icon';
 import { TextLink } from './TextLink';
 
+export type TocItem = { id: string; label: ReactNode };
+
 /**
- * Table of contents (family K): desktop only, sticky under the header; no TOC on phones and
- * tablets (DESIGN.md section 6).
+ * Table of contents (family K): sticky at the start side from 1024 px, none on phones and tablets.
+ * toc.ts marks the section on screen with `aria-current`.
  */
-export function Toc(props: { items: Array<{ id: string; label: ReactNode }>; className?: string }) {
-  if (props.items.length < 2) return null;
+function Toc(props: { items: TocItem[] }) {
   return (
     <nav
       aria-label={t('ui.article.toc')}
-      className={cx(
-        'hidden lg:sticky lg:top-[calc(var(--nav-h)+var(--space-4))] lg:block',
-        props.className,
-      )}
+      data-toc=""
+      className="hidden self-start lg:sticky lg:top-[calc(var(--nav-h)+var(--space-6))] lg:block"
     >
-      <p className="mb-2 text-small font-semibold">{t('ui.article.toc')}</p>
-      <ol className="grid border-s border-line">
+      <p className="mb-2 font-semibold">{t('ui.article.toc')}</p>
+      <ol className="-mx-3 grid">
         {props.items.map((item) => (
           <li key={item.id}>
             <a
               href={`#${item.id}`}
-              className="flex min-h-target items-center ps-4 text-small text-ink-muted transition-colors hover:text-brand-strong"
+              className="flex min-h-target items-center rounded-control px-3 py-2 text-small text-ink-muted transition-colors hover:text-ink aria-[current]:bg-brand-soft aria-[current]:font-semibold aria-[current]:text-brand-strong"
             >
               {item.label}
             </a>
@@ -35,6 +35,20 @@ export function Toc(props: { items: Array<{ id: string; label: ReactNode }>; cla
         ))}
       </ol>
     </nav>
+  );
+}
+
+/** A long text (family K) with its contents list beside it, once it has two headings or more. */
+export function Reading(props: { toc: TocItem[]; children: ReactNode }) {
+  const body = (
+    <div className="grid max-w-[50rem] min-w-0 content-start gap-12">{props.children}</div>
+  );
+  if (props.toc.length < 2) return body;
+  return (
+    <div className="grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-24">
+      <Toc items={props.toc} />
+      {body}
+    </div>
   );
 }
 
@@ -77,8 +91,8 @@ export function ArticleMeta(props: {
 }
 
 /**
- * Sources list (copy-guidelines: every service page and article lists its sources), numbered in
- * Persian digits. Titles are often Latin, so each title is isolated.
+ * The sources (copy-guidelines: every service page and article lists its sources) in a closed
+ * disclosure, numbered in Persian digits. Titles are often Latin, so each title is isolated.
  */
 export function SourceList(props: {
   id?: string;
@@ -87,11 +101,12 @@ export function SourceList(props: {
 }) {
   if (props.items.length === 0) return null;
   return (
-    <section aria-labelledby={props.id} className={cx('grid content-start gap-3', props.className)}>
-      <h2 id={props.id} className="text-heading font-semibold">
-        {t('ui.article.sources')}
-      </h2>
-      <ol className="grid gap-2 ps-6 text-small text-ink-muted [list-style-type:persian]">
+    <details id={props.id} className={cx('faq group border-y border-line', props.className)}>
+      <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold transition-colors hover:text-brand-strong [&::-webkit-details-marker]:hidden">
+        <h2>{t('ui.article.sources')}</h2>
+        <Icon name="caret-down" className="text-brand transition-transform group-open:rotate-180" />
+      </summary>
+      <ol className="grid gap-2 ps-6 pb-6 text-small text-ink-muted [list-style-type:persian]">
         {props.items.map((item, i) => (
           <li key={i}>
             <bdi>
@@ -110,7 +125,7 @@ export function SourceList(props: {
           </li>
         ))}
       </ol>
-    </section>
+    </details>
   );
 }
 
@@ -132,7 +147,7 @@ export function PersonBox(props: {
       className={cx('flex items-center gap-4 rounded-card border border-line p-4', props.className)}
     >
       {props.photo ? (
-        <span className="relative size-14 shrink-0 overflow-hidden rounded-pill bg-surface-sunken">
+        <span className="relative size-14 shrink-0 overflow-hidden rounded-control bg-surface-sunken">
           {props.photo}
         </span>
       ) : null}

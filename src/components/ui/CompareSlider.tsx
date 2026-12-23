@@ -40,7 +40,7 @@ export function CompareSlider(props: {
     <div
       ref={root}
       className={cx(
-        'relative aspect-square w-full max-w-[28rem] touch-pan-y overflow-hidden rounded-media bg-surface-sunken [--pos:50]',
+        'relative aspect-square w-full max-w-[28rem] touch-pan-y overflow-hidden rounded-card bg-surface-sunken [--pos:50]',
         props.className,
       )}
     >

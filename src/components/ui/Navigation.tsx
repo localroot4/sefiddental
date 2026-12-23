@@ -83,7 +83,7 @@ export function pageItems(current: number, total: number): PageItem[] {
 }
 
 const ITEM =
-  'relative inline-grid min-w-target place-items-center rounded-pill px-2 h-target text-small font-medium';
+  'relative inline-grid min-w-target place-items-center rounded-control px-2 h-target text-small font-medium';
 
 /**
  * Pagination (DESIGN.md 3.27): Persian digits, the current page in brand-strong 700 with the

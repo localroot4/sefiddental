@@ -20,7 +20,7 @@ export function describedBy(props: FieldText): string | undefined {
 }
 
 export const CONTROL =
-  'w-full rounded-input border-[1.5px] border-line-strong bg-surface-raised px-4 py-2 leading-[1.5] text-ink transition-colors hover:not-disabled:not-aria-invalid:border-ink-muted focus-visible:border-brand aria-invalid:border-danger aria-invalid:outline-danger disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:opacity-50';
+  'w-full rounded-control border-[1.5px] border-line-strong bg-surface-raised px-4 py-2 leading-[1.5] text-ink transition-colors hover:not-disabled:not-aria-invalid:border-ink-muted focus-visible:border-brand aria-invalid:border-danger aria-invalid:outline-danger disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:opacity-50';
 
 function FieldShell(
   props: FieldText & { children: ReactNode; footer?: ReactNode; className?: string },
@@ -145,7 +145,7 @@ export function Chip({
   return (
     <label
       className={cx(
-        'relative inline-flex rounded-pill',
+        'relative inline-flex rounded-control',
         input.disabled ? 'cursor-not-allowed opacity-50' : 'group/chip cursor-pointer',
       )}
     >
@@ -156,7 +156,7 @@ export function Chip({
       />
       <span
         className={cx(
-          'inline-flex min-h-target items-center gap-1 rounded-pill border-[1.5px] border-line-strong bg-surface-raised px-4 text-small font-medium transition-colors',
+          'inline-flex min-h-target items-center gap-1 rounded-control border-[1.5px] border-line-strong bg-surface-raised px-4 text-small font-medium transition-colors',
           'group-hover/chip:border-brand peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-brand-strong',
           // Not colour alone (WCAG 1.4.1): an inset ring doubles the chosen chip's edge, inside
           // the same box (a wider border would move the row: Chrome rounds 1.5 px down to 1).

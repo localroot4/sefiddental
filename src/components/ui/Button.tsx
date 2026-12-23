@@ -15,7 +15,8 @@ export type Track = { event: EventName; location: EventLocation; serviceKey?: st
 const VARIANT: Record<ButtonVariant, string> = {
   primary:
     'border-transparent bg-brand text-on-brand hover:not-disabled:not-aria-disabled:bg-brand-strong',
-  secondary: 'border-brand text-brand-strong hover:not-disabled:not-aria-disabled:bg-brand-soft',
+  secondary:
+    'border-line-strong text-ink hover:not-disabled:not-aria-disabled:border-brand hover:not-disabled:not-aria-disabled:bg-brand-soft hover:not-disabled:not-aria-disabled:text-brand-strong',
   ghost: 'border-transparent text-brand-strong hover:not-disabled:not-aria-disabled:bg-brand-soft',
   // Not `danger`: in dark it is a pink text color, too light under the white label.
   danger:
@@ -43,7 +44,7 @@ export function buttonClasses(
   fullWidth = false,
 ): string {
   return cx(
-    'relative inline-flex items-center justify-center gap-2 rounded-pill border-[1.5px] font-semibold leading-[1.2] whitespace-nowrap no-underline',
+    'relative inline-flex items-center justify-center gap-2 rounded-control border-[1.5px] font-semibold leading-[1.2] whitespace-nowrap no-underline',
     '[transition:background-color_var(--dur-2)_var(--ease-out),border-color_var(--dur-2)_var(--ease-out),color_var(--dur-2)_var(--ease-out),scale_var(--dur-1)_var(--ease-out)]',
     'active:not-disabled:not-aria-disabled:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
     VARIANT[variant],
@@ -193,7 +194,7 @@ export function IconButton({
   track?: Track;
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>) {
   const classes = cx(
-    'inline-grid size-target shrink-0 place-items-center rounded-pill text-ink transition-[background-color,scale] hover:not-disabled:bg-brand-soft active:not-disabled:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50',
+    'inline-grid size-target shrink-0 place-items-center rounded-control text-ink transition-[background-color,scale] hover:not-disabled:bg-brand-soft active:not-disabled:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50',
     className,
   );
   if (href) {

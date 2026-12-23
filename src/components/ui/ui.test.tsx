@@ -9,11 +9,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Media } from '@/payload-types';
 
 import { Alert } from './Alert';
-import { ArticleMeta, SourceList, Toc } from './Article';
+import { ArticleMeta, Reading, SourceList } from './Article';
 import { Badge, Tag } from './Badge';
-import { CardRail, CategoryIcon, CategoryTile, DentistCard, ServiceCard } from './Cards';
+import { CardRail, DentistCard, IndexList } from './Cards';
 import { DirectionsLinks, PhoneNumber } from './Contact';
-import { Fact, FactsRow, FaqList, Quote, Steps } from './Content';
+import { Fact, FactsRow, FaqList, NumberedSteps, Quote } from './Content';
 import {
   EmptyState,
   Loading,
@@ -26,6 +26,7 @@ import { hoursBadgeLabels } from './Hours';
 import { HoursBadge } from './HoursBadge';
 import { heroTitleSize, PageHero, Section, SectionHeader } from './Layout';
 import { MediaFrame, MediaPlaceholder } from './Media';
+import { Niche } from './Niche';
 import { Picture } from './Picture';
 import { TestimonialCard } from './Testimonial';
 import { TierComparison } from './Tiers';
@@ -76,29 +77,16 @@ describe('ui components: content, media, cards', () => {
         <Alert tone="danger" title="t">
           b
         </Alert>
-        <Badge tone="warm">b</Badge>
+        <Badge tone="oak">b</Badge>
         <Tag href="/x">t</Tag>
-        <ServiceCard
-          href="/x"
-          title="t"
-          accent="kids"
-          facts={['a']}
-          linkText="l"
-          media={<MediaPlaceholder variant="card" caption="c" />}
-        />
-        <CategoryTile
-          href="/x"
-          title="t"
-          accent="cosmetic"
-          featured
-          media={<MediaPlaceholder caption="c" />}
-        />
+        <IndexList items={[{ key: 'a', href: '/x', title: 't', line: 'l' }]} />
+        <Niche name="cosmetic" sizes="1rem" sill />
         <DentistCard name="n" councilNumber="۱۲" councilLabel="l" media={<i />} href="/x" />
         <PhoneNumber e164="+982155101054" link standalone />
         <DirectionsLinks maps={{ neshanUrl: 'https://neshan.org/x' }} />
         <FactsRow facts={[{ value: 'v', caption: 'c' }]} />
         <FaqList items={[{ question: 'q', answer: 'a', open: true }]} />
-        <Steps items={[{ title: 't', text: 'x' }]} />
+        <NumberedSteps items={[{ title: 't', text: 'x' }]} />
         <Quote cite="c">q</Quote>
         <EmptyState action={<a href="/x">a</a>}>e</EmptyState>
         <Loading label="l">
@@ -114,7 +102,7 @@ describe('ui components: content, media, cards', () => {
           summary="s"
           actions={<a href="/x">a</a>}
           media={
-            <MediaFrame ratio="hero">
+            <MediaFrame>
               <MediaPlaceholder caption="c" />
             </MediaFrame>
           }
@@ -126,12 +114,14 @@ describe('ui components: content, media, cards', () => {
         <TestimonialCard label="l" consent="c" video={VIDEO} />
         <ArticleMeta updatedAt="2026-10-12T08:00:00Z" readingMinutes={4} />
         <SourceList items={[{ label: 'NHS', href: 'https://www.nhs.uk' }]} />
-        <Toc
-          items={[
+        <Reading
+          toc={[
             { id: 'a', label: 'a' },
             { id: 'b', label: 'b' },
           ]}
-        />
+        >
+          x
+        </Reading>
         <Picture
           media={media(
             { w640: size('a-640.webp', 640, 427) },
@@ -198,104 +188,67 @@ describe('ui components: content, media, cards', () => {
     ).toBe('');
   });
 
-  it('UM4 on the client preview (DEMO_CONTENT) placeholders name the missing photo with the «جای عکس:» prefix in the exact ratio; elsewhere no caption reaches the page', () => {
+  it('UM4 on the client preview (DEMO_CONTENT) placeholders name the missing photo with the «جای عکس:» prefix; elsewhere no caption reaches the page', () => {
     preview(true);
-    const { unmount } = render(
-      <MediaPlaceholder variant="standalone" ratio="4:5" caption="پرترهٔ پزشک" />,
-    );
-    const text = screen.getByText('پرترهٔ پزشک', { exact: false });
-    expect(text.textContent).toBe('جای عکس: پرترهٔ پزشک');
-    expect(text.parentElement!.className).toContain('aspect-[4/5]');
+    const { container, unmount } = render(<MediaPlaceholder caption="پرترهٔ پزشک" />);
+    expect(container.textContent).toBe('جای عکس: پرترهٔ پزشک');
     unmount();
     preview(false);
-    const { container } = render(
-      <MediaPlaceholder variant="standalone" ratio="4:5" caption="پرترهٔ پزشک" />,
-    );
+    const live = render(<MediaPlaceholder caption="پرترهٔ پزشک" />).container.firstElementChild!;
+    expect(live.textContent).toBe('');
+    expect(live.getAttribute('data-photo-slot')).toBe('پرترهٔ پزشک');
+  });
+
+  it('UM5 the placeholder is a neutral panel over its frame with a photo glyph, no outline', () => {
+    const { container } = render(<MediaPlaceholder caption="پرترهٔ پزشک" />);
     const panel = container.firstElementChild!;
-    expect(panel.textContent).toBe('');
-    expect(panel.getAttribute('data-photo-slot')).toBe('پرترهٔ پزشک');
-    expect(panel.className).toContain('aspect-[4/5]');
+    expect(PLACEHOLDER_SURFACE).toBe('bg-surface-sunken');
+    expect(panel.className).toContain(PLACEHOLDER_SURFACE);
+    expect(panel.className).toContain('absolute inset-0');
+    expect(panel.className).not.toMatch(/dashed|border/);
+    const glyph = panel.querySelector('svg')!;
+    expect(glyph.getAttribute('aria-hidden')).toBe('true');
+    expect(glyph.querySelector('use')!.getAttribute('href')).toMatch(/#image$/);
   });
 
-  it('UM5 every placeholder variant is a neutral panel: a photo glyph (never the mark), then the caption row (preview), no outline', () => {
+  it('UM5b a demo portrait shows on the client preview only, without the caption; elsewhere the placeholder', () => {
     preview(true);
-    for (const variant of ['fill', 'card', 'standalone'] as const) {
-      const { container, unmount } = render(
-        <MediaPlaceholder variant={variant} caption="پرترهٔ پزشک" />,
-      );
-      const panel = container.firstElementChild!;
-      expect(panel.className).toContain(PLACEHOLDER_SURFACE);
-      expect(PLACEHOLDER_SURFACE).toBe('bg-surface-sunken');
-      expect(panel.className).toContain(
-        variant === 'standalone' ? 'rounded-media aspect-[4/3]' : 'absolute inset-0',
-      );
-      expect(panel.className).not.toMatch(/dashed|border/);
-      // A size container: small panels hide the relief instead of shrinking it to an icon.
-      expect(panel.className).toContain('@container-size');
-      expect(panel.children).toHaveLength(2);
-      const [mark, caption] = panel.children;
-      expect(mark!.getAttribute('aria-hidden')).toBe('true');
-      expect(mark!.querySelector('use')!.getAttribute('href')).toMatch(
-        /^\/brand\/icons\.svg\?v=\w+#image$/,
-      );
-      expect(mark!.getAttribute('class')).toMatch(/\[@container\(height<[\d.]+rem\)\]:invisible/);
-      expect(caption!.tagName).toBe('P');
-      expect(caption!.textContent).toBe('جای عکس: پرترهٔ پزشک');
-      unmount();
-    }
-  });
-
-  it('UM5b a slot with a demo photo shows it on the client preview only, without the caption; elsewhere the placeholder', () => {
-    preview(true);
-    const html = renderToStaticMarkup(
-      <>
-        <MediaPlaceholder caption="جای یک" demo="services-hub" />
-        <MediaPlaceholder caption="جای دو" demo="workflow-scan" />
-        <MediaPlaceholder caption="جای سه" variant="card" demo="dentist-1" />
-        <MediaPlaceholder caption="جای چهار" />
-      </>,
-    );
-    const root = document.createElement('div');
-    root.innerHTML = html;
-    const pictures = [...root.querySelectorAll('picture')];
-    expect(pictures.map((p) => p.dataset.demoPhoto)).toEqual([
-      'services-hub',
-      'workflow-scan',
-      'dentist-1',
-    ]);
-    // The photo fills the placeholder's box; only the slot without a photo keeps its caption.
-    for (const picture of pictures) expect(picture.className).toContain('absolute inset-0');
-    expect(root.textContent).toBe('جای عکس: جای چهار');
-    const slots = [...root.querySelectorAll<HTMLElement>('[data-photo-slot]')];
-    expect(slots.map((s) => s.dataset.photoSlot)).toEqual(['جای چهار']);
-    const [frame, card, portrait] = pictures.map((p) => p.querySelector('img')!);
-    // The hero frame (the inner page's LCP): 4:5 under 1024 px, 3:2 from 1024, eager and high.
-    const wide = pictures[0]!.querySelector('source[media="(min-width: 1024px)"]')!;
-    expect(wide.getAttribute('srcset')).toBe(
-      '/demo-photos/services-hub-960.avif 960w, /demo-photos/services-hub-1440.avif 1440w',
-    );
-    expect(frame!.getAttribute('src')).toBe('/demo-photos/services-hub-p1080.webp');
-    expect([frame!.getAttribute('loading'), frame!.getAttribute('fetchpriority')]).toEqual([
-      'eager',
-      'high',
-    ]);
-    // A card is a 3:2 file, lazy; width and height give the ratio before it loads (CLS 0).
-    expect(card!.getAttribute('src')).toBe('/demo-photos/workflow-scan-1280.webp');
-    expect([card!.getAttribute('width'), card!.getAttribute('height')]).toEqual(['1280', '853']);
-    expect(card!.getAttribute('loading')).toBe('lazy');
-    expect(portrait!.getAttribute('fetchpriority')).toBeNull();
-    for (const img of [frame, card, portrait]) {
-      expect(img!.getAttribute('alt')).toMatch(/عکس نمایشی$/);
-    }
-    expect(html).not.toMatch(/ style="/);
+    const { container, unmount } = render(<MediaPlaceholder caption="جای یک" demo="dentist-1" />);
+    const picture = container.querySelector('picture')!;
+    expect(picture.dataset.demoPhoto).toBe('dentist-1');
+    expect(picture.className).toContain('absolute inset-0');
+    expect(container.textContent).toBe('');
+    const img = picture.querySelector('img')!;
+    expect(img.getAttribute('src')).toBe('/demo-photos/dentist-1-p1080.webp');
+    // Width and height give the ratio before it loads (CLS 0).
+    expect([img.getAttribute('width'), img.getAttribute('height')]).toEqual(['1080', '1350']);
+    expect(img.getAttribute('loading')).toBe('lazy');
+    expect(img.getAttribute('alt')).toMatch(/عکس نمایشی$/);
+    unmount();
     preview(false);
-    const live = renderToStaticMarkup(<MediaPlaceholder caption="جای یک" demo="services-hub" />);
-    expect(live).not.toContain('<picture');
+    const live = renderToStaticMarkup(<MediaPlaceholder caption="جای یک" demo="dentist-1" />);
     expect(live).not.toContain('demo-photos');
     expect(live).toContain('data-photo-slot="جای یک"');
   });
 
-  it('UM6 the empty state shares the placeholder panel: the mark, one sentence, one action, no outline', () => {
+  it('UN1 a niche is a decorative picture in the arch: AVIF, then WebP, lazy unless it is the first view', () => {
+    const niche = (priority: boolean) => {
+      const root = document.createElement('div');
+      root.innerHTML = renderToStaticMarkup(
+        <Niche name="implant" sizes="10rem" priority={priority} />,
+      );
+      return root;
+    };
+    const root = niche(false);
+    expect(root.querySelector('source')!.getAttribute('type')).toBe('image/avif');
+    const img = root.querySelector('img')!;
+    expect(img.getAttribute('src')).toMatch(/^\/niche\/implant-\d+\.webp$/);
+    expect(img.getAttribute('alt')).toBe('');
+    expect(img.getAttribute('loading')).toBe('lazy');
+    expect(niche(true).querySelector('img')!.getAttribute('loading')).toBe('eager');
+  });
+
+  it('UM6 the empty state shares the placeholder panel: a glyph, one sentence, one action, no outline', () => {
     const { container } = render(<EmptyState action={<a href="/x">a</a>}>e</EmptyState>);
     const panel = container.firstElementChild!;
     expect(panel.className).toContain(PLACEHOLDER_SURFACE);
@@ -303,28 +256,28 @@ describe('ui components: content, media, cards', () => {
     expect([...panel.children].map((child) => child.tagName)).toEqual(['svg', 'P', 'A']);
   });
 
-  it('UC1 empty content renders nothing: facts, FAQ, steps, tiers, sources, a short TOC', () => {
+  it('UC1 empty content renders nothing: facts, FAQ, steps, tiers, sources; a short text gets no contents list', () => {
     const html = renderToStaticMarkup(
       <>
         <FactsRow facts={[]} />
         <FaqList items={[]} />
-        <Steps items={[]} />
+        <NumberedSteps items={[]} />
         <TierComparison label="l" tiers={[]} />
         <SourceList items={[]} />
-        <Toc items={[{ id: 'a', label: 'a' }]} />
       </>,
     );
     expect(html).toBe('');
+    const short = renderToStaticMarkup(<Reading toc={[{ id: 'a', label: 'a' }]}>x</Reading>);
+    expect(short).not.toContain('data-toc');
   });
 
-  it('UC2 facts: a cell per fact (no empty cells), the start-side brand line, number variant', () => {
+  it('UC2 facts: a cell per fact (no empty cells), number variant', () => {
     const three = renderToStaticMarkup(
       <FactsRow facts={[{ value: 'a' }, { value: 'b' }, { value: 'c' }]} />,
     );
     expect(three).toContain('lg:grid-cols-3');
     expect(three.match(/<li/g)).toHaveLength(3);
     const fact = renderToStaticMarkup(<Fact value="۱۲" number />);
-    expect(fact).toContain('border-s-2 border-brand');
     expect(fact).toContain('text-display-2');
   });
 
@@ -348,39 +301,22 @@ describe('ui components: content, media, cards', () => {
     expect(renderToStaticMarkup(<ArticleMeta updatedAt="not a date" />)).not.toContain('<time');
   });
 
-  it('UK1 link cards: the title link is the one control and stretches over the card', () => {
-    render(
-      <ServiceCard
-        href="/خدمات/لمینت-سرامیکی"
-        title="لمینت سرامیکی"
-        line="یک خط"
-        linkText="هزینه و شرایط لمینت سرامیکی"
-        accent="cosmetic"
-      />,
-    );
+  it('UK1 index rows: the title link is the one control and stretches over the row, with its focus ring', () => {
+    render(<IndexList items={[{ key: 'a', href: '/x', title: 'لمینت سرامیکی', line: 'یک خط' }]} />);
     const links = screen.getAllByRole('link');
-    expect(links).toHaveLength(1);
-    expect(links[0]!.textContent).toBe('لمینت سرامیکی');
-    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('لمینت سرامیکی');
-  });
-
-  it("UK1b the focus ring sits on the link's ::after over the card border box, never on the card (:has())", () => {
-    const { container } = render(<ServiceCard href="/x" title="t" accent="cosmetic" />);
-    const link = screen.getByRole('link').className.split(' ');
+    expect(links.map((a) => a.textContent)).toEqual(['لمینت سرامیکی']);
+    expect(links[0]!.closest('h3')).not.toBeNull();
     for (const cls of [
       'after:absolute',
-      'after:-inset-px', // the card's 1 px border: the ring follows the card's own box
-      'after:rounded-card',
       'focus-visible:outline-none',
       'focus-visible:after:outline-2',
-      'focus-visible:after:outline-offset-2',
       'focus-visible:after:outline-focus',
     ]) {
-      expect(link).toContain(cls);
+      expect(links[0]!.className.split(' ')).toContain(cls);
     }
-    const card = container.querySelector('article')!.className;
-    expect(card).not.toContain('has-');
-    expect(card.split(' ')).toEqual(expect.arrayContaining(['border', 'rounded-card']));
+    // The ring never needs a :has() rule on the row (globals.css, scripts/check-has.mjs).
+    expect(links[0]!.closest('li')!.className).toMatch(/\brelative\b/);
+    expect(links[0]!.closest('li')!.className).not.toContain('has-');
   });
 
   it('UK1c a rail of one card takes the row up to 24rem; more cards peek (no :has())', () => {
@@ -398,15 +334,6 @@ describe('ui components: content, media, cards', () => {
     expect(two).not.toContain('auto-cols-[min(100%,24rem)]');
   });
 
-  it('UK2 category icons: the allowlisted admin glyph or the accent default, colored by class', () => {
-    const glyph = (icon?: string) =>
-      renderToStaticMarkup(<CategoryIcon accent="kids" icon={icon} />).match(/#([a-z-]+)"/)?.[1];
-    expect(glyph()).toBe('duo-baby');
-    expect(glyph(' Tooth ')).toBe('duo-tooth');
-    expect(glyph('../../etc/passwd')).toBe('duo-baby');
-    expect(renderToStaticMarkup(<CategoryIcon accent="kids" />)).toContain('fill-cat-kids');
-  });
-
   it('UK3 dentist card: council number as an LTR island, no link without a profile', () => {
     const { container } = render(
       <DentistCard
@@ -420,7 +347,7 @@ describe('ui components: content, media, cards', () => {
     expect(container.querySelector('a')).toBeNull();
   });
 
-  it('UK4 tier comparison: a focusable named scroller; the selected tier is warm with its badge', () => {
+  it('UK4 tier comparison: a focusable named scroller; only the selected tier has the oak border and its badge', () => {
     render(
       <TierComparison
         label="سطح‌های ترمیم"
@@ -435,11 +362,11 @@ describe('ui components: content, media, cards', () => {
     const region = screen.getByRole('region', { name: 'سطح‌های ترمیم' });
     expect(region.getAttribute('tabindex')).toBe('0');
     const vip = screen.getByRole('heading', { name: 'VIP' }).closest('article')!;
-    expect(vip.className).toContain('bg-warm-soft');
+    expect(vip.className).toContain('border-oak');
     expect(vip.textContent).toContain('انتخاب‌شده');
     expect(
       screen.getByRole('heading', { name: 'معمولی' }).closest('article')!.className,
-    ).not.toContain('warm');
+    ).not.toContain('border-oak');
   });
 
   it('UK5 phone numbers: Persian digits in an LTR island, dialing E.164', () => {
@@ -463,29 +390,27 @@ describe('ui components: content, media, cards', () => {
     expect(renderToStaticMarkup(<DirectionsLinks maps={null} />)).toBe('');
   });
 
-  it('UK7 page hero: one H1; phones stack text, media, then actions', () => {
-    const html = renderToStaticMarkup(
+  it('UK7 page hero: one H1; the text and its actions come before the media; compact drops the media', () => {
+    const { container } = render(
       <PageHero title="عنوان" actions={<a href="/x">a</a>} media={<i />} />,
     );
-    const markup = html.replaceAll('&#x27;', "'");
-    expect(html.match(/<h1/g)).toHaveLength(1);
-    expect(markup).toContain("[grid-template-areas:'text'_'media'_'actions']");
-    const compact = renderToStaticMarkup(<PageHero compact title="عنوان" media={<i />} />);
-    expect(compact).toContain('text-display-2');
-    expect(compact).not.toContain('grid-area:media');
+    expect([...container.querySelectorAll('h1, a, i')].map((el) => el.tagName)).toEqual([
+      'H1',
+      'A',
+      'I',
+    ]);
+    const compact = render(<PageHero compact title="عنوان" media={<i />} />).container;
+    expect(compact.querySelector('h1')!.className).toContain('text-display-2');
+    expect(compact.querySelector('i')).toBeNull();
   });
 
-  it('UK7b page hero: a long H1 takes the hero size over the whole text column; the summary keeps the measure', () => {
+  it('UK7b page hero: a long H1 takes the smaller display size, so it stays on two lines', () => {
     expect(heroTitleSize('ب'.repeat(34))).toBe('display-1');
-    expect(heroTitleSize('ترمیم دندان در سه سطح: معمولی، VIP و CIP')).toBe('hero');
-    const { container } = render(<PageHero title="عنوان" titleSize="hero" summary="خلاصه" />);
-    const h1 = container.querySelector('h1')!;
-    expect(h1.className).toContain('text-hero');
-    expect(h1.className).not.toContain('text-display');
-    expect(h1.parentElement!.className).not.toContain('max-w-measure');
-    expect(container.querySelector('h1 ~ p')!.className).toContain('max-w-measure');
-    const plain = render(<PageHero title="عنوان" />).container.querySelector('h1')!;
-    expect(plain.className).toContain('text-display-1');
+    expect(heroTitleSize('ترمیم دندان در سه سطح: معمولی، VIP و CIP')).toBe('display-2');
+    const size = (props: { titleSize?: 'display-2' }) =>
+      render(<PageHero title="عنوان" {...props} />).container.querySelector('h1')!.className;
+    expect(size({ titleSize: 'display-2' })).toContain('text-display-2');
+    expect(size({})).toContain('text-display-1');
   });
 
   it('UK8 testimonial video: Persian captions on by default, streams only on play', () => {

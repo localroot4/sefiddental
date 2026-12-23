@@ -4,11 +4,9 @@ import { cx } from './cx';
 import { Icon } from './Icon';
 
 /**
- * The panel of content still to come: missing photos (MediaPlaceholder), missing text
- * (TextPlaceholder) and empty states. Brand mixed into surface-raised at 14%, the share
- * `PLACEHOLDER` in design/tools/contrast.py (change both together); ink-muted captions and
- * brand-strong prefixes hold AA on it (DESIGN.md 1.1). Here, not in Media.tsx, so the island-safe
- * HoursBadge (which imports Skeleton) never reaches the message table.
+ * The panel of content still to come: a dentist's missing photo (MediaPlaceholder) and the empty
+ * states. Here, not in Media.tsx, so the island-safe HoursBadge (which imports Skeleton) never
+ * reaches the message table.
  */
 export const PLACEHOLDER_SURFACE = 'bg-surface-sunken';
 
@@ -74,9 +72,8 @@ export function SkeletonCard() {
 }
 
 /**
- * Empty state (DESIGN.md): one sentence that names the next step and one action, around the brand
- * mark, on the placeholder panel with no outline, so content still to come reads the same as a
- * missing photo or text (MediaPlaceholder).
+ * Empty state (DESIGN.md): one sentence that names the next step and one action, on the
+ * placeholder panel with no outline.
  */
 export function EmptyState(props: { children: ReactNode; action?: ReactNode; className?: string }) {
   return (

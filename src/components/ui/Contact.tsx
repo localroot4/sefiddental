@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-
 import { t, type MessageKey } from '@/i18n/fa';
 import type { EventLocation, Provider } from '@/lib/events/allowlist';
 import { formatPhoneFa, telHref } from '@/lib/phone';
@@ -83,33 +81,13 @@ export function DirectionsLinks(props: {
               data-track="directions_click"
               data-location={props.location ?? 'page'}
               data-provider={link.provider}
-              className="inline-flex min-h-target min-w-target items-center justify-center rounded-pill px-3 text-small font-medium text-brand-strong transition-colors hover:bg-brand-soft"
+              className="inline-flex min-h-target min-w-target items-center justify-center rounded-control px-3 text-small font-medium text-brand-strong transition-colors hover:bg-brand-soft"
             >
               {link.label}
             </a>
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-
-/**
- * Map block (DESIGN.md 3.29): the self-hosted static map image (a Picture or a placeholder from
- * the caller) in a 24 px radius frame, then the directions links.
- */
-export function MapBlock(props: {
-  image: ReactNode;
-  maps: Maps | null | undefined;
-  location?: EventLocation;
-  className?: string;
-}) {
-  return (
-    <div className={cx('grid content-start gap-3', props.className)}>
-      <div className="relative aspect-[4/3] overflow-hidden rounded-media bg-surface-sunken">
-        {props.image}
-      </div>
-      <DirectionsLinks maps={props.maps} location={props.location} />
     </div>
   );
 }

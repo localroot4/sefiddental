@@ -6,6 +6,7 @@ import { cx } from './cx';
 export type TierColumn = {
   key: string;
   name: ReactNode;
+  media?: ReactNode;
   summary?: ReactNode;
   rows: Array<{ term: ReactNode; value: ReactNode }>;
   action?: ReactNode;
@@ -36,10 +37,10 @@ const SHOW = [
 /**
  * Tier comparison (DESIGN.md 3.19): one article per tier with a definition list. Under 744 px a
  * native snap scroller bleeding into the gutters (the page never scrolls sideways); from 744 three
- * equal columns, so a tablet never cuts a card without a cue. `selectedKey` (the warm state with
+ * equal columns, so a tablet never cuts a card without a cue. `selectedKey` (the oak border with
  * its badge) is for a page where the visitor picked one. With `choice` the visitor picks on the
  * page: a native radio in each card heading, none checked in the server HTML (F24), the whole card
- * its hit area; the checked card turns warm and the CTA under the cards carries its tier. CSS
+ * its hit area; the checked card takes the oak border and the CTA under the cards carries its tier. CSS
  * reads the choice from `data-choice` and `data-checked` (choices.ts); without JavaScript from
  * `:has()` rules that exist only then (`noscript:`), so it works without JavaScript too.
  */
@@ -75,11 +76,12 @@ export function TierComparison(props: {
             data-choice-item={choice ? '' : undefined}
             className={cx(
               'grid snap-start content-start gap-4 rounded-card border-[1.5px] p-6',
-              selected ? 'border-warm bg-warm-soft' : 'border-line bg-surface-raised',
+              selected ? 'border-oak bg-surface' : 'border-line bg-surface-raised',
               choice &&
-                'group/card relative transition-colors hover:border-line-strong data-checked:border-warm data-checked:bg-warm-soft noscript:has-[input:checked]:border-warm noscript:has-[input:checked]:bg-warm-soft',
+                'group/card relative transition-colors hover:border-line-strong data-checked:border-oak data-checked:bg-surface noscript:has-[input:checked]:border-oak noscript:has-[input:checked]:bg-surface',
             )}
           >
+            {tier.media ? <div className="w-[9rem]">{tier.media}</div> : null}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Heading className="text-heading font-semibold">
                 {choice ? (
@@ -104,10 +106,10 @@ export function TierComparison(props: {
               </Heading>
               {choice ? (
                 <span className="hidden group-data-checked/card:block noscript:group-has-[input:checked]/card:block">
-                  <Badge tone="warm">{choice.badge}</Badge>
+                  <Badge tone="oak">{choice.badge}</Badge>
                 </span>
               ) : selected && props.selectedLabel ? (
-                <Badge tone="warm">{props.selectedLabel}</Badge>
+                <Badge tone="oak">{props.selectedLabel}</Badge>
               ) : null}
             </div>
             {tier.summary ? <p className="text-small text-ink-muted">{tier.summary}</p> : null}
