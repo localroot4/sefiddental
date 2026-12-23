@@ -19,8 +19,7 @@ import { formatNumberFa } from '@/lib/persianText';
 
 import styles from './dashboard.module.css';
 
-const WEEK_MS = 7 * 86_400_000;
-const WIDGET_ROWS = 5;
+const WIDGET_ROWS = 3;
 
 export type CalendarFilter = 'all' | CalendarKind;
 export const CALENDAR_FILTERS: readonly CalendarFilter[] = [
@@ -56,39 +55,52 @@ function Row({ item, showDay }: { item: CalendarItem; showDay: boolean }) {
 }
 
 /**
- * The dashboard widget: failed publishes, then the next seven days; null is a failed read.
+ * The dashboard widget: failed publishes, then the next scheduled ones; null is a failed read.
  * Presentational.
  */
-export function ContentCalendarBody({ items, now }: { items: CalendarItem[] | null; now: Date }) {
+export function ContentCalendarBody({ items }: { items: CalendarItem[] | null }) {
   const failed = items?.filter((i) => i.kind === 'failed') ?? [];
-  const end = now.getTime() + WEEK_MS;
-  const week = (items ?? [])
-    .filter((i) => i.kind === 'scheduled' && Date.parse(i.at) <= end)
-    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  const next = (items ?? [])
+    .filter((i) => i.kind === 'scheduled')
+    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+    .slice(0, WIDGET_ROWS);
   return (
     <section aria-labelledby="content-calendar-widget" className={panel.today}>
-      <h2 id="content-calendar-widget" className={panel.todayHeading}>
-        {adminText('admin.calendar.title')}
-      </h2>
+      <div className={panel.panelHead}>
+        <h2 id="content-calendar-widget" className={panel.todayHeading}>
+          {adminText('admin.calendar.next')}
+        </h2>
+        <a
+          className={panel.panelLink}
+          href={CALENDAR_PATH}
+          aria-label={adminText('admin.calendar.title')}
+        >
+          {adminText('admin.calendar.open')}
+        </a>
+      </div>
       {items === null ? <p className={styles.error}>{adminText('admin.home.failed')}</p> : null}
       {failed.length > 0 ? (
         <a className={`${styles.link} ${styles.alertLink}`} href={`${CALENDAR_PATH}?kind=failed`}>
           {adminText('admin.calendar.failedCount', { n: formatNumberFa(failed.length) })}
         </a>
       ) : null}
-      <h3 className={styles.subheading}>{adminText('admin.calendar.week')}</h3>
-      {week.length > 0 ? (
-        <ul className={styles.list}>
-          {week.slice(0, WIDGET_ROWS).map((item) => (
-            <Row key={`${item.collection}:${item.id}:${item.at}`} item={item} showDay />
+      {next.length > 0 ? (
+        <ul className={styles.next}>
+          {next.map((item) => (
+            <li key={`${item.collection}:${item.id}:${item.at}`}>
+              <a className={styles.nextLink} href={item.href}>
+                <span className={styles.meta}>
+                  {when(item)}
+                  {item.unpublish ? `، ${adminText('admin.calendar.unpublish')}` : null}
+                </span>
+                {item.title}
+              </a>
+            </li>
           ))}
         </ul>
       ) : items === null ? null : (
-        <p className={styles.empty}>{adminText('admin.calendar.weekEmpty')}</p>
+        <p className={styles.empty}>{adminText('admin.calendar.empty.scheduled')}</p>
       )}
-      <a className={styles.link} href={CALENDAR_PATH}>
-        {adminText('admin.calendar.open')}
-      </a>
     </section>
   );
 }
@@ -200,19 +212,18 @@ export function CalendarAgenda({
 }
 
 /**
- * `beforeDashboard`: the calendar widget for TOTP-verified staff, over the collections the viewer
+ * The calendar widget for TOTP-verified staff, over the collections the viewer
  * sees in the navigation. Reads with access overridden after that check (calendar.ts).
  */
 export async function ContentCalendar({ payload, user }: ServerProps) {
   if (!(await isVerifiedStaff(payload, user))) return null;
-  const now = new Date();
-  // DefaultDashboard passes no visibleEntities, so work them out as Payload's navigation does.
+  // The dashboard passes no visibleEntities, so work them out as Payload's navigation does.
   const data = await widgetRead('calendar', () =>
     loadCalendar(
       payload,
       getVisibleEntities({ req: { payload, user } as PayloadRequest }).collections,
-      now,
+      new Date(),
     ),
   );
-  return <ContentCalendarBody items={data?.items ?? null} now={now} />;
+  return <ContentCalendarBody items={data?.items ?? null} />;
 }

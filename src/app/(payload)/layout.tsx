@@ -7,7 +7,7 @@ import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts';
 import React from 'react';
 
 import { adminServerFunctions } from '@/admin/schedulePublish';
-import { Vazirmatn } from '@/lib/fonts';
+import { Estedad, Vazirmatn } from '@/lib/fonts';
 // A static import path cannot use ADMIN_ROUTE (src/lib/paths.ts); the folder name follows it.
 import { importMap } from './giris/importMap.js';
 import './custom.scss';
@@ -30,7 +30,7 @@ const serverFunction: ServerFunctionClient = async function (args) {
 const Layout = ({ children }: Args) => (
   <RootLayout
     config={config}
-    htmlProps={{ className: Vazirmatn.variable }}
+    htmlProps={{ className: `${Vazirmatn.variable} ${Estedad.variable}` }}
     importMap={importMap}
     serverFunction={serverFunction}
   >

@@ -3,7 +3,7 @@ import type { Payload } from 'payload';
 import { hasRole } from '@/access/roles';
 import { real, since, tehranDayStart } from '@/admin/bookings/counts';
 import { cond, listHref } from '@/admin/bookings/tabs';
-import { CALENDAR_PATH } from '@/admin/calendar';
+import type { GlyphName } from '@/admin/components/glyphs';
 import { adminText, type AdminMessageKey } from '@/i18n/fa-admin';
 import { addDaysToKey, CLINIC_TZ, type DateKey, zonedDateKey, zonedParts } from '@/lib/jalali';
 import { ADMIN_ROUTE } from '@/lib/paths';
@@ -63,29 +63,26 @@ export async function loadTrend(payload: Payload, now: Date): Promise<TrendDay[]
   );
 }
 
-type QuickAction = { href: string; label: string; primary?: boolean };
+type QuickAction = { href: string; label: string; icon: GlyphName; primary?: boolean };
 
-/** The same links the navigation offers each role (CalendarNavLink, SystemStatusNavLink). */
+/** The two tasks a day starts with; every other page is one press away in the navigation. */
 export function quickActions(user: unknown, canWriteArticles: boolean): QuickAction[] {
-  const actions: QuickAction[] = [];
-  if (!hasRole(user as object, 'admin', 'editor')) return actions;
-  actions.push({
-    href: listHref(cond(0, 'status', 'equals', ['new']), 'callbackDueAt'),
-    label: adminText('admin.home.action.bookings'),
-    primary: true,
-  });
-  if (canWriteArticles) {
-    actions.push({
-      href: `${ADMIN_ROUTE}/collections/articles/create`,
-      label: adminText('admin.home.action.article'),
-    });
-  }
-  actions.push({ href: CALENDAR_PATH, label: adminText('admin.calendar.title') });
-  if (hasRole(user as object, 'admin')) {
-    actions.push({
-      href: `${ADMIN_ROUTE}/system-status`,
-      label: adminText('admin.home.action.status'),
-    });
-  }
-  return actions;
+  if (!hasRole(user as object, 'admin', 'editor')) return [];
+  return [
+    ...(canWriteArticles
+      ? [
+          {
+            href: `${ADMIN_ROUTE}/collections/articles/create`,
+            label: adminText('admin.home.action.article'),
+            icon: 'article' as const,
+          },
+        ]
+      : []),
+    {
+      href: listHref(cond(0, 'status', 'equals', ['new']), 'callbackDueAt'),
+      label: adminText('admin.home.action.bookings'),
+      icon: 'calendar-check',
+      primary: true,
+    },
+  ];
 }

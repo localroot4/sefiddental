@@ -60,9 +60,8 @@ const FIGURES: ReadonlyArray<{
   label: AdminMessageKey;
   value: 'newToday' | 'emergencyToday' | 'waiting' | 'suspiciousToday';
   alert?: boolean;
-  brand?: boolean;
 }> = [
-  { label: 'admin.today.new', value: 'newToday', brand: true },
+  { label: 'admin.today.new', value: 'newToday' },
   { label: 'admin.today.emergency', value: 'emergencyToday', alert: true },
   { label: 'admin.today.waiting', value: 'waiting' },
   { label: 'admin.today.suspicious', value: 'suspiciousToday' },
@@ -80,13 +79,10 @@ function notUrgentShare(counts: WidgetCounts): string {
 export function BookingsTodayBody({ counts, now }: { counts: WidgetCounts; now: Date }) {
   const links = figureLinks(now);
   return (
-    <section aria-labelledby="bookings-today" className={styles.today}>
-      <h2 id="bookings-today" className={styles.todayHeading}>
+    <section aria-labelledby="bookings-today">
+      <h2 id="bookings-today" className="sr-only">
         {adminText('admin.today.heading')}
       </h2>
-      {counts.newToday === 0 ? (
-        <p className={styles.todayEmpty}>{adminText('admin.today.empty')}</p>
-      ) : null}
       <ul className={styles.figures}>
         {FIGURES.map((figure) => {
           const n = counts[figure.value];
@@ -94,15 +90,11 @@ export function BookingsTodayBody({ counts, now }: { counts: WidgetCounts; now: 
             <li key={figure.value}>
               <a className={styles.figure} href={links[figure.value]}>
                 <span className={styles.figureLabel}>{adminText(figure.label)}</span>
-                <span
-                  className={`${styles.figureValue} ${
-                    figure.alert && n ? styles.alert : figure.brand && n ? styles.brand : ''
-                  }`}
-                >
+                <span className={`${styles.figureValue} ${figure.alert && n ? styles.alert : ''}`}>
                   {num(n)}
                 </span>
                 {figure.value === 'waiting' && counts.overdue !== 0 ? (
-                  <span className={`${styles.figureNote} ${counts.overdue ? styles.alert : ''}`}>
+                  <span className={`${styles.figureNote} ${counts.overdue ? styles.danger : ''}`}>
                     {adminText('admin.today.overdue', { n: num(counts.overdue) })}
                   </span>
                 ) : null}
@@ -111,32 +103,37 @@ export function BookingsTodayBody({ counts, now }: { counts: WidgetCounts; now: 
           );
         })}
       </ul>
-      <p className={styles.month}>
-        <a className={styles.orderLink} href={links.notUrgentMonth}>
-          {adminText('admin.today.notUrgent')}
-        </a>
-        <span className={styles.monthValue}>{notUrgentShare(counts)}</span>
-      </p>
-      {/* Open emergencies of every day, so one from yesterday is not lost under «امروز». */}
-      <p className={styles.month}>
-        <a className={styles.orderLink} href={links.openEmergency}>
-          {adminText('admin.today.openEmergency')}
-        </a>
-        <span className={styles.figureNote}>{adminText('admin.today.openEmergencyNote')}</span>
-        <span
-          className={
-            counts.openEmergency ? `${styles.monthValue} ${styles.alert}` : styles.monthValue
-          }
-        >
-          {num(counts.openEmergency)}
-        </span>
-      </p>
+      <div className={styles.months}>
+        {counts.newToday === 0 ? (
+          <p className={styles.month}>{adminText('admin.today.empty')}</p>
+        ) : null}
+        <p className={styles.month}>
+          <a className={styles.orderLink} href={links.notUrgentMonth}>
+            {adminText('admin.today.notUrgent')}
+          </a>
+          <span className={styles.monthValue}>{notUrgentShare(counts)}</span>
+        </p>
+        {/* Open emergencies of every day, so one from yesterday is not lost under «امروز». */}
+        <p className={styles.month}>
+          <a className={styles.orderLink} href={links.openEmergency}>
+            {adminText('admin.today.openEmergency')}
+          </a>
+          <span className={styles.figureNote}>{adminText('admin.today.openEmergencyNote')}</span>
+          <span
+            className={
+              counts.openEmergency ? `${styles.monthValue} ${styles.alert}` : styles.monthValue
+            }
+          >
+            {num(counts.openEmergency)}
+          </span>
+        </p>
+      </div>
     </section>
   );
 }
 
 /**
- * `beforeDashboard` (G15; not the experimental dashboard widgets API): today's requests for
+ * The figures strip of the dashboard: today's requests for
  * TOTP-verified staff, counted from Tehran midnight, this Jalali month's «فوری نبود» share and
  * the open emergencies of every day (H33).
  * Counts only, so access is overridden after the role check.

@@ -8,7 +8,8 @@
 
 /* Payload's `a:focus { outline: none }` outranks its own :focus-visible ring on links. */
 .link:focus-visible,
-.chip:focus-visible {
+.chip:focus-visible,
+.nextLink:focus-visible {
   outline: var(--accessibility-outline);
   outline-offset: var(--accessibility-outline-offset);
 }
@@ -81,6 +82,38 @@
 
 .alertLink {
   color: var(--theme-error-750);
+}
+
+/* «انتشار بعدی»: when, then what, one link per row. */
+.next {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.next li {
+  border-block-start: 1px solid var(--admin-line);
+}
+
+.nextLink {
+  display: grid;
+  gap: 2px;
+  min-height: 44px;
+  padding-block: 10px;
+  color: var(--theme-text);
+  font-weight: 600;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.nextLink .meta {
+  font-size: 13.5px;
+  font-weight: 400;
+}
+
+.nextLink:hover {
+  color: var(--admin-brand-strong);
 }
 
 /* Calendar view: header, the failed block, the filter chips, then the days. */
@@ -157,14 +190,13 @@
 .trendChart {
   display: block;
   inline-size: 100%;
-  max-inline-size: 22rem;
   block-size: auto;
   overflow: visible;
 }
 
-/* 3:1 against the panel in both themes (WCAG 1.4.11): 3.5 light, 4.0 dark. */
+/* A tint: the count above each bar and the list for screen readers carry the value. */
 .trendBar {
-  fill: var(--theme-elevation-400);
+  fill: color-mix(in srgb, var(--admin-brand) 30%, transparent);
 }
 
 .trendToday {

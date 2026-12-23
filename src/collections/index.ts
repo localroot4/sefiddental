@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload';
 
+import { collectionAdmin } from '@/admin/entityAdmin';
+
 import { Articles } from './Articles';
 import { Bookings } from './Bookings';
 import { Cases } from './Cases';
@@ -21,7 +23,7 @@ import { Users } from './Users';
 /**
  * Every collection of the site, in admin navigation order (freeze section 6). Payload orders the
  * groups by first appearance, so «تنظیمات» (insurances, financing) comes before «سیستم» (H32).
- * No API tab anywhere: Payload has no per-role switch for it.
+ * Each gets the panel's shared admin components (src/admin/entityAdmin.ts).
  */
 export const collections: CollectionConfig[] = [
   Bookings,
@@ -43,4 +45,4 @@ export const collections: CollectionConfig[] = [
   SmsThrottle,
   AuditLog,
   Users,
-].map((collection) => ({ ...collection, admin: { ...collection.admin, hideAPIURL: true } }));
+].map(collectionAdmin);

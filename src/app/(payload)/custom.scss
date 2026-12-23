@@ -1,7 +1,12 @@
 // Global admin styles. Payload's CSS sits in @layer payload-default, so these unlayered rules win.
 // --font-vazirmatn comes from next/font (src/lib/fonts.ts) on <html> via the layout's htmlProps.
+// Payload sets 13px, and 12px below 1024px: too small for Persian text.
 :root {
+  font-size: 14px;
+  // Payload sets the rich text editor in its serif, which has no Persian face.
+  --font-serif: var(--font-body);
   --font-body: var(--font-vazirmatn), system-ui, sans-serif;
+  --admin-font-heading: var(--font-estedad), var(--font-vazirmatn), system-ui, sans-serif;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -55,41 +60,69 @@
   --color-success-900: #14351c;
   --color-success-950: #0f2615;
 
+  // Surfaces, ink and states of the approved panel design (docs/admin/ui.md has the contrast).
+  --admin-bg: #f5f8f7;
+  --admin-raise: #ffffff;
+  --admin-line: #dce4e3;
+  --admin-mute: #546578;
   --admin-brand: #007a72;
   --admin-brand-strong: #00655f;
-  --admin-brand-soft: #ecf6f4;
+  --admin-brand-soft: #e6f1ef;
   --admin-on-brand: #ffffff;
-  --admin-warning: #a85012;
+  --admin-success: #24602f;
+  --admin-success-soft: #e6f3e8;
+  --admin-warning: #96480f;
   --admin-warning-soft: #fbefe4;
-  --admin-danger: #c81e2e;
+  --admin-danger: #b91c2b;
   --admin-danger-soft: #fdecec;
-  --admin-nav-bg: var(--color-base-50);
-  --admin-login-bg: var(--admin-brand-soft);
-  --admin-shadow: 0 1px 2px rgb(10 36 63 / 0.05), 0 6px 20px rgb(10 36 63 / 0.06);
-  --admin-radius-card: 16px;
-  --admin-radius-control: 10px;
+  // The navigation rail stays dark in both themes.
+  --admin-rail: #063733;
+  --admin-rail-ink: #e8f3f1;
+  --admin-rail-mute: #a8c8c3;
+  --admin-oak: #e2bd8b;
+  --admin-shadow: 0 1px 2px rgb(10 36 63 / 0.05), 0 12px 32px rgb(10 36 63 / 0.07);
+  --admin-radius-card: 24px;
+  --admin-radius-control: 14px;
   --admin-duration: 180ms;
   --admin-ease: cubic-bezier(0.2, 0, 0, 1);
 
-  --style-radius-s: 6px;
-  --style-radius-m: 10px;
-  --style-radius-l: 16px;
+  --theme-bg: var(--admin-bg);
+  --theme-input-bg: var(--admin-raise);
+  --style-radius-s: 10px;
+  --style-radius-m: 14px;
+  --style-radius-l: 20px;
   --accessibility-outline: 2px solid var(--admin-brand);
 }
 
 html[data-theme='dark'] {
+  // The dark end of the ramp leans to the site's dark green instead of navy.
+  --color-base-700: #2b4b56;
+  --color-base-750: #1d3a44;
+  --color-base-800: #14323c;
+  --color-base-850: #0e2831;
+  --color-base-900: #071a22;
+  --color-base-950: #041318;
+
+  --admin-bg: #071a22;
+  --admin-raise: #0e2831;
+  --admin-line: #1d3a44;
+  --admin-mute: #a4b7c2;
   --admin-brand: #2bb5aa;
   --admin-brand-strong: #5ccbc1;
-  --admin-brand-soft: #0f3b3a;
-  --admin-on-brand: #071a2b;
+  --admin-brand-soft: #0f3337;
+  --admin-on-brand: #06201f;
+  --admin-success: #89c481;
+  --admin-success-soft: #14351c;
   --admin-warning: #f0a05a;
   --admin-warning-soft: #3a2614;
-  --admin-danger: #ff6b6b;
+  --admin-danger: #ff8a8a;
   --admin-danger-soft: #3b1a1f;
-  --admin-nav-bg: var(--color-base-950);
-  --admin-login-bg: var(--color-base-950);
+  --admin-rail: #052624;
   // Dark surfaces separate by lightness and hairlines, not shadows (DESIGN.md 3).
   --admin-shadow: none;
+
+  --theme-bg: var(--admin-bg);
+  --theme-input-bg: var(--admin-raise);
 }
 
 // Primary buttons in the brand colour; Payload's disabled state stays as it is.
@@ -112,6 +145,34 @@ $select-control: '.rs__control:not(.react-select--error *, .rs__control--is-disa
   border-color: var(--theme-elevation-400);
 }
 
+// Thumb-high fields; 16px on touch widths, or iOS zooms the page into the field.
+.field-type #{$field-control}:not(textarea, .rs__input),
+.react-select #{$select-control} {
+  box-sizing: border-box;
+  min-block-size: 44px;
+}
+
+// Payload's help text is 3.3:1 on the page.
+.field-description {
+  color: var(--admin-mute);
+}
+
+.react-select #{$select-control} {
+  padding-block: 6px;
+}
+
+@media (max-width: 1023px) {
+  .field-type :is(input, textarea),
+  .search-filter__input {
+    font-size: 16px;
+  }
+}
+
+// The same boundary on a checkbox, which has no other edge on a dark surface.
+.checkbox-input:not(.checkbox-input--checked, .error *) .checkbox-input__input {
+  border-color: var(--theme-elevation-400);
+}
+
 // Fields: the brand ring on focus instead of a darker grey border.
 .field-type #{$field-control}:focus,
 .react-select #{$select-control}.rs__control--is-focused,
@@ -120,53 +181,107 @@ $select-control: '.rs__control:not(.react-select--error *, .rs__control--is-disa
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--admin-brand) 22%, transparent);
 }
 
-// Navigation: a tinted rail, group headings in small muted type, 44 px links; the current
-// view's link on a brand-soft pill with the brand bar at its inline start.
-.nav {
-  border-color: var(--theme-elevation-100);
-  background: var(--admin-nav-bg);
+// Our own navigation (src/admin/components/Nav.tsx) takes the first column from 1024 px and sits
+// at the bottom below it, so Payload's hamburgers and its sliding column are gone. Without a user
+// there is no navigation and the page keeps the full width.
+.template-default {
+  display: block;
 }
 
-.nav-group__toggle {
-  margin-block-end: calc(var(--base) * 0.2);
-  color: var(--theme-elevation-650);
-  font-size: calc(var(--base) * 0.6);
+@media (min-width: 1024px) {
+  .template-default:has(> #admin-nav) {
+    display: grid;
+    grid-template-columns: 256px minmax(0, 1fr);
+  }
+}
+
+.template-default__nav-toggler-wrapper,
+.app-header__mobile-nav-toggler,
+.template-default__wrap::before {
+  display: none;
+}
+
+// The breadcrumb of the first page would name only itself.
+.template-default__wrap:has(> .dashboard) > .app-header {
+  display: none;
+}
+
+// Room for the bottom bar, so it never covers a page's last control.
+@media (max-width: 1023px) {
+  .template-default__wrap {
+    padding-block-end: calc(80px + env(safe-area-inset-bottom));
+  }
+
+  // Payload pins both to the bottom edge, where the bar is.
+  .collection-list__list-selection {
+    inset-block-end: calc(69px + env(safe-area-inset-bottom));
+    max-inline-size: calc(100vw - var(--gutter-h) * 2);
+    border-block-start: 1px solid var(--admin-line);
+  }
+
+  // Payload keeps the empty strip on the page when nothing is selected.
+  .collection-list__list-selection:not(:has(.list-selection)) {
+    display: none;
+  }
+
+  .collection-list__list-selection :is(.list-selection, .list-selection__actions) {
+    flex-wrap: wrap;
+    white-space: nowrap;
+  }
+
+  .collection-list__list-selection .btn {
+    min-block-size: 44px;
+    padding-inline: 14px;
+  }
+
+  .payload-toast-container {
+    inset-block-end: calc(80px + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--admin-font-heading);
+  letter-spacing: 0;
+}
+
+h1 {
+  font-size: 26px;
+  font-weight: 750;
+  line-height: 1.5;
+}
+
+h2,
+h3 {
+  font-weight: 700;
+}
+
+// Primary actions of a document: tall enough for a thumb, heavier than the buttons beside them.
+.btn--style-primary {
+  min-block-size: 44px;
   font-weight: 600;
 }
 
-.nav__link {
-  min-block-size: 44px;
-  margin-inline: calc(var(--base) * -0.5);
-  padding-inline: calc(var(--base) * 0.5);
-  border-radius: var(--admin-radius-control);
-  color: var(--theme-text);
-  font-size: calc(var(--base) * 0.75);
-  line-height: 1.5;
-  transition: background-color var(--admin-duration) var(--admin-ease);
-}
-
-.nav__link:hover,
-.nav a.nav__link:focus-visible {
-  background: var(--theme-elevation-100);
-  text-decoration: none;
-}
-
-.nav__link:has(.nav__link-indicator) {
-  background: var(--admin-brand-soft);
-  color: var(--admin-brand-strong);
-}
-
-.nav__link-indicator {
-  inset-inline-start: 0;
-  inline-size: 3px;
-  block-size: 20px;
-  border-radius: 3px;
-  background: var(--admin-brand);
+.btn--style-primary .btn__content {
+  block-size: 100%;
+  align-items: center;
 }
 
 // Breadcrumb links in the brand colour.
 .step-nav a {
   color: var(--admin-brand-strong);
+}
+
+// A long title gives way with an ellipsis instead of pushing the page sideways on a phone.
+.app-header__step-nav-wrapper,
+.step-nav,
+.step-nav__last {
+  min-inline-size: 0;
+}
+
+.step-nav > :not(.step-nav__last) {
+  flex-shrink: 0;
 }
 
 // Collection cards (dashboard and list headers): raised surface, brand edge on hover.
@@ -194,46 +309,353 @@ $select-control: '.rs__control:not(.react-select--error *, .rs__control--is-disa
   font-weight: 600;
 }
 
-// Sign-in, password and TOTP screens: a calm brand surface, the form on one raised sheet.
+// Sign-in, password and TOTP screens: the form on one raised sheet over a wash of the brand, with
+// the rail's green as a band along the top edge.
 .template-minimal {
-  background: var(--admin-login-bg);
+  background:
+    linear-gradient(var(--admin-rail) 0 0) top / 100% 8px no-repeat,
+    radial-gradient(120% 70% at 50% 0%, var(--admin-brand-soft), transparent 70%),
+    var(--admin-bg);
 }
 
 .template-minimal__wrap {
-  padding: calc(var(--base) * 1.5);
-  border: 1px solid var(--theme-elevation-150);
+  inline-size: min(100%, 440px);
+  padding: 36px 32px;
+  border: 1px solid var(--admin-line);
   border-radius: var(--admin-radius-card);
-  background: var(--theme-elevation-0);
+  background: var(--admin-raise);
   box-shadow: var(--admin-shadow);
+
+  h1 {
+    font-size: 24px;
+    font-weight: 750;
+    line-height: 1.5;
+  }
+
+  .form-submit {
+    margin-block-end: 0;
+  }
+}
+
+.template-minimal .btn--style-primary {
+  inline-size: 100%;
+  min-block-size: 48px;
+  justify-content: center;
 }
 
 @media (max-width: 767px) {
   .template-minimal {
-    padding-inline: var(--gutter-h);
+    padding-inline: 16px;
   }
 
   .template-minimal__wrap {
-    padding: var(--base);
+    padding: 28px 20px;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .nav__link {
-    transition: none;
+// Lists: the table on one raised sheet with hairlines instead of stripes; a sheet scrolls inside
+// itself when its columns do not fit. (Payload bleeds the table to the viewport's edge with
+// physical offsets, which pushed the page sideways in RTL.)
+.collection-list .table,
+.versions .table {
+  display: block;
+  inset: auto;
+  inline-size: auto;
+  max-inline-size: none;
+  margin-block-end: 16px;
+  padding: 0;
+  overflow-x: auto;
+  border: 1px solid var(--admin-line);
+  border-radius: var(--admin-radius-card);
+  background: var(--admin-raise);
+}
+
+.collection-list .table::after,
+.versions .table::after {
+  display: none;
+}
+
+.collection-list .table table,
+.versions .table table {
+  inline-size: 100%;
+  border-collapse: collapse;
+
+  tbody tr,
+  tbody tr:nth-child(odd) {
+    border-block-start: 1px solid var(--admin-line);
+    border-radius: 0;
+    background: none;
+    transition: background-color var(--admin-duration) var(--admin-ease);
+  }
+
+  tbody tr:hover {
+    background: var(--admin-brand-soft);
+  }
+
+  th {
+    color: var(--admin-mute);
+    font-weight: 500;
+  }
+
+  th,
+  td {
+    min-inline-size: 104px;
+    padding: 12px 14px;
+    vertical-align: middle;
+  }
+
+  .cell-_select + td {
+    min-inline-size: 180px;
+  }
+
+  td a:not([aria-label]) {
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  td a:not([aria-label]):hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
   }
 }
 
-// Payload's mobile list rule (@payloadcms/ui views/List/index.scss, max-width 1024px) bleeds the
-// table to the viewport edges with physical `left` and `padding-left`. In RTL that pushes the
-// table past the left edge and the whole page scrolls sideways. Mirror it. `[dir='rtl']` also
-// matches Payload's dir="RTL": HTML matches the dir attribute value case-insensitively.
-@media (max-width: 1024px) {
-  html[dir='rtl'] .collection-list .table {
-    left: auto;
-    right: calc(var(--gutter-h) * -1);
-    padding-left: 0;
-    padding-right: var(--gutter-h);
+// Phones: each row is a few lines, its title on the first, instead of a table cut at the edge. The
+// head keeps only «همه», so selecting all still works; sorting stays in the booking tabs.
+@media (max-width: 767px) {
+  .collection-list .table table,
+  .versions .table table {
+    &,
+    thead,
+    tbody {
+      display: block;
+    }
+
+    thead tr {
+      display: flex;
+      padding: 6px 16px;
+    }
+
+    thead:not(:has(#heading-_select)) {
+      display: none;
+    }
+
+    thead th {
+      display: none;
+      min-inline-size: 0;
+      padding: 0;
+    }
+
+    thead #heading-_select {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-block-size: 44px;
+    }
+
+    thead #heading-_select::after {
+      content: 'انتخاب همه';
+    }
+
+    tbody tr {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 14px;
+      padding: 14px 16px;
+    }
+
+    td {
+      display: block;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+      padding: 0;
+      color: var(--admin-mute);
+      font-size: 13.5px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    // The checkbox shares the first line with the title.
+    td.cell-_select {
+      position: absolute;
+      z-index: 2; // above the title's cell (1 in Payload), which spans the line and takes the tap
+      inset-block-start: 4px;
+      inset-inline-end: 4px;
+      display: grid;
+      place-items: center;
+      inline-size: 44px;
+      block-size: 44px;
+    }
+
+    // The box draws 22px; its tap area is the thumb's 44px.
+    #heading-_select input,
+    td.cell-_select input {
+      inset: -11px;
+      inline-size: 44px;
+      block-size: 44px;
+    }
+
+    td.cell-_select + td,
+    td:first-child:not(.cell-_select) {
+      flex: 1 0 100%;
+      padding-inline-end: 40px;
+      color: var(--theme-text);
+      font-size: 15px;
+    }
+
+    td.cell-_select + td a:not([aria-label]),
+    td:first-child a {
+      display: inline-block;
+      min-block-size: 32px;
+    }
+
+    // Payload clamps a cell's text as a box of its own, which breaks it off its name below.
+    td:not(.cell-_select, .cell-contact, .cell-rowActions) > span {
+      display: inline;
+    }
+
+    td:empty,
+    td:not(.cell-_select):has(> span:only-child > span:only-child:empty) {
+      display: none;
+    }
+
+    // A date without its column head says nothing: the date columns bring their names.
+    @each $column,
+      $name
+        in (
+          callbackDueAt: 'مهلت: ',
+          receivedAt: 'ثبت: ',
+          updatedAt: 'ویرایش: ',
+          createdAt: 'ثبت: ',
+          publishedAt: 'انتشار: ',
+          lastHitAt: 'آخرین استفاده: ',
+          hits: 'استفاده: ',
+          order: 'ترتیب: ',
+          count: 'تعداد: ',
+          priority: 'اولویت: ',
+          councilNumber: 'نظام پزشکی: ',
+          to: 'به: ',
+          id: 'شناسه: '
+        )
+    {
+      td.cell-#{$column}:not(:empty, .cell-_select + td, :first-child)::before {
+        content: $name;
+      }
+    }
+
+    // Actions close the row.
+    td.cell-contact,
+    td.cell-rowActions {
+      order: 1;
+      padding-block-start: 6px;
+    }
   }
+}
+
+// The list's controls: one search field on a raised surface, and the create button is the page's
+// one primary action (Payload draws it as a grey pill).
+.search-bar {
+  border: 1px solid var(--admin-line);
+  border-radius: var(--admin-radius-control);
+  background: var(--admin-raise);
+}
+
+.search-bar:focus-within {
+  border-color: var(--admin-brand);
+}
+
+.list-controls .search-bar__actions .pill,
+.versions .popup-button {
+  min-block-size: 36px;
+  padding-inline: 12px;
+  border-radius: 10px;
+}
+
+.pill {
+  border-radius: 8px;
+}
+
+.list-create-new-doc__create-new-button.btn {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: 18px;
+  border-radius: var(--admin-radius-control);
+  background: var(--admin-brand);
+  color: var(--admin-on-brand);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.list-create-new-doc__create-new-button.btn:hover {
+  background: var(--admin-brand-strong);
+}
+
+.list-header__title,
+.doc-header__title {
+  font-size: clamp(22px, 19px + 0.8vw, 28px);
+  font-weight: 750;
+  line-height: 1.5;
+}
+
+.list-header__title-and-actions {
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.list-header__actions .btn,
+.doc-tab {
+  min-block-size: 44px;
+}
+
+@media (max-width: 767px) {
+  .search-bar {
+    gap: 8px;
+    padding: 6px 12px 12px;
+  }
+
+  .list-controls .search-bar__actions .pill {
+    min-block-size: 44px;
+  }
+
+  .list-header__content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .list-header__title-and-actions {
+    justify-content: space-between;
+  }
+}
+
+// Payload prints its counters with Latin digits: a ten-glyph face maps 0-9 to Vazirmatn's Persian
+// ones (src/admin/fonts, OFL). Only where a number is text, never on codes, addresses or phones.
+@font-face {
+  font-family: AdminFaDigits;
+  src: url('../../admin/fonts/fa-digits.woff2') format('woff2');
+  font-weight: 100 900;
+  unicode-range: U+30-39;
+}
+
+.page-controls,
+.versions__page-controls,
+.per-page,
+.per-page__button,
+.paginator__page,
+.pill-version-count,
+.list-selection,
+.file-meta,
+.array-field__row-count,
+.cell-order,
+.cell-hits,
+.cell-count,
+.cell-width,
+.cell-height,
+.cell-priority,
+.versions .cell-id {
+  font-family: AdminFaDigits, var(--font-body);
+  font-variant-numeric: tabular-nums;
 }
 
 // Lexical parks its hidden block handle and link editor 10 000 px to the left. Under RTL that

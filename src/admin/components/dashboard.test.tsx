@@ -12,7 +12,6 @@ import { ADMIN_ROUTE } from '@/lib/paths';
 
 import { BookingsTodayBody } from './BookingsToday';
 import { BookingsTrend, BookingsTrendBody } from './BookingsTrend';
-import { CalendarNavLink } from './CalendarNavLink';
 import { CalendarAgenda, ContentCalendar, ContentCalendarBody } from './ContentCalendar';
 import { ContentGapsSummary, ContentGapsSummaryBody } from './ContentGapsSummary';
 import { JalaliDateCell, JalaliDateHint } from './JalaliDateCell';
@@ -104,22 +103,25 @@ const ITEMS: CalendarItem[] = [
 ];
 
 describe('editorial calendar UI (H12, H13)', () => {
-  it('DB1 the widget: failed publishes first, the next seven days, a link to the full view', () => {
-    const html = renderToStaticMarkup(<ContentCalendarBody items={ITEMS} now={NOW} />);
-    expect(html).toContain('>تقویم محتوا</h2>');
+  it('DB1 the widget: failed publishes first, the next three scheduled, a link to the full view', () => {
+    const html = renderToStaticMarkup(
+      <ContentCalendarBody items={[...ITEMS, item('scheduled', 20, 'چهارمی')]} />,
+    );
+    expect(html).toContain('>انتشار بعدی</h2>');
     expect(text(html)).toContain('۱ انتشار ناموفق');
     expect(hrefs(html)).toEqual([
+      `${ADMIN_ROUTE}/content-calendar`,
       `${ADMIN_ROUTE}/content-calendar?kind=failed`,
       `${ADMIN_ROUTE}/collections/articles/لغو`,
       `${ADMIN_ROUTE}/collections/articles/زمان‌بندی‌شده`,
-      `${ADMIN_ROUTE}/content-calendar`,
+      `${ADMIN_ROUTE}/collections/articles/دور`,
     ]);
     expect(latin(html)).toEqual([]);
-    const quiet = renderToStaticMarkup(<ContentCalendarBody items={[]} now={NOW} />);
-    expect(text(quiet)).toContain('در هفت روز آینده انتشاری زمان‌بندی نشده است.');
+    const quiet = renderToStaticMarkup(<ContentCalendarBody items={[]} />);
+    expect(text(quiet)).toContain('در ۶۰ روز آینده انتشاری زمان‌بندی نشده است.');
     expect(text(quiet)).not.toContain('ناموفق');
     // A failed read is «نامشخص», never «nothing scheduled».
-    const broken = renderToStaticMarkup(<ContentCalendarBody items={null} now={NOW} />);
+    const broken = renderToStaticMarkup(<ContentCalendarBody items={null} />);
     expect(text(broken)).toContain('نامشخص');
     expect(text(broken)).not.toContain('انتشاری زمان‌بندی نشده است');
   });
@@ -311,14 +313,6 @@ describe('SEO health and content gaps (H33)', () => {
     const html = renderToStaticMarkup(await view({ ...EDITOR, _strategy: 'totp' }));
     expect(html).toContain('id="content-calendar"');
     expect(payload.find).toHaveBeenCalled();
-  });
-
-  it('DB7 the calendar nav link for staff only', () => {
-    expect(CalendarNavLink({ user: { role: 'editor' } } as never)).not.toBeNull();
-    expect(CalendarNavLink({ user: null } as never)).toBeNull();
-    const html = renderToStaticMarkup(CalendarNavLink({ user: { role: 'admin' } } as never)!);
-    expect(hrefs(html)).toEqual([`${ADMIN_ROUTE}/content-calendar`]);
-    expect(text(html)).toContain('تقویم محتوا');
   });
 });
 

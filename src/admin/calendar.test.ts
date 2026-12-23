@@ -148,4 +148,19 @@ describe('editorial calendar (H12, H13)', () => {
     expect(titles?.where).toEqual({ id: { in: ['1'] } });
     expect(data.drafts).toEqual([{ id: 1, title: 'مقالهٔ یک', reviewState: 'in_review' }]);
   });
+
+  it('CAL9 a document without a title goes by its kind and number', async () => {
+    const payload = {
+      collections: {
+        articles: {
+          config: { admin: { useAsTitle: 'title' }, labels: { singular: 'مقاله' } },
+        },
+      },
+      find: async ({ collection }: { collection: string }) => ({
+        docs: collection === 'articles' ? [{ id: 7, title: '', reviewState: 'draft' }] : [],
+      }),
+    };
+    const { drafts } = await loadCalendar(payload as never, ['articles'], NOW);
+    expect(drafts[0]?.title).toBe('مقالهٔ شمارهٔ ۷');
+  });
 });

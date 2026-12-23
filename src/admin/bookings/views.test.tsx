@@ -116,7 +116,7 @@ describe('dashboard widget (admin-notify.md 4.9)', () => {
   it('DW2 today’s numbers in Persian digits; each link opens the list it counts, with a sort', () => {
     const html = renderToStaticMarkup(<BookingsTodayBody counts={counts} now={now} />);
     expect(html).toContain('>درخواست‌های امروز</h2>');
-    for (const label of ['درخواست تازه', 'درخواست فوری', 'منتظر تماس', 'مشکوک امروز']) {
+    for (const label of ['تازهٔ امروز', 'فوری امروز', 'منتظر تماس', 'مشکوک امروز']) {
       expect(html).toContain(label);
     }
     expect(text(html)).toContain('۲ از مهلت گذشته');
@@ -124,7 +124,7 @@ describe('dashboard widget (admin-notify.md 4.9)', () => {
     const links = hrefs(html);
     expect(links).toHaveLength(6);
     for (const link of links) expect(link.searchParams.get('sort'), link.search).toBeTruthy();
-    // «درخواست تازه»: created since Tehran midnight, not suspicious or spam (counts.ts).
+    // «تازهٔ امروز»: created since Tehran midnight, not suspicious or spam (counts.ts).
     expect(Object.fromEntries(links[0]!.searchParams)).toEqual({
       'where[or][0][and][0][createdAt][greater_than_equal]': '2026-10-14T20:30:00.000Z',
       'where[or][0][and][1][status][not_in][0]': 'suspicious',

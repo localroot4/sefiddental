@@ -1,0 +1,262 @@
+/*
+ * The navigation (operate mode): a dark green rail in both themes, always open from 1024 px;
+ * below it a bottom bar, and the same list as a full-screen sheet. Tokens: custom.scss.
+ */
+
+.panel {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 16px 16px calc(96px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--admin-rail);
+  color: var(--admin-rail-ink);
+  font-size: 15px;
+  line-height: 1.6;
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 16px;
+  transition:
+    opacity 200ms var(--admin-ease),
+    translate 200ms var(--admin-ease),
+    visibility 200ms;
+}
+
+.open {
+  visibility: visible;
+  opacity: 1;
+  translate: none;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding-inline: 12px;
+  border-radius: var(--admin-radius-control);
+  color: inherit;
+  font-family: var(--admin-font-heading);
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* The logo's teal is 2:1 on the rail: the mark takes the rail's ink here. */
+.brand path {
+  fill: currentColor;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--admin-radius-control);
+  background: none;
+  color: inherit;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group {
+  width: auto;
+  margin: 0;
+}
+
+.groupLabel {
+  margin: 0 0 4px;
+  padding-inline: 12px;
+  color: var(--admin-rail-mute);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.8;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 4px 12px;
+  border-radius: var(--admin-radius-control);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--admin-duration) var(--admin-ease);
+}
+
+.link svg,
+.barItem svg {
+  flex: none;
+}
+
+.link:hover,
+.close:hover,
+.brand:hover {
+  background: rgb(255 255 255 / 0.09);
+}
+
+.link[aria-current] {
+  background: var(--admin-rail-ink);
+  color: var(--admin-rail);
+  font-weight: 700;
+}
+
+.link:focus-visible,
+.close:focus-visible,
+.brand:focus-visible {
+  outline: 2px solid var(--admin-rail-ink);
+  outline-offset: 2px;
+}
+
+.badge {
+  min-width: 24px;
+  margin-inline-start: auto;
+  padding-inline: 7px;
+  border-radius: 8px;
+  background: var(--admin-oak);
+  color: #0a243f;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 24px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.personal {
+  margin-block-start: auto;
+  padding-block-start: 12px;
+  border-block-start: 1px solid rgb(255 255 255 / 0.14);
+}
+
+.bar {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 41;
+  display: flex;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  border-block-start: 1px solid var(--admin-line);
+  background: var(--admin-raise);
+}
+
+.barCell {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.barItem {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 56px;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--admin-radius-control);
+  background: none;
+  color: var(--admin-mute);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.6;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.barItem svg {
+  width: 24px;
+  height: 24px;
+}
+
+.barItem[aria-current],
+.barItem[aria-expanded='true'] {
+  background: var(--admin-brand-soft);
+  color: var(--admin-brand-strong);
+  font-weight: 700;
+}
+
+.barItem:focus-visible {
+  outline: var(--accessibility-outline);
+  outline-offset: -2px;
+}
+
+/* On the icon's outer corner, clear of the label. */
+.barItem .badge {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: calc(50% + 8px);
+  min-width: 20px;
+  padding-inline: 5px;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+/* A tablet's sheet is wide enough for two columns. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .panel {
+    position: sticky;
+    inset: 0 auto auto;
+    z-index: 1;
+    height: 100vh;
+    height: 100svh;
+    padding: 20px 14px;
+    visibility: visible;
+    opacity: 1;
+    translate: none;
+    transition: none;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.25) transparent;
+  }
+
+  .close,
+  .bar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .link {
+    transition: none;
+  }
+}
+
+/* No navigation on paper. */
+@media print {
+  .panel,
+  .bar {
+    display: none;
+  }
+}

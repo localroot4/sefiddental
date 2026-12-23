@@ -1,6 +1,6 @@
 /*
- * The TOTP setup and verify screens (operate mode): Payload's theme tokens only, so light and dark
- * follow the admin; spacing in multiples of --base; each box a 44px touch target. The code row is
+ * The TOTP setup and verify screens (operate mode): the admin's tokens only, so light and dark
+ * follow the admin; the sheet itself is custom.scss `.template-minimal`; each box a 44px target. The code row is
  * LTR inside the RTL admin, as a code reads.
  */
 
@@ -9,7 +9,7 @@
   flex-direction: column;
   align-items: center;
   gap: calc(var(--base) * 1.25);
-  max-width: 34rem;
+  max-width: 440px;
   text-align: center;
 }
 
@@ -32,7 +32,8 @@
 
 .manual summary {
   cursor: pointer;
-  color: var(--theme-success-750);
+  color: var(--admin-brand-strong);
+  font-weight: 600;
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -43,9 +44,9 @@
   align-items: center;
   gap: calc(var(--base) * 0.5);
   padding: calc(var(--base) * 0.25) calc(var(--base) * 0.5);
-  border: 1px solid var(--theme-elevation-150);
+  border: 1px solid var(--admin-line);
   border-radius: var(--style-radius-m);
-  background: var(--theme-elevation-50);
+  background: var(--admin-bg);
 }
 
 .secret code {
@@ -78,16 +79,18 @@
 }
 
 .boxes input {
-  width: 44px;
-  height: 52px;
+  width: 46px;
+  min-width: 0;
+  height: 56px;
   padding: 0;
-  border: 1px solid var(--theme-elevation-250);
+  border: 1px solid var(--theme-elevation-400);
   border-radius: var(--style-radius-m);
   background: var(--theme-input-bg);
   color: var(--theme-elevation-1000);
   caret-color: transparent;
   font-family: inherit;
-  font-size: 1.375rem;
+  font-size: 22px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: center;
   transition:
@@ -96,14 +99,13 @@
 }
 
 .boxes input:hover {
-  border-color: var(--theme-elevation-400);
+  border-color: var(--admin-brand);
 }
 
-/* --theme-success-750 is dark in the light theme and light in the dark one. */
 .boxes input:focus {
   outline: none;
-  border-color: var(--theme-success-750);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-success-500) 40%, transparent);
+  border-color: var(--admin-brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--admin-brand) 25%, transparent);
 }
 
 .boxes input:disabled {

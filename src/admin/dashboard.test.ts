@@ -1,7 +1,6 @@
 import type { Payload } from 'payload';
 import { describe, expect, it, vi } from 'vitest';
 
-import { CALENDAR_PATH } from '@/admin/calendar';
 import { ADMIN_ROUTE } from '@/lib/paths';
 
 import { greetingKey, loadTrend, quickActions, TREND_CAP, trendDays } from './dashboard';
@@ -74,19 +73,13 @@ describe('dashboard greeting and trend', () => {
     expect(days?.at(-1)).toEqual({ key: '2026-10-18', count: 1 });
   });
 
-  it('DS4 quick actions follow the navigation: status for admins, a new article with create access', () => {
+  it('DS4 two quick actions: the waiting requests for staff, a new article with create access', () => {
     const hrefs = (user: object | null, canWrite: boolean) =>
       quickActions(user, canWrite).map((a) => a.href.split('?')[0]);
     const bookings = `${ADMIN_ROUTE}/collections/bookings`;
     const article = `${ADMIN_ROUTE}/collections/articles/create`;
-    expect(hrefs({ role: 'admin' }, true)).toEqual([
-      bookings,
-      article,
-      CALENDAR_PATH,
-      `${ADMIN_ROUTE}/system-status`,
-    ]);
-    expect(hrefs({ role: 'editor' }, true)).toEqual([bookings, article, CALENDAR_PATH]);
-    expect(hrefs({ role: 'editor' }, false)).toEqual([bookings, CALENDAR_PATH]);
+    expect(hrefs({ role: 'admin' }, true)).toEqual([article, bookings]);
+    expect(hrefs({ role: 'editor' }, false)).toEqual([bookings]);
     expect(hrefs(null, true)).toEqual([]);
     expect(quickActions({ role: 'editor' }, true).filter((a) => a.primary)).toHaveLength(1);
   });

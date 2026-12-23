@@ -635,9 +635,14 @@ async function englishOn(page: Page): Promise<string[]> {
     // Stored values (titles, cells, chosen options, file names) are data, not interface copy.
     const STORED =
       'tbody td, .rs__single-value, .rs__multi-value, .render-title, .step-nav__last, .file-details, .file-meta';
-    const stored = [...document.querySelectorAll(STORED)].map(
-      (el) => (el as HTMLElement).innerText,
-    );
+    // Longest first: a short value inside a longer one would leave its rest behind.
+    const stored = [...document.querySelectorAll(STORED)]
+      .map((el) => (el as HTMLElement).innerText)
+      .sort((a, b) => b.length - a.length);
+    // The dashboard's call list: patients' names, in the rows and in their buttons' labels.
+    const names = [
+      ...document.querySelectorAll('[aria-labelledby="call-list"] li a[href*="/bookings/"]'),
+    ].map((el) => (el as HTMLElement).innerText);
     let text = `${document.title}\n${document.body.innerText}`;
     for (const value of stored) if (value) text = text.replaceAll(value, ' ');
     const attributes = [...document.querySelectorAll('[aria-label], [placeholder], [title]')]
@@ -652,7 +657,7 @@ async function englishOn(page: Page): Promise<string[]> {
           ),
       )
       .flatMap((el) => ['aria-label', 'placeholder', 'title'].map((a) => el.getAttribute(a) ?? ''));
-    return [text, ...attributes].join('\n');
+    return names.reduce((all, name) => all.replaceAll(name, ' '), [text, ...attributes].join('\n'));
   });
   const plain = shown
     .replace(/https?:\/\/\S+/g, ' ')
@@ -779,7 +784,7 @@ test('T-AD21b the sign-in and TOTP setup pages are Persian too', async ({ browse
   expect((await rest(page, 'DELETE', `/api/users/${created.body.doc.id}`)).status).toBe(200);
 });
 
-test('T-AD22 navigation by daily task; the calendar link after the groups (H32, C12)', async ({
+test('T-AD22 navigation by daily task; the custom views inside their groups (H32, C12)', async ({
   page,
 }) => {
   requireRoutes('contentCalendar');
@@ -792,8 +797,6 @@ test('T-AD22 navigation by daily task; the calendar link after the groups (H32, 
           [...g.querySelectorAll('a[id^="nav-"]')].map((a) => a.id),
         ]),
       );
-  const linkOrder = () =>
-    page.locator('nav a[id^="nav-"]').evaluateAll((all) => all.map((a) => a.id));
 
   await adminAs(page, 'admin');
   const adminGroups = await groups();
@@ -812,8 +815,8 @@ test('T-AD22 navigation by daily task; the calendar link after the groups (H32, 
     'nav-global-features',
     'nav-global-notifier',
   ]);
-  const adminLinks = await linkOrder();
-  expect(adminLinks.slice(-2)).toEqual(['nav-content-calendar', 'nav-system-status']);
+  expect(adminGroups[1]?.[1]?.slice(-1)).toEqual(['nav-content-calendar']);
+  expect(adminGroups[4]?.[1]?.slice(-1)).toEqual(['nav-system-status']);
   // H32: no API tab on a document, for admins either (Payload has no per-role switch).
   await page.goto(`${ADMIN_ROUTE}/collections/tags`);
   const tag = page.locator('tbody tr a[href*="/collections/tags/"]').first();
@@ -824,10 +827,9 @@ test('T-AD22 navigation by daily task; the calendar link after the groups (H32, 
   await adminAs(page, 'editor');
   expect(await groups()).toEqual([
     ['نوبت‌ها', ['nav-bookings']],
-    ['محتوا', ['nav-articles', 'nav-tags', 'nav-media']],
+    ['محتوا', ['nav-articles', 'nav-tags', 'nav-media', 'nav-content-calendar']],
     ['بیماران و نظرات', ['nav-testimonials', 'nav-cases']],
   ]);
-  expect((await linkOrder()).slice(-1)).toEqual(['nav-content-calendar']);
 });
 
 test('T-AD26 a scheduled publish shows on its day in the calendar, for the editor too', async ({
@@ -879,11 +881,11 @@ test('T-AD26 a scheduled publish shows on its day in the calendar, for the edito
       .filter({ hasText: adminText('admin.calendar.kind.scheduled') });
     await expect(row, role).toHaveCount(1);
     await expect(row, role).toContainText(title);
-    // The dashboard widget lists the next seven days.
+    // The dashboard widget lists the next three.
     await page.goto(ADMIN_ROUTE);
     await expect(
       page
-        .getByRole('region', { name: adminText('admin.calendar.title') })
+        .getByRole('region', { name: adminText('admin.calendar.next') })
         .getByRole('link', { name: title }),
       role,
     ).toBeVisible();
@@ -941,7 +943,7 @@ test('T-AD27 dashboard order: requests, calendar, SEO health; content gaps for a
   await expect(page.getByRole('region', { name: adminText('admin.gaps.heading') })).toHaveCount(0);
 });
 
-test('T-AD41 the dashboard view: greeting and date, four KPI tiles, the week, quick actions by role', async ({
+test('T-AD41 the dashboard view: greeting and date, four KPI tiles, the call list, the week, two quick actions', async ({
   browser,
   page,
 }) => {
@@ -963,17 +965,14 @@ test('T-AD41 the dashboard view: greeting and date, four KPI tiles, the week, qu
       page.getByRole('region', { name: adminText('admin.trend.heading') }),
       role,
     ).toBeVisible();
-    // Payload's collection cards stay under the panels.
-    await expect(page.locator('#card-bookings'), role).toBeVisible();
-    const hrefs = await actionHrefs();
-    expect(hrefs, role).toEqual(
-      expect.arrayContaining([
-        `${ADMIN_ROUTE}/collections/bookings`,
-        `${ADMIN_ROUTE}/collections/articles/create`,
-        CALENDAR_PATH,
-      ]),
-    );
-    expect(hrefs.includes(`${ADMIN_ROUTE}/system-status`), role).toBe(role === 'admin');
+    await expect(
+      page.getByRole('region', { name: adminText('admin.calls.heading') }),
+      role,
+    ).toBeVisible();
+    expect(await actionHrefs(), role).toEqual([
+      `${ADMIN_ROUTE}/collections/articles/create`,
+      `${ADMIN_ROUTE}/collections/bookings`,
+    ]);
   }
   await expectNoA11yViolations(page, { include: 'section[aria-labelledby="bookings-trend"]' });
 
@@ -996,7 +995,7 @@ test('T-AD41 the dashboard view: greeting and date, four KPI tiles, the week, qu
     .getByRole('navigation', { name: adminText('admin.home.actions') })
     .getByRole('link')
     .evaluateAll((links) => links.map((a) => a.getBoundingClientRect().height));
-  expect(heights.length).toBe(4);
+  expect(heights.length).toBe(2);
   for (const h of heights) expect(h).toBeGreaterThanOrEqual(44);
   await context.close();
 });

@@ -24,7 +24,7 @@ export const PREFERRED_TIME_OPTIONS = [
 ];
 const never = () => false;
 
-const TRIAGE_OPTIONS = [
+export const TRIAGE_OPTIONS = [
   { label: 'درد شدیدی که با مسکن آرام نمی‌شود', value: 'severe_pain' },
   { label: 'ورم لثه یا صورت', value: 'swelling' },
   { label: 'دندان شکسته یا ضربه به دندان', value: 'broken' },

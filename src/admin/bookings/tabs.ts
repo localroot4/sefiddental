@@ -84,6 +84,8 @@ export function tabHref(key: BookingTabKey): string {
 }
 
 export const TABS_NAV_ID = 'booking-tabs';
+/** The dashboard call list's heading (CallList.tsx). */
+export const CALL_LIST_ID = 'call-list';
 
 /**
  * Keyboard focus after a restore or a bulk change, whose button leaves the page with its row or

@@ -1,15 +1,17 @@
 import type { DashboardViewServerProps } from '@payloadcms/next/views';
 import { Gutter } from '@payloadcms/ui';
-import { CollectionCards } from '@payloadcms/ui/rsc';
 import Link from 'next/link';
 import type { ServerProps } from 'payload';
 import { Suspense } from 'react';
 
 import { hasRole } from '@/access/roles';
+import { CallList } from '@/admin/bookings/CallList';
 import { BookingsToday } from '@/admin/components/BookingsToday';
 import { BookingsTrend } from '@/admin/components/BookingsTrend';
 import { ContentCalendar } from '@/admin/components/ContentCalendar';
 import { ContentGapsSummary } from '@/admin/components/ContentGapsSummary';
+import { Glyph } from '@/admin/components/Glyph';
+import { KeepFresh } from '@/admin/components/KeepFresh';
 import { SeoHealth } from '@/admin/components/SeoHealth';
 import { greetingKey, quickActions } from '@/admin/dashboard';
 import { adminText } from '@/i18n/fa-admin';
@@ -31,18 +33,18 @@ function PanelSkeleton({ rows = 3 }: { rows?: number }) {
 }
 
 /**
- * `admin.components.views.dashboard`: the greeting with today's Jalali date, quick actions, then
- * the widgets (each checks its own role and TOTP session, and streams in behind a skeleton),
- * then Payload's own collection cards. The widgets are unchanged; this view only lays them out.
+ * `admin.components.views.dashboard`, «امروز»: the greeting with today's Jalali date, the day's
+ * numbers, then the call list beside the week and the next publications. Each widget checks its
+ * own role and TOTP session and streams in behind a skeleton; this view only lays them out. The
+ * collections are in the navigation (Nav.tsx), one press away, so Payload's cards are not here.
  */
 export function Dashboard(props: DashboardViewServerProps) {
-  const { initPageResult, payload, permissions, user } = props;
+  const { payload, permissions, user } = props;
   const now = new Date();
   const name = (user as { name?: string } | undefined)?.name?.trim();
   const greeting = adminText(greetingKey(now));
   const actions = quickActions(user, Boolean(permissions?.collections?.articles?.create));
   const widget = { payload, user, i18n: props.i18n, permissions } as ServerProps;
-  const { cookies, locale, permissions: pagePermissions, req } = initPageResult;
 
   return (
     <Gutter className={`dashboard ${styles.root}`}>
@@ -66,6 +68,7 @@ export function Dashboard(props: DashboardViewServerProps) {
                 href={action.href}
                 prefetch={false}
               >
+                <Glyph name={action.icon} />
                 {action.label}
               </Link>
             ))}
@@ -73,45 +76,33 @@ export function Dashboard(props: DashboardViewServerProps) {
         ) : null}
       </header>
 
+      <Suspense fallback={<PanelSkeleton rows={2} />}>
+        <BookingsToday {...widget} />
+      </Suspense>
+
       <div className={styles.grid}>
-        <div className={styles.kpi}>
-          <Suspense fallback={<PanelSkeleton rows={2} />}>
-            <BookingsToday {...widget} />
-          </Suspense>
-        </div>
-        <div className={styles.trend}>
-          <Suspense fallback={<PanelSkeleton rows={2} />}>
+        <Suspense fallback={<PanelSkeleton rows={6} />}>
+          <CallList {...widget} />
+        </Suspense>
+        <div className={styles.side}>
+          <Suspense fallback={<PanelSkeleton rows={4} />}>
             <BookingsTrend {...widget} now={now} />
           </Suspense>
-        </div>
-        <div className={styles.calendar}>
-          <Suspense fallback={<PanelSkeleton rows={4} />}>
+          <Suspense fallback={<PanelSkeleton rows={2} />}>
             <ContentCalendar {...widget} />
-          </Suspense>
-        </div>
-        <div className={styles.side}>
-          <Suspense fallback={<PanelSkeleton />}>
-            <SeoHealth {...widget} />
-          </Suspense>
-        </div>
-        <div className={styles.side}>
-          <Suspense fallback={hasRole(user as object, 'admin') ? <PanelSkeleton rows={2} /> : null}>
-            <ContentGapsSummary {...widget} />
           </Suspense>
         </div>
       </div>
 
-      {/* Payload's collection cards, grouped as the navigation is; a hairline sets them apart. */}
-      <div className={styles.sections}>
-        <CollectionCards
-          cookies={cookies}
-          locale={locale}
-          permissions={pagePermissions}
-          req={req}
-          user={user}
-          widgetSlug="collections"
-        />
+      <div className={styles.pair}>
+        <Suspense fallback={<PanelSkeleton />}>
+          <SeoHealth {...widget} />
+        </Suspense>
+        <Suspense fallback={hasRole(user as object, 'admin') ? <PanelSkeleton rows={2} /> : null}>
+          <ContentGapsSummary {...widget} />
+        </Suspense>
       </div>
+      <KeepFresh />
     </Gutter>
   );
 }

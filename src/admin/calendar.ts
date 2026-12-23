@@ -1,5 +1,6 @@
 import type { CollectionSlug, Payload } from 'payload';
 
+import { fallbackTitle } from '@/admin/titles';
 import { adminText } from '@/i18n/fa-admin';
 import { type DateKey, zonedDateKey } from '@/lib/jalali';
 import { ADMIN_ROUTE } from '@/lib/paths';
@@ -109,7 +110,7 @@ export function publishedItems(
         at: article.publishedAt as string,
         collection: 'articles',
         id: String(article.id),
-        title: article.title || adminText('admin.calendar.untitled'),
+        title: article.title || fallbackTitle('مقاله', article.id),
         href: href('articles', article.id),
       },
     ];
@@ -138,9 +139,10 @@ export interface CalendarData {
 }
 
 const titleOf = (payload: Payload, collection: string, doc: Record<string, unknown>) => {
-  const field = payload.collections[collection as CollectionSlug]?.config.admin?.useAsTitle;
-  const value = field ? doc[field] : undefined;
-  return typeof value === 'string' && value ? value : adminText('admin.calendar.untitled');
+  const config = payload.collections[collection as CollectionSlug]?.config;
+  const value = config?.admin?.useAsTitle ? doc[config.admin.useAsTitle] : undefined;
+  if (typeof value === 'string' && value) return value;
+  return fallbackTitle(String(config?.labels?.singular ?? ''), doc.id as number | string);
 };
 
 /**

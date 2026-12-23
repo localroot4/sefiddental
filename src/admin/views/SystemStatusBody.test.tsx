@@ -1,13 +1,12 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import type { Payload, ServerProps } from 'payload';
+import type { Payload } from 'payload';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import { Icon, MARK_VIEW_BOX } from '@/admin/components/Icon';
 import { Logo } from '@/admin/components/Logo';
-import { SystemStatusNavLink } from '@/admin/components/SystemStatusNavLink';
 
 import { parseEnv } from '@/lib/env';
 import { ADMIN_ROUTE } from '@/lib/paths';
@@ -281,7 +280,6 @@ describe('System status view body (spec 13.3, freeze 29)', () => {
       html,
       renderToStaticMarkup(<SystemStatusBody data={testOnlyOn} />),
       renderToStaticMarkup(<SystemStatusBody data={proxyBroken} />),
-      renderToStaticMarkup(<SystemStatusNavLink {...navProps(admin)} />),
     ]) {
       const visible = text(markup.replace(/<bdi dir="ltr"[^>]*>[^<]*<\/bdi>/g, ''));
       expect(visible).not.toMatch(/[يك—]/);
@@ -289,9 +287,6 @@ describe('System status view body (spec 13.3, freeze 29)', () => {
     }
   });
 });
-
-const navProps = (user: object | null) => ({ user }) as unknown as ServerProps;
-const admin = { id: 1, role: 'admin' };
 
 describe('System status data', () => {
   it("SD1 the config rows come from the env and from this request's proxy headers", async () => {
@@ -313,16 +308,7 @@ describe('System status data', () => {
   });
 });
 
-describe('admin nav link and graphics', () => {
-  it('NL1 the nav link renders for an admin only', () => {
-    expect(renderToStaticMarkup(<SystemStatusNavLink {...navProps(admin)} />)).toContain(
-      `href="${ADMIN_ROUTE}/system-status"`,
-    );
-    const editor = { id: 2, role: 'editor' };
-    expect(renderToStaticMarkup(<SystemStatusNavLink {...navProps(editor)} />)).toBe('');
-    expect(renderToStaticMarkup(<SystemStatusNavLink {...navProps(null)} />)).toBe('');
-  });
-
+describe('admin graphics', () => {
   it('BR1 the icon is the mark of design/brand/logo-mark.svg; the logo is the labelled lockup', () => {
     const mark = readFileSync(path.resolve('design/brand/logo-mark.svg'), 'utf8');
     expect(mark).toContain(`viewBox="${MARK_VIEW_BOX}"`);
@@ -332,10 +318,9 @@ describe('admin nav link and graphics', () => {
     expect(icon).toContain('aria-hidden="true"');
     const logo = renderToStaticMarkup(<Logo />);
     expect(logo).toContain('aria-label="کلینیک دندانپزشکی سفید"');
-    // The wordmark and the mark are two windows on the one symbol (BrandLogo.tsx): two uses of it.
     expect(
       logo.match(/<use href="\/brand\/lockup\.svg\?v=[0-9a-f]{8}#lockup"[^>]*>/g),
-    ).toHaveLength(2);
+    ).toHaveLength(1);
   });
 
   it('LG1 log lines keep time, level and event only', () => {

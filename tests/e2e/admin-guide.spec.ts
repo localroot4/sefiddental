@@ -308,7 +308,7 @@ test('T-AG6 section 7: a holiday, with the manager account', async ({ page }) =>
     .find((part) => part.type === 'year')?.value;
   const date = `${toPersianDigits(String(Number(year) + 1))}/۰۱/۰۲`;
   clinicHours = before.body.hours; // afterAll puts them back: the public specs read these hours
-  await page.getByRole('link', { name: 'ویرایش اطلاعات کلینیک' }).click();
+  await page.locator('#nav-global-clinic').click();
   await page.waitForURL(new RegExp(`${ADMIN_ROUTE}/globals/clinic`));
   await page.locator('.tabs-field__tab-button', { hasText: 'ساعات و تعطیلات' }).click();
   await page.locator('#field-hours__holidays .array-field__add-row').first().click();
@@ -327,10 +327,7 @@ test('T-AG6 section 7: a holiday, with the manager account', async ({ page }) =>
 
 test('T-AG7 section 8: the status view, with the manager account', async ({ page }) => {
   await as(page, 'manager');
-  // A new account starts with the menu closed.
-  await page.getByRole('button', { name: 'باز کردن منو' }).click();
-  // The navigation's link: the dashboard's quick actions carry one with the same name.
-  await page.locator('.nav').getByRole('link', { name: 'وضعیت سیستم', exact: true }).click();
+  await page.locator('#nav-system-status').click();
   await page.waitForURL(new RegExp(`${ADMIN_ROUTE}/system-status`));
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('وضعیت سیستم');
   const config = page.locator('section[aria-labelledby="status-config"] dl > div');

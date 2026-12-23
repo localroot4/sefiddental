@@ -151,7 +151,10 @@ export const EventsDaily: CollectionConfig = {
       label: 'روز',
       required: true,
       index: true,
-      admin: { description: 'روز (به وقت تهران).' },
+      admin: {
+        description: 'روز (به وقت تهران).',
+        components: { Cell: '/admin/components/JalaliDateCell#JalaliDayCell' },
+      },
     },
     {
       name: 'event',

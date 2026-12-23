@@ -1,13 +1,14 @@
 /*
- * Dashboard view (operate mode): the admin theme tokens of custom.scss (--admin-*) over Payload's
- * (--theme-*), spacing in multiples of --base, logical properties for RTL, every target at least
- * 44px. Three layouts: one column on phones, six columns from 768px, twelve from 1280px.
+ * «امروز» (operate mode): the admin theme tokens of custom.scss (--admin-*) over Payload's
+ * (--theme-*), a 4px grid, logical properties for RTL, every target at least 44px. One column on
+ * phones, the side panels in pairs from 768px, the call list beside them from 1200px.
  */
 
 .root {
   display: grid;
-  gap: calc(var(--base) * 1.25);
-  padding-block: calc(var(--base) * 1.25) var(--spacing-view-bottom);
+  gap: 24px;
+  max-inline-size: 1360px;
+  padding-block: 28px 48px;
 }
 
 /* Greeting and date at the inline start, quick actions at the inline end. */
@@ -26,16 +27,15 @@
 
 .greeting {
   margin: 0;
-  font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2rem);
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: 0;
+  font-size: clamp(24px, 21px + 0.8vw, 30px);
+  font-weight: 750;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .date {
   margin: 0;
-  color: var(--theme-elevation-650);
-  font-size: calc(var(--base) * 0.75);
+  color: var(--admin-mute);
 }
 
 .actions {
@@ -48,11 +48,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   min-block-size: 44px;
-  padding-inline: calc(var(--base) * 0.8);
-  border: 1px solid var(--theme-elevation-200);
+  padding-inline: 18px;
+  border: 1px solid var(--admin-line);
   border-radius: var(--admin-radius-control);
-  background: var(--theme-elevation-0);
+  background: var(--admin-raise);
   color: var(--theme-text);
   font-weight: 600;
   text-decoration: none;
@@ -83,98 +84,43 @@
   outline-offset: var(--accessibility-outline-offset);
 }
 
-/* Phones: the actions fill the width, two to a row. */
+/* Phones: the actions share one full-width row, the main one wider. */
 @media (max-width: 767px) {
   .actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     inline-size: 100%;
   }
 
   .action {
-    padding-inline: calc(var(--base) * 0.5);
+    flex: 1 1 auto;
+    padding-inline: 12px;
     text-align: center;
   }
 }
 
-.grid {
+/* The call list, then the week and the next publications; side by side from 1200px. */
+.grid,
+.side,
+.pair {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--base);
+  gap: 20px;
   align-items: start;
 }
 
-/* A widget that renders nothing for this role leaves no empty cell. */
-.grid > :empty {
-  display: none;
-}
-
-/* Each cell holds one panel; the panel fills it so a row lines up. */
-.grid > * > section,
-.grid > * > .skeleton {
-  block-size: 100%;
-}
-
 @media (min-width: 768px) {
-  .grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    align-items: stretch;
+  .side,
+  .pair {
+    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
   }
+}
 
-  .kpi,
-  .trend,
-  .calendar {
-    grid-column: span 6;
+@media (min-width: 1200px) {
+  .grid {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
   }
 
   .side {
-    grid-column: span 3;
-  }
-}
-
-@media (min-width: 1280px) {
-  .grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-  }
-
-  .kpi {
-    grid-column: span 8;
-  }
-
-  .trend {
-    grid-column: span 4;
-  }
-
-  /* As tall as its rows, not as tall as the two panels beside it. */
-  .calendar {
-    grid-column: span 7;
-    grid-row: span 2;
-    align-self: start;
-  }
-
-  .side {
-    grid-column: span 5;
-  }
-}
-
-/* Payload's collection cards below the panels, set apart by a hairline; lower cards, and two
-   to a row on phones (Payload drops to one under 400px, which made the page three screens longer). */
-.sections {
-  padding-block-start: calc(var(--base) * 1.25);
-  border-block-start: 1px solid var(--theme-elevation-150);
-}
-
-.sections :global(.card) {
-  min-block-size: 64px;
-}
-
-@media (max-width: 767px) {
-  .sections :global(.collections) {
-    --cols: 2;
-  }
-
-  .sections :global(.card) {
-    padding: calc(var(--base) * 0.6);
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -184,10 +130,10 @@
   align-content: start;
   gap: calc(var(--base) * 0.6);
   min-block-size: calc(var(--base) * 7);
-  padding: var(--base);
-  border: 1px solid var(--theme-elevation-150);
+  padding: 22px;
+  border: 1px solid var(--admin-line);
   border-radius: var(--admin-radius-card);
-  background: var(--theme-elevation-0);
+  background: var(--admin-raise);
 }
 
 .skeletonHeading,

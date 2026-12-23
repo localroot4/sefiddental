@@ -126,7 +126,9 @@ export const Features: GlobalConfig = {
       type: 'checkbox',
       label: 'انیمیشن ورود',
       defaultValue: true,
-      admin: { description: 'انیمیشن کوتاه ورود در صفحهٔ خانه.' },
+      // introEnabled, heroMarkRelief and qualityTierOverride belong to the retired hero. Hidden
+      // only: the columns stay, so the version before a deploy and a rollback still read them.
+      admin: { hidden: true, description: 'انیمیشن کوتاه ورود در صفحهٔ خانه.' },
     },
     {
       name: 'heroMarkRelief',
@@ -134,6 +136,7 @@ export const Features: GlobalConfig = {
       label: 'نقش برجستهٔ لوگو',
       defaultValue: true,
       admin: {
+        hidden: true,
         description: 'نقش برجستهٔ لوگو روی عکس خانه. اگر روی جزء اصلی عکس افتاد، خاموش کنید.',
       },
     },
@@ -170,6 +173,7 @@ export const Features: GlobalConfig = {
         { label: '۳', value: '3' },
       ],
       admin: {
+        hidden: true,
         description: 'سقف کیفیت گرافیک برای همهٔ بازدیدکنندگان. فقط برای عیب‌یابی تغییر دهید.',
       },
     },

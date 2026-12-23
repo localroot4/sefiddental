@@ -15,7 +15,7 @@ const WEEKDAY_LETTER = ['ی', 'د', 'س', 'چ', 'پ', 'ج', 'ش'] as const;
 
 const W = 280;
 const H = 96;
-const BAR = 24;
+const BAR = 28;
 
 /**
  * Seven bars, oldest at the inline start of the reading order (the right in RTL), today in the
@@ -38,7 +38,7 @@ function Bars({ days }: { days: TrendDay[] }) {
               y={H - h}
               width={BAR}
               height={h}
-              rx={4}
+              rx={7}
             />
             {day.count > 0 ? (
               <text className={styles.trendValue} x={x + BAR / 2} y={H - h - 5} textAnchor="middle">

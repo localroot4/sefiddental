@@ -1,5 +1,6 @@
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer';
 import { s3Storage } from '@payloadcms/storage-s3';
+import { importDateFNSLocale } from '@payloadcms/translations';
 import { fa } from '@payloadcms/translations/languages/fa';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,6 +8,7 @@ import { buildConfig } from 'payload';
 import { payloadTotp } from 'payload-totp';
 
 import { canRunJobs } from './access/jobs';
+import { ADMIN_DATE_FORMAT, withJalaliDates } from './admin/dates';
 import { withScheduleBlockMessages } from './admin/schedulePublish';
 import { withCodeFixes } from './admin/totp/server';
 import { collections } from './collections';
@@ -52,20 +54,19 @@ export default buildConfig({
     },
     // Component paths in the config are relative to src/, e.g. '/admin/views/SystemStatus#X'.
     importMap: { baseDir: srcDir },
+    // Payload's own dates (document header, versions) in Jalali: src/admin/dates.ts.
+    dateFormat: ADMIN_DATE_FORMAT,
     components: {
+      providers: ['/admin/components/JalaliDates#JalaliDates'],
       graphics: {
         Logo: '/admin/components/Logo#Logo',
         Icon: '/admin/components/Icon#Icon',
       },
-      // After the groups (C12): the calendar for staff, then the status view for admins.
-      afterNavLinks: [
-        '/admin/components/CalendarNavLink#CalendarNavLink',
-        '/admin/components/SystemStatusNavLink#SystemStatusNavLink',
-      ],
+      // The side rail and the bottom bar; holds the calendar and system status links (C12).
+      Nav: '/admin/components/Nav#Nav',
       views: {
-        // The dashboard in task order (H33; G15: not the experimental widgets API): today's
-        // requests and the week's trend, the content calendar, SEO health, the content gaps for
-        // admins, then Payload's collection cards (src/admin/views/Dashboard.tsx).
+        // «امروز» in task order (H33; G15: not the experimental widgets API): the numbers, the call
+        // list, the week and the next publications, SEO health, the content gaps for admins.
         dashboard: { Component: '/admin/views/Dashboard#Dashboard' },
         systemStatus: {
           Component: '/admin/views/SystemStatus#SystemStatusView',
@@ -109,10 +110,11 @@ export default buildConfig({
   jobs: { access: { run: canRunJobs }, tasks: [notifyTask] },
   db: databaseAdapter(srcDir),
   hooks: { afterError: [keepValidationDetails] },
-  onInit: (payload) => {
+  onInit: async (payload) => {
     logPoolErrors(payload.db, (line) => log.warn(line));
     // H12: a refused scheduled publish records the block messages for the calendar.
     withScheduleBlockMessages(payload.config);
+    withJalaliDates(await importDateFNSLocale('fa-IR'));
     // Error alerts reach the Notifier once Payload is up (src/lib/log/requestError.ts, R-13).
     setErrorAlertSink((alert) => notifier.notify(alert));
   },
