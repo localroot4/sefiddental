@@ -261,7 +261,7 @@ with zod; the forms also work as plain HTML posts.
   `dateModified`) is the `mainEntity` of a `MedicalWebPage`, or of a plain
   `WebPage` when the article is not medical (`isMedical` off). The page
   node carries `reviewedBy` and `lastReviewed`.
-- `sitemap.xml` is an index of four sitemaps (pages, services, doctors,
+- `sitemap.xml` is an index of up to four sitemaps, those that list a URL (pages, services, doctors,
   articles); `robots.txt`; RSS route for articles.
 - Sitemap `lastmod` (phase 6, H16): an article takes `contentUpdatedAt`,
   else `publishedAt`, the same date as its JSON-LD `dateModified`. An

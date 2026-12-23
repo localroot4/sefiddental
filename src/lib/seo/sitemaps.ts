@@ -135,15 +135,21 @@ const newest = (entries: readonly SitemapEntry[]): string | null =>
 
 const xmlResponse = (body: string) => new Response(body, { headers: SITEMAP_HEADERS });
 
-/** `/sitemap.xml`: the four children, each with the newest `updatedAt` it lists. */
+/** `/sitemap.xml`: the children that list a URL, each with the newest `lastmod` it lists. */
 export async function sitemapIndexResponse(): Promise<Response> {
   const children = await Promise.all(
-    SITEMAP_NAMES.map(async (name) => ({
-      loc: absoluteUrl(`/sitemaps/${name}.xml`),
-      lastmod: newest(await sitemapEntries(name)),
-    })),
+    SITEMAP_NAMES.map(async (name) => ({ name, entries: await sitemapEntries(name) })),
   );
-  return xmlResponse(sitemapIndexXml(children));
+  return xmlResponse(
+    sitemapIndexXml(
+      children
+        .filter(({ entries }) => entries.length > 0)
+        .map(({ name, entries }) => ({
+          loc: absoluteUrl(`/sitemaps/${name}.xml`),
+          lastmod: newest(entries),
+        })),
+    ),
+  );
 }
 
 /** `/sitemaps/<name>.xml`. */

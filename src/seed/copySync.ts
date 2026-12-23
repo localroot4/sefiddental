@@ -24,9 +24,9 @@ import {
 } from './transforms';
 
 /**
- * copy-sync: carries the seed copy changes made since BASELINE.commit into a database seeded
- * before them, three-way and field by field. A field is written only when the database still
- * holds the baseline value and the seed changed it; a value that matches neither is a human edit
+ * copy-sync: carries the seed copy changes made since the BASELINES into a database seeded or
+ * synced before them, three-way and field by field. A field is written only when the database
+ * still holds a baseline value and the seed changed it; a value that matches none is a human edit
  * and is never written. Dry run unless `apply`. It never creates, deletes, publishes or
  * unpublishes, and reads only the seed files that carry copy (services.yaml, pages.yaml).
  */
@@ -41,6 +41,20 @@ export const BASELINE = {
   services: 'docs/content/seed-baseline/services.yaml',
   pages: 'docs/content/seed-baseline/pages.yaml',
 } as const;
+
+/**
+ * The seed versions a database can hold: BASELINE, then one per applied copy-sync, oldest first.
+ * After an apply, freeze that commit's two files here before the next copy change, or the synced
+ * fields read as hand edits and are never written again.
+ */
+export const BASELINES = [
+  BASELINE,
+  {
+    commit: '73b857e',
+    services: 'docs/content/seed-baseline/73b857e/services.yaml',
+    pages: 'docs/content/seed-baseline/73b857e/pages.yaml',
+  },
+] as const;
 
 /**
  * `new-missing`: the document (field `*`) or the document it belongs to (field `category` or
@@ -196,10 +210,14 @@ function setAt(target: Data, dotted: string, value: unknown) {
   node[keys[keys.length - 1]!] = value;
 }
 
-/** Three-way: the stored value against the baseline and the current seed value. */
-export function fieldStatus(stored: unknown, before: unknown, now: unknown): FieldStatus {
+/** Three-way: the stored value against each baseline value and the current seed value. */
+export function fieldStatus(
+  stored: unknown,
+  before: readonly unknown[],
+  now: unknown,
+): FieldStatus {
   if (contains(stored, now)) return 'unchanged';
-  return contains(stored, before) ? 'updated' : 'edited-by-hand';
+  return before.some((value) => contains(stored, value)) ? 'updated' : 'edited-by-hand';
 }
 
 export async function runCopySync(
@@ -215,10 +233,10 @@ export async function runCopySync(
     services: readYaml(root, SEED_FILES.services, servicesYaml).data,
     pages: readYaml(root, SEED_FILES.pages, pagesYaml).data,
   };
-  const before = {
-    services: readYaml(root, BASELINE.services, servicesYaml).data,
-    pages: readYaml(root, BASELINE.pages, pagesYaml).data,
-  };
+  const before = BASELINES.map((baseline) => ({
+    services: readYaml(root, baseline.services, servicesYaml).data,
+    pages: readYaml(root, baseline.pages, pagesYaml).data,
+  }));
 
   const idsByKey = async (collection: CollectionSlug) =>
     new Map(
@@ -233,7 +251,7 @@ export async function runCopySync(
   };
   const targets = await storedLinkTargets(api);
   const link: LinkResolver = (target) => targets.get(normalizePath(target)) ?? null;
-  const beforeDocs = seedDocs(before.services, before.pages, ids, link);
+  const beforeDocs = before.map((seed) => seedDocs(seed.services, seed.pages, ids, link));
 
   // Rows are pushed before each write, so an aborted run still records what it had reached.
   let written = 0;
@@ -297,7 +315,7 @@ export async function runCopySync(
     for (const field of fieldPaths(doc.data)) {
       let status = fieldStatus(
         valueAt(stored, field),
-        valueAt(beforeDocs.get(id)?.data, field),
+        beforeDocs.map((docs) => valueAt(docs.get(id)?.data, field)),
         valueAt(doc.data, field),
       );
       if (status === 'updated' && !isCopy(field)) status = 'not-copy';
@@ -345,5 +363,5 @@ export function copySyncSummary(report: CopySyncReport): string {
     (status) => `${status} ${report.rows.filter((row) => row.status === status).length}`,
   );
   const documents = new Set(report.rows.map((row) => `${row.collection} ${row.key}`)).size;
-  return `${report.apply ? 'applied' : 'dry run'}; baseline ${BASELINE.commit}; documents ${documents}; fields: ${counts.join(', ')}`;
+  return `${report.apply ? 'applied' : 'dry run'}; baseline ${BASELINES.map((baseline) => baseline.commit).join(', ')}; documents ${documents}; fields: ${counts.join(', ')}`;
 }

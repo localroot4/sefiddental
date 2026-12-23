@@ -51,6 +51,8 @@ describe('proxy', () => {
     expect(runs('/fonts/Vazirmatn-wght.woff2')).toBe(false);
     expect(runs('/niche/hero-720.avif')).toBe(false);
     expect(runs('/photos/lounge-640.avif')).toBe(false);
+    // The demo portraits pass the proxy: PX20 closes them.
+    expect(runs('/demo-photos/dentist-1-p640.webp')).toBe(true);
   });
 
   it('PX2 first-user routes return 404 unless ALLOW_FIRST_USER=true', async () => {
@@ -233,6 +235,24 @@ describe('proxy', () => {
       const res = await proxy(new NextRequest(`http://localhost${path}`, { method }), ev);
       expect(res.status, `${method} ${path}`).toBe(404);
     }
+  });
+
+  it('PX20 the demo portraits are a 404 unless DEMO_CONTENT is on; the clinic photos never are', async () => {
+    const get = async (demo: string, path: string) =>
+      (await loadProxy({ DEMO_CONTENT: demo })).proxy(
+        new NextRequest(`http://localhost${path}`),
+        ev,
+      );
+    for (const path of [
+      '/demo-photos/dentist-1-p640.webp',
+      '/Demo-Photos//dentist-1-p640.webp',
+      '/demo%2Dphotos/dentist-1-p640.webp',
+    ]) {
+      expect((await get('', path)).status, path).toBe(404);
+    }
+    const open = await get('true', '/demo-photos/dentist-1-p640.webp');
+    expect(open.headers.get('x-middleware-next')).toBe('1');
+    expect((await get('', '/demo-photo')).status).toBe(200);
   });
 
   it('PX15 in maintenance a forged session cookie opens no site route (SF-2)', async () => {

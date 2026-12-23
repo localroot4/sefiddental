@@ -5,11 +5,11 @@ import path from 'node:path';
 import type { Payload } from 'payload';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { BASELINE, type CopySyncReport, runCopySync } from '@/seed/copySync';
+import { BASELINE, BASELINES, type CopySyncReport, runCopySync } from '@/seed/copySync';
 import { runSeed, SEED_FILES } from '@/seed/run';
-import { servicesYaml } from '@/seed/schemas';
+import { pagesYaml, servicesYaml } from '@/seed/schemas';
 import { readYaml } from '@/seed/sources';
-import { categoryData, fixText } from '@/seed/transforms';
+import { categoryData, fixText, pageData } from '@/seed/transforms';
 
 import { getTestPayload } from './helpers';
 
@@ -211,6 +211,26 @@ describe('copy-sync: the copy changes since the baseline, never over a human edi
     expect(statusOf(again, 'service-categories', 'surgery-replacement', 'faqs')).toBe(
       'edited-by-hand',
     );
+  });
+
+  it('CS6 a database an earlier copy-sync updated still gets the next copy change', async () => {
+    const synced = readYaml(ROOT, BASELINES.at(-1)!.pages, pagesYaml).data.pages;
+    const address = await latest('pages', 'address');
+    await payload.update({
+      collection: 'pages',
+      id: address.id as number,
+      data: { seo: pageData(synced.find((p) => p.key === 'address')!).seo },
+      context: { skipRevalidate: true },
+    });
+
+    const report = await runCopySync(payload, { root: ROOT, apply: true });
+
+    expect(statusOf(report, 'pages', 'address', 'seo.title')).toBe('updated');
+    expect(statusOf(report, 'pages', 'address', 'seo.description')).toBe('updated');
+    expect((await latest('pages', 'address')).seo).toMatchObject({
+      title: 'آدرس دندانپزشکی خانی‌آباد نو',
+      description: (address.seo as Doc).description,
+    });
   });
 
   it('CS3 a document a dentist reviewed is held: reported as reviewed, not written (C1)', async () => {

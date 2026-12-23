@@ -65,7 +65,7 @@ describe('buildMetadata (spec 9.2)', () => {
     const canonical = new URL('/خدمات/لمینت-سرامیکی', 'https://sefiddental.ir').href;
     expect(m.title).toBe('لمینت سرامیکی');
     expect(m.alternates?.canonical).toBe(canonical);
-    expect(m.robots).toEqual({ index: true, follow: true });
+    expect(m.robots).toEqual({ index: true, follow: true, 'max-image-preview': 'large' });
     expect(m.description).toBe('توضیح پیش‌فرض');
     expect(m.openGraph).toMatchObject({
       type: 'website',
@@ -97,7 +97,12 @@ describe('buildMetadata (spec 9.2)', () => {
   it('MD8 home with a seo topic keeps the brand first (C7); its OG and Twitter titles match', async () => {
     const { buildMetadata, HOME_TITLE } = await load(true);
     const m = buildMetadata(
-      { path: '/', title: 'کلینیک', kind: 'home', seo: { title: 'دندانپزشکی دیجیتال جنوب تهران' } },
+      {
+        path: '/',
+        title: 'کلینیک',
+        kind: 'home',
+        seo: { title: 'دندانپزشکی خانی‌آباد نو، جنوب تهران' },
+      },
       SEO,
     );
     expect(m.title).toEqual({ absolute: HOME_TITLE });
@@ -174,7 +179,7 @@ describe('article lists and share cards (phase 6: H3, H4, H14, C16, C25)', () =>
     };
     const first = buildMetadata(base, SEO);
     expect(first.title).toEqual({ absolute: 'پیشگیری | مقالات کلینیک دندانپزشکی سفید' });
-    expect(first.robots).toEqual({ index: true, follow: true });
+    expect(first.robots).toEqual({ index: true, follow: true, 'max-image-preview': 'large' });
     expect(first.alternates?.canonical).toBe(enc('/مقالات/دسته/پیشگیری'));
 
     const second = buildMetadata({ ...base, page: 2, searchParams: { page: '۲' } }, SEO);
@@ -210,7 +215,7 @@ describe('article lists and share cards (phase 6: H3, H4, H14, C16, C25)', () =>
     expect(hub.alternates?.types).toEqual({
       'application/rss+xml': 'https://sefiddental.ir/rss.xml',
     });
-    expect(hub.robots).toEqual({ index: true, follow: true });
+    expect(hub.robots).toEqual({ index: true, follow: true, 'max-image-preview': 'large' });
     const empty = buildMetadata(
       { path: '/مقالات', title: 'مقالات', kind: 'articles', listCount: 0 },
       SEO,

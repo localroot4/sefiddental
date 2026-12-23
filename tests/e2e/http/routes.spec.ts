@@ -150,7 +150,7 @@ test.describe('GET /api/cron/tick', () => {
 test.describe('sitemaps', () => {
   test.beforeEach(() => requireRoutes('sitemapIndex'));
 
-  test('T-RT8 /sitemap.xml is a sitemap index that lists the four child sitemaps', async ({
+  test('T-RT8 /sitemap.xml is a sitemap index of the child sitemaps that list a URL', async ({
     request,
   }) => {
     const response = await request.get('/sitemap.xml');
@@ -160,8 +160,16 @@ test.describe('sitemaps', () => {
     expect(response.headers()['x-robots-tag']).toMatch(/noindex/);
     const index = parseXml(await response.text());
     expect(index.name).toBe('sitemapindex');
-    const locs = findAll(index, 'loc').map((loc) => loc.text.trim());
-    expect(locs).toEqual(SITEMAP_CHILDREN.map((name) => `${APP_ORIGIN}/sitemaps/${name}.xml`));
+    // ALLOW_INDEXING is false here: every child is empty (T-RT9), so none is named.
+    expect(findAll(index, 'loc')).toEqual([]);
+
+    const indexing = parseXml(await (await request.get(`${INDEXING_ORIGIN}/sitemap.xml`)).text());
+    const listed = findAll(indexing, 'loc').map((loc) => loc.text.trim());
+    for (const name of SITEMAP_CHILDREN) {
+      const url = `${INDEXING_ORIGIN}/sitemaps/${name}.xml`;
+      const child = parseXml(await (await request.get(url)).text());
+      expect(listed.includes(url), name).toBe(findAll(child, 'url').length > 0);
+    }
   });
 
   test('T-RT9 every child sitemap is strict XML; empty while ALLOW_INDEXING is false', async ({

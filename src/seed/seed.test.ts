@@ -31,6 +31,7 @@ import {
 } from '@/fields/validators';
 import { t } from '@/i18n/fa';
 import { isGuideKey, normalizePath } from '@/lib/paths';
+import { HOME_TITLE } from '@/lib/seo/metadata';
 
 import { contains, emptyFieldsPatch } from './run';
 import {
@@ -350,6 +351,26 @@ describe('phase 4 seed copy (freeze F6, F7, F15, F17, F28)', () => {
     const data = pageData(pages.find((p) => p.key === 'emergency')!);
     expect(data.seo.description).toMatch(/^درد شدید دندان دارید؟/);
     expect(descriptionRule(data.seo.description, true)).toBe(true);
+  });
+
+  it('SC15 the local titles name the place within the limit; the fallback home title is the seeded one', () => {
+    const topic = (key: string) => pageData(pages.find((p) => p.key === key)!).seo.title ?? '';
+    const cosmetic = categoryData(services.categories.find((c) => c.key === 'cosmetic')!).seo.title;
+    const topics = [...['home', 'address', 'services-hub', 'booking'].map(topic), cosmetic];
+    for (const title of topics) {
+      expect(title).toMatch(/خانی‌آباد نو|جنوب تهران/);
+      expect(titleRule(title, DEFAULT_TITLE_SUFFIX), String(title)).toBe(true);
+    }
+    expect(HOME_TITLE).toBe(`کلینیک دندانپزشکی سفید | ${topic('home')}`);
+  });
+
+  it('SC16 every service search description names the place; the address one promises no map', () => {
+    for (const service of services.services) {
+      expect(service.seo_description, service.key).toMatch(/خانی‌آباد نو|جنوب تهران/);
+    }
+    const address = pageData(pages.find((p) => p.key === 'address')!).seo.description;
+    expect(address).not.toContain('مسیریابی');
+    expect(descriptionRule(address, true)).toBe(true);
   });
 
   it('SC6 home blocks: four journey steps and the six FAQ topics; sections are unique', () => {

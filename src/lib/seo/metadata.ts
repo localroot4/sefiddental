@@ -67,7 +67,7 @@ export interface PageSeoInput {
   card?: OgCard;
 }
 
-export const HOME_TITLE = 'کلینیک دندانپزشکی سفید | دندانپزشکی دیجیتال جنوب تهران';
+export const HOME_TITLE = 'کلینیک دندانپزشکی سفید | دندانپزشکی خانی‌آباد نو، جنوب تهران';
 
 /** A page type's share card (H14), rendered by scripts/og-cards.mjs and copied to public/brand/og. */
 export function ogCardImage(card: OgCard): OgImage {

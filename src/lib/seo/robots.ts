@@ -62,6 +62,8 @@ export function canonicalUrl(path: string, searchParams?: SearchParamsInput): st
 export interface PageRobots {
   index: boolean;
   follow: boolean;
+  /** Indexable pages: search results may show the page's image large. */
+  'max-image-preview'?: 'large';
 }
 
 /**
@@ -87,7 +89,7 @@ export function pageRobots(input: {
   ) {
     return { index: false, follow: true };
   }
-  return { index: true, follow: true };
+  return { index: true, follow: true, 'max-image-preview': 'large' };
 }
 
 /**

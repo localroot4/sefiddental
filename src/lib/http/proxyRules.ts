@@ -76,6 +76,11 @@ export function isClosedPayloadPath(pathname: string): boolean {
   return pathname === VERIFY_EMAIL_PATH || pathname.startsWith(`${VERIFY_EMAIL_PATH}/`);
 }
 
+/** The client preview's demo portraits (src/lib/demoPhotos.ts): public files, so 404 elsewhere. */
+export function isDemoPhotoPath(pathname: string): boolean {
+  return pathname.startsWith('/demo-photos/');
+}
+
 export function isAuthLimitedPath(method: string, pathname: string): boolean {
   return method.toUpperCase() === 'POST' && AUTH_LIMITED_PATHS.has(pathname);
 }

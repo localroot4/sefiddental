@@ -12,6 +12,7 @@ import type {
   WebSite,
 } from 'schema-dts';
 
+import { CLINIC_PHOTOS } from '@/lib/clinicPhotos';
 import { readEnv } from '@/lib/env';
 import { zonedDateKey } from '@/lib/jalali';
 import { log } from '@/lib/log/logger';
@@ -119,6 +120,11 @@ export interface ClinicJsonLdInput {
   hasMap?: string | null;
 }
 
+/** The clinic's own photos: the entrance, the reception, a room; each at its largest width. */
+const CLINIC_IMAGES = (['entrance', 'reception', 'room'] as const).map(
+  (key) => `/photos/${key}-${CLINIC_PHOTOS[key].widths.at(-1)}.webp`,
+);
+
 /** Dentist node of every page (spec 9.7): LocalBusiness facts of the clinic. */
 export function dentistNode(clinic: ClinicJsonLdInput): JsonLdNode | null {
   return finish(
@@ -149,20 +155,24 @@ export function dentistNode(clinic: ClinicJsonLdInput): JsonLdNode | null {
       sameAs: clinic.sameAs ? [...clinic.sameAs] : undefined,
       hasMap: clinic.hasMap ?? undefined,
       logo: absoluteUrl('/brand/favicon-512.png'),
-      image: absoluteUrl('/brand/og/default.png'),
+      image: CLINIC_IMAGES.map(absoluteUrl),
     } satisfies Dentist,
     ['name', 'telephone', 'address', 'openingHoursSpecification'],
   );
 }
 
-/** WebSite node of every page. */
-export function websiteNode(input: { name: string }): JsonLdNode | null {
+/** WebSite node of every page; the host name is an alternate site name for search results. */
+export function websiteNode(input: {
+  name: string;
+  alternateNames?: readonly string[];
+}): JsonLdNode | null {
   return finish(
     {
       '@type': 'WebSite',
       '@id': websiteId(),
       url: absoluteUrl('/'),
       name: input.name,
+      alternateName: [...(input.alternateNames ?? []), new URL(absoluteUrl('/')).hostname],
       inLanguage: 'fa-IR',
       publisher: { '@id': dentistId() },
     } satisfies WebSite,

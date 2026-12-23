@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { stubSiteEnv } from '@/lib/http/testEnv';
@@ -66,8 +68,30 @@ describe('JSON-LD builders (spec 9.7)', () => {
         },
       ],
       logo: 'https://sefiddental.ir/brand/favicon-512.png',
-      image: 'https://sefiddental.ir/brand/og/default.png',
+      image: [
+        expect.stringMatching(/^https:\/\/sefiddental\.ir\/photos\/entrance-\d+\.webp$/),
+        expect.stringMatching(/^https:\/\/sefiddental\.ir\/photos\/reception-\d+\.webp$/),
+        expect.stringMatching(/^https:\/\/sefiddental\.ir\/photos\/room-\d+\.webp$/),
+      ],
     });
+  });
+
+  it('J15 every photo the Dentist node names is a file under public/', async () => {
+    const { dentistNode } = await load();
+    const images = dentistNode(CLINIC)!.image as string[];
+    for (const url of images) expect(existsSync(`public${new URL(url).pathname}`), url).toBe(true);
+  });
+
+  it('J16 the WebSite node carries the alternate names and the host name of the site', async () => {
+    const { websiteNode } = await load();
+    const names = (alternateNames?: string[]) =>
+      websiteNode({ name: CLINIC.name, alternateNames })?.alternateName;
+    expect(names(['کلینیک سفید', 'Sefid Dental Clinic'])).toEqual([
+      'کلینیک سفید',
+      'Sefid Dental Clinic',
+      'sefiddental.ir',
+    ]);
+    expect(names()).toEqual(['sefiddental.ir']);
   });
 
   it('J2 geo and sameAs only when they exist', async () => {

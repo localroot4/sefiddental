@@ -46,6 +46,8 @@ breadcrumb, not the URL); category hubs are `/خدمات/زیبایی`,
 Rules: one H1 per page carrying the primary term naturally. Title tag 50-60
 characters, pattern `{موضوع} | کلینیک دندانپزشکی سفید`. Meta description
 120-160 characters with a reason to click and the area name where relevant.
+Indexable pages carry `max-image-preview:large`. The sitemap index names only
+the child sitemaps that list a URL.
 Breadcrumbs on every inner page. Internal links: every service page links to
 its category, two related services, the dentists who perform it, the pricing
 page and two articles. Every article links to one service page and one guide.
@@ -54,7 +56,7 @@ page and two articles. Every article links to one service page and one guide.
 
 | Template | JSON-LD |
 |---|---|
-| All pages | `Dentist` with name, address, geo, telephone, openingHoursSpecification, sameAs, logo, image |
+| All pages | `Dentist` with name, address, geo, telephone, openingHoursSpecification, sameAs, logo, image (three real photos of the clinic from `public/photos`); `WebSite` with the clinic's other names and the host name as alternateName |
 | Service | `Service` (provider = Dentist) plus `FAQPage` plus `BreadcrumbList` |
 | Dentist | `Physician` with medicalSpecialty, memberOf (the clinic), image and identifier (council number); never worksFor, which is a `Person` property while schema.org types `Physician` as an organization |
 | Blog post | `Article` with author (Person), datePublished, dateModified, image, as the mainEntity of a `MedicalWebPage`, or of a `WebPage` for a non-medical article (phase 6, C1); the page carries reviewedBy and lastReviewed; `FAQPage` when FAQs exist |

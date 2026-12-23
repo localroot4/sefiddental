@@ -39,7 +39,12 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       nonce={nonce}
       extras={
         <>
-          <JsonLd data={jsonLdGraph(dentistNode(clinic), websiteNode({ name: seo.siteName }))} />
+          <JsonLd
+            data={jsonLdGraph(
+              dentistNode(clinic),
+              websiteNode({ name: seo.siteName, alternateNames: clinic.alternateNames }),
+            )}
+          />
           <TrackListener />
           <Analytics nonce={nonce} />
         </>

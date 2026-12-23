@@ -98,18 +98,16 @@ describe('pageRobots (spec 9.3, ia.md)', () => {
     const { pageRobots } = await load();
     const r = (path: string, extra: { noindex?: boolean; listCount?: number } = {}) =>
       pageRobots({ path, allowIndexing: true, ...extra });
-    expect(r('/')).toEqual({ index: true, follow: true });
-    expect(r('/رزرو-نوبت')).toEqual({ index: true, follow: true });
+    const index = { index: true, follow: true, 'max-image-preview': 'large' };
+    expect(r('/')).toEqual(index);
+    expect(r('/رزرو-نوبت')).toEqual(index);
     expect(r('/رزرو-نوبت/ثبت-شد')).toEqual({ index: false, follow: true });
     expect(r('/مقالات/برچسب/ایمپلنت')).toEqual({ index: false, follow: true });
     expect(r('/مقالات/دسته/پیشگیری', { listCount: 4 })).toEqual({
       index: false,
       follow: true,
     });
-    expect(r('/مقالات/دسته/پیشگیری', { listCount: 5 })).toEqual({
-      index: true,
-      follow: true,
-    });
+    expect(r('/مقالات/دسته/پیشگیری', { listCount: 5 })).toEqual(index);
     expect(r('/خدمات/لمینت-سرامیکی', { noindex: true })).toEqual({ index: false, follow: true });
   });
 
@@ -118,7 +116,7 @@ describe('pageRobots (spec 9.3, ia.md)', () => {
     const r = (path: string, listCount?: number) =>
       pageRobots({ path, allowIndexing: true, listCount });
     const noindex = { index: false, follow: true };
-    const index = { index: true, follow: true };
+    const index = { index: true, follow: true, 'max-image-preview': 'large' };
     expect(r('/مقالات', 0)).toEqual(noindex);
     expect(r('/مقالات')).toEqual(noindex);
     expect(r('/مقالات', 1)).toEqual(index);

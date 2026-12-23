@@ -44,7 +44,12 @@ export default async function GlobalNotFound() {
       nonce={nonce}
       extras={
         <>
-          <JsonLd data={jsonLdGraph(dentistNode(clinic), websiteNode({ name: seo.siteName }))} />
+          <JsonLd
+            data={jsonLdGraph(
+              dentistNode(clinic),
+              websiteNode({ name: seo.siteName, alternateNames: clinic.alternateNames }),
+            )}
+          />
           <TrackListener />
           <Analytics nonce={nonce} />
         </>

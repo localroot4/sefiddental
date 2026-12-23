@@ -32,6 +32,7 @@ import {
   formPostTarget,
   isAuthLimitedPath,
   isClosedPayloadPath,
+  isDemoPhotoPath,
   isFirstUserPath,
   maintenanceBypass,
   needsFormSession,
@@ -94,8 +95,13 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
     return send(maintenanceResponse({ kind, env, reqId }));
   }
 
-  // 4a: first-user screen and endpoint, and Payload endpoints the site does not use; every method.
-  if ((!env.allowFirstUser && isFirstUserPath(path)) || isClosedPayloadPath(path)) {
+  // 4a: first-user screen and endpoint, Payload endpoints the site does not use, and the demo
+  // portraits while DEMO_CONTENT is off; every method.
+  if (
+    (!env.allowFirstUser && isFirstUserPath(path)) ||
+    isClosedPayloadPath(path) ||
+    (!env.demoContent && isDemoPhotoPath(path))
+  ) {
     return new NextResponse('Not Found', {
       status: 404,
       headers: { 'content-type': 'text/plain; charset=utf-8', 'X-Request-Id': reqId },
@@ -210,7 +216,8 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
 }
 
 // Every path except build assets, public static files and media files: uploads stream to
-// Payload without the proxy's 10 MB request-body buffer.
+// Payload without the proxy's 10 MB request-body buffer. demo-photos/ is not skipped: step 4a
+// closes it.
 export const config = {
   matcher: [
     '/((?!_next/static|_next/image|api/media|brand/|fonts/|niche/|photos/|favicon\\.ico).*)',

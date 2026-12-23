@@ -84,6 +84,15 @@ describe('sitemaps (spec 9.4)', () => {
     expect(xml).toContain(`<loc>${SITE}/sitemaps/articles.xml</loc><lastmod>${at(18)}</lastmod>`);
   });
 
+  it('SM10 the index leaves out a child without entries', async () => {
+    const { sitemapIndexResponse } = await import('./sitemaps');
+    mocks.rows.doctors = [];
+    mocks.rows.articles = [];
+    expect(locs(await (await sitemapIndexResponse()).text())).toEqual(
+      ['pages', 'services'].map((n) => `${SITE}/sitemaps/${n}.xml`),
+    );
+  });
+
   it('SM2 pages: indexable published pages only, absolute percent-encoded URLs, lastmod', async () => {
     const { sitemapResponse } = await import('./sitemaps');
     const xml = await (await sitemapResponse('pages')).text();
@@ -152,7 +161,7 @@ describe('sitemaps (spec 9.4)', () => {
     const { sitemapResponse, sitemapIndexResponse } = await import('./sitemaps');
     const xml = await (await sitemapResponse('doctors')).text();
     expect(xml).toMatch(/<urlset xmlns="[^"]+"><\/urlset>/);
-    expect(locs(await (await sitemapIndexResponse()).text())).toHaveLength(4);
+    expect(locs(await (await sitemapIndexResponse()).text())).toEqual([]);
     expect(mocks.calls).toHaveLength(0);
   });
 });
