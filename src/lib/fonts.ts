@@ -28,7 +28,7 @@ export const Vazirmatn = localFont({
 // stack falls back to Vazirmatn.
 export const Estedad = localFont({
   src: '../../public/fonts/Estedad-wght.woff2',
-  weight: '100 900',
+  weight: '700 800',
   style: 'normal',
   display: 'swap',
   variable: '--font-estedad',

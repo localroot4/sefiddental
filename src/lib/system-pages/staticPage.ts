@@ -62,7 +62,7 @@ export const LOCKUP_SPRITE =
 // Token values from design/tokens.css (light, then dark under the system preference).
 const STYLE = [
   '@font-face{font-family:"Vazirmatn";src:url("/fonts/Vazirmatn-wght.woff2") format("woff2");font-weight:400 700;font-display:swap}',
-  '@font-face{font-family:"Estedad";src:url("/fonts/Estedad-wght.woff2") format("woff2");font-weight:100 900;font-display:swap}',
+  '@font-face{font-family:"Estedad";src:url("/fonts/Estedad-wght.woff2") format("woff2");font-weight:700 800;font-display:swap}',
   ':root{color-scheme:light dark;--surface:#F5F8F7;--ink:#0A243F;--muted:#4A5C70;--line:#D7E0DE;--brand:#007A72;--brand-strong:#00655F;--on-brand:#FFFFFF;--warning:#A85012;--focus:#007A72}',
   '@media (prefers-color-scheme:dark){:root{--surface:#071A22;--ink:#EAF1F4;--muted:#A9BCC6;--line:#1D3A44;--brand:#2BB5AA;--brand-strong:#5FD0C6;--on-brand:#06201F;--warning:#F0A05A;--focus:#5FD0C6}}',
   '*{box-sizing:border-box}',

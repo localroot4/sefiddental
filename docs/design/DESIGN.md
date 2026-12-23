@@ -85,11 +85,23 @@ the dark warning mixes into `oak-soft`). A change in `Alert.tsx` changes
 
 | Family | File | Use |
 |---|---|---|
-| Estedad, variable 100-900 (57 KB) | `design/fonts/Estedad[wght].woff2` | H1, H2, large numerals (`font-display`) |
+| Estedad, variable 700-800 (18 KB) | `design/fonts/Estedad[wght].woff2` | H1, H2, large numerals (`font-display`) |
 | Vazirmatn, variable 400-700 (59 KB) | `design/fonts/Vazirmatn[wght].woff2` | everything else |
 
 Both are preloaded subsets with `font-display: swap`; together under the
-120 KB budget. Latin inside display text falls back to Vazirmatn.
+120 KB budget. Every kilobyte of them loads before the hero image, so it counts
+in the LCP. Latin inside display text falls back to Vazirmatn.
+
+Estedad holds the weights 700 to 800 and the Persian letters, digits and marks
+only. To rebuild it from the `@fontsource-variable/estedad` 5.3.1 Arabic file
+(fonttools 4.69):
+
+```sh
+fonttools varLib.instancer estedad-arabic-wght-normal.woff2 wght=700:800 -o e.ttf
+pyftsubset e.ttf --flavor=woff2 --layout-features='*' --name-IDs='*' --notdef-outline \
+  --unicodes="U+0020,U+00A0,U+060C,U+061B,U+061F,U+0621-063A,U+0640-0655,U+0660-066C,U+0670,U+067E,U+0686,U+0698,U+06A9,U+06AF,U+06C0,U+06C2,U+06CC,U+06D4,U+06D5,U+06F0-06F9,U+200C-200E,U+2010,U+2011,U+FD3E,U+FD3F,U+FDF2,U+FDFC" \
+  --output-file="Estedad[wght].woff2"
+```
 
 | Role | Size | Line height |
 |---|---|---|
