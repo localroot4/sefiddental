@@ -2,13 +2,13 @@
 
 Custom Persian (RTL) website for کلینیک دندانپزشکی سفید, a digital dental clinic in south Tehran.
 Next.js 16.4 serves light, SEO-first pages; the design system is «طاقچه» (`docs/design/DESIGN.md`), product decisions are in `docs/decisions.md`.
-Payload CMS 3.92 runs inside the same app at `/giris`, on PostgreSQL (production) or SQLite (tests, local).
+Payload CMS 3.97 runs inside the same app at `/giris`, on PostgreSQL (production) or SQLite (tests, local).
 The admin path is `ADMIN_ROUTE` in `src/lib/paths.ts`; `/admin` answers the site's 404 like any
 unknown path, and no public file (robots.txt, sitemaps, pages, scripts) names the admin path.
 
 ## Prerequisites
 
-- Node.js 22.23.4 or newer, or 24.22.1 or newer (`.nvmrc`: 22.23.4) and npm.
+- Node.js 22.23.5 or newer, or 24.22.3 or newer (`.nvmrc`: 22.24.0) and npm.
 - PostgreSQL 18 (CI tests on 18), or a SQLite file for local work.
 
 ## First setup
@@ -32,7 +32,7 @@ unknown path, and no public file (robots.txt, sitemaps, pages, scripts) names th
 
    `npm run dev` needs only `DATABASE_URL` and `PAYLOAD_SECRET`: it derives each missing secret
    from `PAYLOAD_SECRET` (an HMAC per name, one warning line each) and uploads to
-   `<repo>/media`. The standalone server (`npm run start`, e2e, `check:bundle`, `lhci`) runs as
+   `<repo>/media`. The standalone server (`npm run start:standalone`, e2e, `check:bundle`, `lhci`) runs as
    production and stops when one of these values is missing.
 
 2. Install the exact locked dependencies.
@@ -87,20 +87,17 @@ npm run dev
 
 - Site: `http://localhost:3000`. Admin: `/giris`. System status: `/giris/system-status`.
   Health: `/api/health`.
-- On home, `?debug=1` shows the developer overlay (fps, tier, DPR, memory) and `?tier=0` to
-  `?tier=3` fixes the quality tier.
-- The production artifact runs with `npm run build`, then `npm run start`.
+- The production artifact runs with `npm run build`, then `npm run start:standalone`.
 
 ## Scripts
 
 | Script | What it does |
 |---|---|
-| `predev` | Runs before `dev`: `scripts/sync-public-assets.mjs` copies brand files, fonts, the static maintenance page and the GPU benchmarks into `public/` |
+| `predev` | Runs before `dev`: `scripts/sync-public-assets.mjs` copies brand files, fonts and the static maintenance page into `public/` |
 | `dev` | Starts the Next.js development server on port 3000 |
 | `prebuild` | Runs before `build`: the same asset copy as `predev` |
 | `build` | Builds the standalone production server into `.next/standalone/` |
 | `postbuild` | Deletes the `.env` files that Next copies into `.next/standalone/` |
-| `start` | Same as `start:standalone` |
 | `start:standalone` | Copies `public/` and `.next/static/` beside the standalone server and starts it with the repo `.env` (shell values win) |
 | `lint` | ESLint with zero warnings allowed |
 | `format` | Prettier: rewrites files |
@@ -174,7 +171,9 @@ PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium-1194/chrome-linux/chrome npm ru
   or set another port: `E2E_PORT=3200 npm run test:e2e`.
 - Projects: six viewport and theme pairs (phone, tablet, desktop; light, dark), `http`, `admin`
   (serial, no retry) and `perf`.
+- `SHELLCHECK=<path>` names the shellcheck binary of `deploy/vps/vps.test.ts` (default `shellcheck`).
 - The global setup resets the e2e accounts in `.data/e2e-users.json` and `.data/e2e-totp.json`.
+- `E2E_ENGINE=webkit` or `firefox` runs the six viewport and theme projects in that engine.
 - `QA_SCREENSHOTS=phase-NN npm run test:e2e` writes screenshots to `docs/qa/phase-NN/`.
 
 Time zones, bundle size and Lighthouse (the last two need `build` and `db:e2e` first):
@@ -190,6 +189,9 @@ npm run check:bundle
 ```
 CHROME_PATH=/opt/pw-browsers/chromium-1194/chrome-linux/chrome npm run lhci
 ```
+
+`lhci` serves the site over HTTPS on `LHCI_TLS_PORT` (default 3443) with a certificate of its own
+and hands its pin to `lighthouserc.cjs` as `LHCI_TLS_PIN`; never set the pin by hand.
 
 The whole local chain: put `PW_CHROMIUM_EXECUTABLE` and `CHROME_PATH` in `.env` (Playwright,
 `check:bundle` and `lhci` read it), free ports 3000 to 3002, then run:
@@ -243,15 +245,15 @@ and `prebuild`), `next-env.d.ts`, `.next/`, `.data/`, `media/`.
 | `src/hooks/` | Payload hooks: Persian normalization, slugs, audit trail, revalidation, password policy, first user |
 | `src/seed/` | The seeder and its schemas |
 | `src/migrations/` | Generated migrations, one folder per database adapter |
-| `src/lib/` | Utilities (Persian text, slugs, phone, Jalali, hours, quality tier, form tokens), the environment schema (`env.ts`), data readers, HTTP and proxy rules, SEO, logging, theme, system pages |
+| `src/lib/` | Utilities (Persian text, slugs, phone, Jalali, hours, form tokens), the environment schema (`env.ts`), data readers, HTTP and proxy rules, SEO, logging, theme, system pages |
 | `design/renders/`, `public/niche/` | The niche images: Blender scripts and their encoded output (`docs/design/DESIGN.md` 4) |
 | `src/admin/` | Custom admin views and components: System status, logo, icon |
 | `src/components/`, `src/blocks/`, `src/fields/`, `src/i18n/`, `src/content-gaps/` | Layout and SEO components, Payload blocks and shared fields, Persian UI strings, the `[[NEEDS_CLIENT]]` registry |
 | `src/proxy.ts`, `src/payload.config.ts`, `src/payload/` | The request proxy, the Payload config, the database adapter switch |
 | `tests/` | `int/`, `e2e/`, `perf/`, `setup/`, `helpers/`, `budgets/limits.json` |
 | `scripts/` | Asset sync, standalone start, bundle check, Lighthouse, bidi and prerender checks |
-| `design/` | Tokens, fonts, brand SVGs and 3D assets, styleguide, prototypes, vendored libraries |
-| `docs/` | Brief (source of truth), architecture, design system, experience, IA, conversion, SEO, content, deploy, prompts, reports, QA |
+| `design/` | Tokens, fonts, brand SVGs, share-card sources, the niche renders, the contrast check |
+| `docs/` | Brief (source of truth), architecture, design system, IA, conversion, SEO, content, deploy, prompts, reports, QA |
 | `content/` | Brand assets, screenshots of the old site, client data to import |
 
 ## Persian routes

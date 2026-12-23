@@ -4,6 +4,7 @@ import * as migration_20261015_231648_phase5_conversion from './20261015_231648_
 import * as migration_20261016_025729_phase5_security from './20261016_025729_phase5_security';
 import * as migration_20261020_162242_phase6_content from './20261020_162242_phase6_content';
 import * as migration_20261026_234053_phase7_workflow from './20261026_234053_phase7_workflow';
+import * as migration_20261223_233113_constraint_name from './20261223_233113_constraint_name';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261026_234053_phase7_workflow.up,
     down: migration_20261026_234053_phase7_workflow.down,
-    name: '20261026_234053_phase7_workflow'
+    name: '20261026_234053_phase7_workflow',
+  },
+  {
+    up: migration_20261223_233113_constraint_name.up,
+    down: migration_20261223_233113_constraint_name.down,
+    name: '20261223_233113_constraint_name'
   },
 ];

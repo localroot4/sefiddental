@@ -8,8 +8,8 @@ this file in the same commit.
 
 | Layer | Choice | Notes |
 |---|---|---|
-| Framework | Next.js 16.4.6 with React 19.3.0, App Router, TypeScript 5.9.3 strict, on Node.js 22 (22.23.4 or later) | Server components by default; client islands only where behaviour needs JavaScript. TypeScript 5.9.3 is the version verified with Payload 3.92.0 and the lint toolchain |
-| CMS | Payload CMS 3.92.0 inside the same Next.js app, admin at `/giris` (`ADMIN_ROUTE` in `src/lib/paths.ts`; `/admin` is an ordinary 404), locale `fa`, RTL | Collections, drafts and versions, scheduled publish, access control, media with sharp |
+| Framework | Next.js 16.5.3 with React 19.3.1, App Router, TypeScript 5.9.3 strict, on Node.js 22 (22.23.5 or later) | Server components by default; client islands only where behaviour needs JavaScript. TypeScript 5.9.3 is the version verified with Payload 3.92.0 and the lint toolchain |
+| CMS | Payload CMS 3.97.0 inside the same Next.js app, admin at `/giris` (`ADMIN_ROUTE` in `src/lib/paths.ts`; `/admin` is an ordinary 404), locale `fa`, RTL | Collections, drafts and versions, scheduled publish, access control, media with sharp |
 | Database | PostgreSQL (Payload Postgres adapter) on a PaaS or a VPS; Payload's SQLite adapter on cPanel paths (C2) | The data model is identical; the adapter is an environment setting, and the confirmed hosting path (section 2) sets it |
 | Styling | Tailwind CSS 4.3.3 with `@theme` tokens from `design/tokens.css`; the few scene and niche styles are in `src/app/globals.css` | one token file, no ad-hoc colors |
 | UI motion | CSS transitions on transform and opacity with the motion tokens of `design/tokens.css`; native `<dialog>`, `<details>` and the Popover API | no motion library (phase 4: the JavaScript headroom, 10 KiB on content pages and 19.5 KiB on home, leaves no room for one); zero motion under `prefers-reduced-motion` |
@@ -18,7 +18,7 @@ this file in the same commit.
 | Fonts | Vazirmatn and Estedad via `next/font/local`, subsets, swap | preloaded |
 | Icons | Phosphor, from the raw SVG package `@phosphor-icons/core` (devDependency) compiled at prebuild into one sprite, `public/brand/icons.svg`, holding only the names in `src/components/ui/icons.ts` | one family; `<Icon>` is a server component (`<svg><use href>`), so no icon JavaScript reaches the client |
 | Dates | `date-fns-jalali` 4.4.0-0 for display; store UTC | Asia/Tehran |
-| Email | Nodemailer (`@payloadcms/email-nodemailer` 3.92.0) through the host's SMTP | admin notifications; without SMTP no reset mail is sent (the log shows only the recipient and subject); recovery is `npm run reset-admin -- <email>` |
+| Email | Nodemailer (`@payloadcms/email-nodemailer` 3.97.0) through the host's SMTP | admin notifications; without SMTP no reset mail is sent (the log shows only the recipient and subject); recovery is `npm run reset-admin -- <email>` |
 | Tests | Vitest 5.0.4 (unit), Playwright 1.64.0 (e2e, screenshots, frame timing), axe-core (`@axe-core/playwright` 4.13.0), Lighthouse CI 0.15.1 | all in GitHub Actions |
 | Lint | ESLint 9.39.5, Prettier 3.9.10, TypeScript `--noEmit`, `knip` 6.41.0 for dead code | CI gate |
 
@@ -93,7 +93,7 @@ client opens on a phone.
 Update on 2026-10-13: the host answered that it does not support Node.js,
 so C2 at the current host is out. The client offered to buy a Node host.
 A shared cPanel "Node.js host" does not qualify: such plans list Node 19 or
-older (the app needs Node 22.23.4 or later, `package.json` `engines`),
+older (the app needs Node 22.23.5 or later, `package.json` `engines`),
 Passenger loads CommonJS while Payload is ESM, and they usually have no
 PostgreSQL (Payload has no MySQL adapter). The studio recommends path A on Liara; `docs/deploy.md` records
 the probe facts and the purchase list. Deploy code waits for the client's
@@ -368,7 +368,7 @@ with zod; the forms also work as plain HTML posts.
     from `node_modules`. Drop the override when `monaco-editor` depends on
     3.4.17 or newer. Self-hosting monaco is a separate task.
   - `graphql-scalars` `^2.0.1` (GHSA-x8rm-f576-gq67 high, 2026-10-29):
-    `@payloadcms/graphql` 3.92.1, under `@payloadcms/next`, pins 1.22.2.
+    `@payloadcms/graphql` 3.97.0, under `@payloadcms/next`, pins 1.22.2.
     The ReDoS sits in the PhoneNumber scalar, which Payload never imports
     (it uses DateTime and EmailAddress only), and GraphQL is off with no
     route, so the override only clears `npm audit`. 2.x keeps both
