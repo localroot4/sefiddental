@@ -84,10 +84,12 @@ describe('privacy page (T-legal, freeze G17)', () => {
       'مهلت تماس با شما',
       'نتیجهٔ تماس در درخواست فوری',
       '۷ روز', // the platform's own backups (deploy.md)
-      'با بستن زبانه پاک می‌شود', // session storage (src/lib/qualityTier.ts)
+      'انتخاب پوستهٔ روشن یا تیره در حافظهٔ مرورگر', // src/lib/theme/themeStore.ts
     ]) {
       expect(text).toContain(fact);
     }
     expect(text).not.toContain('نه در فهرست درخواست‌ها');
+    // The graphics test went with the WebGL home: nothing of it is stored any more.
+    expect(text).not.toContain('گرافیک');
   });
 });

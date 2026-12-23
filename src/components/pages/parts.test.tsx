@@ -23,9 +23,15 @@ const aside = (markup: string) =>
   )?.[1];
 
 describe('content pages booking block (family J)', () => {
-  it('PB1 the address and the hours sit side by side on tablets (screens 11)', () => {
-    const page = aside(renderToStaticMarkup(<PageBooking clinic={CLINIC} />));
-    expect(page?.split(' ')).toContain('md:max-lg:grid-cols-2');
+  it('PB1 under 1024 px the footer right below has the address and the hours: the column stays only for the way there', () => {
+    const column = (maps: object) =>
+      aside(
+        renderToStaticMarkup(<PageBooking clinic={{ ...CLINIC, maps } as unknown as Clinic} />),
+      )?.split(' ');
+    expect(column({})).toContain('max-lg:hidden');
+    const there = column({ neshan: 'https://neshan.org/maps/x' });
+    expect(there).toContain('grid');
+    expect(there).not.toContain('max-lg:hidden');
   });
 
   it('PB2 a room photo fills the column until the clinic has a map; the address page shows no map twice', () => {
