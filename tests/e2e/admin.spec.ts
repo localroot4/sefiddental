@@ -1006,7 +1006,12 @@ test('T-AD43 «تماس گرفته شد» on the dashboard asks, saves with a hi
   const api = await adminAs(page, 'editor');
   const name = token('تماس');
   // An emergency, so it is among the first rows whatever else waits.
-  const booking = await api.create({ phone: uniquePhone(testInfo), name, kind: 'emergency' });
+  const booking = await api.create({
+    phone: uniquePhone(testInfo),
+    name,
+    kind: 'emergency',
+    triage: ['swelling'],
+  });
   await page.goto(ADMIN_ROUTE);
   await dashboardSettled(page);
   const list = page.getByRole('region', { name: adminText('admin.calls.heading') });
