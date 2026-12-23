@@ -312,13 +312,15 @@
 }
 @media (min-width: 46.5rem) {
   .shelf::after {
-    inset-inline: calc(var(--space-8) / -2);
+    inset-inline: calc(var(--space-8) / -2 - 0.5px);
     border-radius: 0;
+    /* Wider than the piece: the image's bevelled ends would draw a seam at every joint. */
+    background-size: 104% 100%;
   }
 }
 @media (min-width: 64rem) {
   .shelf::after {
-    inset-inline: calc(var(--space-16) / -2);
+    inset-inline: calc(var(--space-16) / -2 - 0.5px);
   }
 }
 
