@@ -61,7 +61,10 @@ list=$(pg_restore --list "$db.part") || die "pg_restore cannot read the new dump
 entries=$(grep -cv '^;' <<<"$list" || true)
 mv "$db.part" "$db"
 say "database: $db ($(du -h "$db" | cut -f 1), $entries archive entries)"
-find "$DIR/db" "$DIR/media" -type f \( -name 'sefid-*.dump' -o -name 'media-*.tar.gz' \) -mtime +13 -print -delete
+# Never the newest media archive: while no new one fits, it is the only copy of the media here.
+last_media=$(newest media 'media-*.tar.gz')
+find "$DIR/db" "$DIR/media" -type f \( -name 'sefid-*.dump' -o -name 'media-*.tar.gz' \) -mtime +13 \
+  ! -path "${last_media#* }" -print -delete
 find "$DIR/db" "$DIR/media" -type f -name '*.part' -mmin +60 -print -delete
 if [ "$with_media" = 1 ]; then
   room "media archive" "$(du -sb "$MEDIA" | cut -f 1)" || exit 1

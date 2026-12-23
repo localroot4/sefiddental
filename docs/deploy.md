@@ -52,9 +52,9 @@ Iranian hosts sell cPanel or DirectAdmin plans with a Node.js selector
 
 | Need | What a shared Node.js host offers | Result |
 |---|---|---|
-| Node 22.23.4 or newer (`package.json` `engines`) | Vendors list Node up to 16. The CloudLinux Node.js Selector docs list 6.x to 19.x. Our own host showed no version at all. | Fails unless the host proves 22.23.4+ |
+| Node 22.23.5 or newer (`package.json` `engines`) | Vendors list Node up to 16. The CloudLinux Node.js Selector docs list 6.x to 19.x. Our own host showed no version at all. | Fails unless the host proves 22.23.4+ |
 | One long-running process | The selector runs apps through Phusion Passenger, which loads a CommonJS startup file. The standalone `server.js` is an ES module (`"type": "module"`). | Needs a wrapper; untested |
-| PostgreSQL | Usually MySQL only. Payload 3.92.0 has no MySQL adapter. | SQLite on disk, against `docs/architecture.md` |
+| PostgreSQL | Usually MySQL only. Payload has no MySQL adapter. | SQLite on disk, against `docs/architecture.md` |
 | Memory | An LVE limit per account (1 to 3 GB advertised). Next.js, the Payload admin and sharp share it. No control over out-of-memory kills. | Tight |
 | Build | The build cannot run on the host. CI must ship the artifact over SSH. | Extra work |
 | Deploy from GitHub Actions | Needs SSH open to foreign IP addresses. | Unknown per host (risk R2) |
@@ -167,8 +167,8 @@ This section holds on every path: Liara, ArvanCloud, a VPS or C1.
 
 ### 2.1 Runtime
 
-- Node.js 22 LTS, version 22.23.4 or newer, or Node 24.22.1 or newer
-  (`package.json` `engines`). CI uses `.nvmrc` (22.23.4).
+- Node.js 22 LTS, version 22.23.5 or newer, or Node 24.22.3 or newer
+  (`package.json` `engines`). CI uses `.nvmrc` (22.24.0).
 - Linux x64 with glibc, the same OS, CPU and libc as the build machine. sharp
   installs a prebuilt binary for the build platform only, so a build from an
   Ubuntu runner does not run on Alpine (musl). Use a Debian-based image such as
@@ -1104,8 +1104,8 @@ On the server:
 - `sefid-backup` never fills the disk, which would stop PostgreSQL: the dump
   needs twice the newest dump free, the media archive twice the media folder.
   The dump comes first. When only the media archive does not fit, the dump is
-  kept, files older than 14 days are deleted, and the run ends as failed with a
-  clear message. `status` prints the size of all backups.
+  kept, files older than 14 days are deleted (never the newest media archive),
+  and the run ends as failed with a clear message. `status` prints the size of all backups.
 - Each nightly media archive is a full copy, so 14 days keep 14 copies of the
   media folder. Read "all backups" in `status` every month (open item 3.9).
 - The reboot after an update (23:45 UTC) comes 15 minutes after the backup

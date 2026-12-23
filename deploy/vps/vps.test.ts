@@ -494,6 +494,11 @@ describe.skipIf(!hasPython312)('sefid-release', { timeout: 60_000 }, () => {
     writeFileSync(`${s.etc}/app.env`, 'MAINTENANCE_MODE=on\n');
     expect(s.release(bad.file, bad.sum, bad.id).status).toBe(0);
     expect(s.target('current')).toBe(bad.id);
+    // The old home page fails too: not the new release's fault, so it stays.
+    writeFileSync(`${s.etc}/app.env`, 'SITE_URL=https://new.sefiddental.ir\n');
+    const next = s.tarball({ noHome: true });
+    expect(s.release(next.file, next.sum, next.id).status).toBe(0);
+    expect(s.target('current')).toBe(next.id);
   });
 
   it('VPS13 rollback switches to the previous release and back again', () => {
@@ -1105,9 +1110,11 @@ describe('sefid-backup', { timeout: 30_000 }, () => {
     mkdirSync(`${s.dir}/media`);
     writeFileSync(`${s.dir}/media/a.jpg`, 'x'.repeat(50_000));
     for (const kind of ['db', 'media']) mkdirSync(`${backups}/${kind}`, { recursive: true });
-    const old = `${backups}/media/media-20260101T000000Z-nightly.tar.gz`;
-    writeFileSync(old, 'old');
-    utimesSync(old, 1_767_225_600, 1_767_225_600);
+    for (const day of [1, 2]) {
+      const old = `${backups}/media/media-2026010${day}T000000Z-nightly.tar.gz`;
+      writeFileSync(old, 'old');
+      utimesSync(old, 1_767_139_200 + day * 86_400, 1_767_139_200 + day * 86_400);
+    }
     s.stub('runuser', 'echo dump');
     s.stub('pg_restore', 'echo "1; 0 0 TABLE x"');
     s.stub('df', 'if [ "$1" = -h ]; then exec /usr/bin/df "$@"; fi; echo Avail; echo "$FREE"');
@@ -1122,12 +1129,13 @@ describe('sefid-backup', { timeout: 30_000 }, () => {
     expect(tight.status).toBe(1);
     expect(tight.stderr).toContain('the media archive needs');
     expect(readdirSync(`${backups}/db`)).toHaveLength(1);
-    expect(readdirSync(`${backups}/media`)).toEqual([]);
+    // The newest archive stays, however old: it is the only copy of the media here.
+    expect(readdirSync(`${backups}/media`)).toEqual(['media-20260102T000000Z-nightly.tar.gz']);
     expect(readFileSync(`${backups}/last-nightly`, 'utf8')).toContain('failed exit 1');
     const roomy = backup('900000000');
     expect(roomy.stderr).toBe('');
     expect(roomy.status).toBe(0);
-    expect(readdirSync(`${backups}/media`)).toHaveLength(1);
+    expect(readdirSync(`${backups}/media`)).toHaveLength(2);
     expect(readFileSync(`${backups}/last-nightly`, 'utf8')).toMatch(/ ok .*nightly\.dump\n$/);
   });
 });

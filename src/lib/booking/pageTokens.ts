@@ -10,8 +10,9 @@ import {
  * Tokens the booking and emergency pages render for the no-JS post, from the sid the proxy hands
  * over in `x-sefid-form-sid`. After a 419 (flash `renewTs`) the time token is renewed pre-aged,
  * so the visitor's next press is not flagged (D-K5); otherwise it is fresh. The old token may
- * belong to a form cookie that is gone, so its MAC is not checked: `renewTs` comes only from the
- * flash this server sealed for an expired post. Null without a sid.
+ * belong to a form cookie that is gone, so its MAC is not checked: a bot that forges an old time
+ * skips the 2 s trap here (exception to D-K5), never the honeypot or the limits; without it a real
+ * patient without JavaScript would be flagged. Null without a sid.
  */
 export function pageFormTokens(input: {
   sid: string | null | undefined;
