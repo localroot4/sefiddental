@@ -45,6 +45,7 @@ export function WorkflowSection(props: {
               {ltr(props.copy.heading)}
             </h2>
           ) : null}
+          <span aria-hidden="true" className="wf-track" />
           <ol className="wf-list">
             {items.map((item, i) => (
               <li key={i} data-step="" data-on={i === 0 ? '' : undefined}>

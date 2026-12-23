@@ -353,10 +353,12 @@ describe('booking form island (conversion.md 5.1-5.4)', () => {
     expect(track).not.toHaveBeenCalled();
   });
 
-  it('BF9 the phone fallback line shows only while calls are allowed, in a reserved box', async () => {
+  it('BF9 one line under the button: when the clinic calls back, and the number only while calls are allowed', async () => {
     const { container } = render(island('full', 'dialog'));
     const line = container.querySelector('p.min-h-\\[1lh\\]') as HTMLElement;
-    expect(line.textContent).toBe('');
+    // Never empty (no hole in the card), and no number before the hours are known.
+    expect(line.textContent).toBe(LABELS.callbackGeneric);
+    expect(line.querySelector('a')).toBeNull();
     await waitFor(() => expect(line.textContent).toContain('۰۲۱ ۵۵۱۰ ۱۰۵۴'));
     // BF-LOC: the call link counts for this instance, not a fixed one.
     expect(line.querySelector('a')?.getAttribute('data-location')).toBe('dialog');

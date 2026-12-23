@@ -1,3 +1,4 @@
+import { TIER_INPUT } from '@/components/booking/fields';
 import { ButtonLink } from '@/components/ui/Button';
 import { ltr } from '@/components/ui/ltr';
 import { Niche, tierNiche } from '@/components/ui/Niche';
@@ -11,9 +12,6 @@ import { priceFromFa } from './view';
 /** The anchor of the restoration tiers; /vip lands on it (freeze F24). */
 export const TIERS_ANCHOR = 'سطح-ترمیم';
 
-/** The radios' name; HomeBookingPrefill sends tier_select for it (RS3). */
-export const TIER_INPUT = 'restoration-tier';
-
 /**
  * The restoration tiers with the visitor's choice (freeze G13): the comparison in choice mode and
  * one primary «رزرو نوبت» under it that carries the chosen tier, `?service=…&tier=…` (none until
@@ -25,20 +23,24 @@ export function RestorationTiers(props: {
   service: { key: string; bookingGroup?: Service['bookingGroup'] | null };
   tiers: ServiceTier[];
   summary?: boolean;
-  className?: string;
 }) {
   const { service } = props;
   const booking = `${PAGE_PATHS.booking}?service=${encodeURIComponent(service.key)}`;
   return (
     <TierComparison
       label={t('services.tiers.rail')}
-      className={props.className}
       tiers={props.tiers.map((tier, i): TierColumn => {
         const price = priceFromFa(tier.priceFrom);
         const niche = tierNiche(i);
         return {
           key: tier.key,
-          media: niche ? <Niche name={niche} sizes="9rem" /> : null,
+          media: niche ? (
+            <Niche
+              name={niche}
+              sizes="(min-width: 744px) 24rem, 84vw"
+              imgClassName="aspect-[4/4.6] object-[50%_38%]"
+            />
+          ) : null,
           name: ltr(tier.name),
           summary: ltr(tier.description),
           rows: [

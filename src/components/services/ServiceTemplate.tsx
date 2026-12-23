@@ -24,10 +24,12 @@ import { EMERGENCY_PATH, t } from '@/i18n/fa';
 import { getServiceTree } from '@/lib/data/catalog';
 import { getArticlesForService, getCases, getDoctors, getTestimonials } from '@/lib/data/content';
 import { getClinic, getSeoDefaults } from '@/lib/data/globals';
+import { idOf } from '@/lib/data/idOf';
 import { getPublished } from '@/lib/data/published';
 import { buildPath, PAGE_PATHS } from '@/lib/paths';
 import { telHref } from '@/lib/phone';
 import { breadcrumbNode, faqPageNode, jsonLdGraph, serviceNode } from '@/lib/seo/jsonld';
+import { whatsappHref } from '@/lib/whatsapp';
 import type { Doctor, Service } from '@/payload-types';
 
 import { ltr } from '@/components/ui/ltr';
@@ -39,17 +41,10 @@ import { mediaOf } from '@/components/pages/view';
 import { RestorationTiers, TIERS_ANCHOR } from './RestorationTiers';
 import { RichBody } from './RichBody';
 import { FaqBlock, Notes } from './sections';
-import {
-  headingAnchors,
-  relatedHeading,
-  relatedServices,
-  serviceFacts,
-  splitBody,
-  whatsappHref,
-} from './view';
+import { headingAnchors, relatedHeading, relatedServices, serviceFacts, splitBody } from './view';
 
-const idOf = (value: number | { id: number } | null | undefined): number | null =>
-  typeof value === 'object' && value !== null ? value.id : (value ?? null);
+/** The anchor of the treatment steps, an entry of the contents list beside the text. */
+const STEPS_ANCHOR = 'مراحل-درمان';
 
 /**
  * T-service (docs/ia.md, every section in order; an empty section is not rendered): hero (A),
@@ -71,10 +66,10 @@ export async function ServiceTemplate({ service }: { service: Service }) {
   const path = buildPath('services', service) as string;
   const category = tree.find((c) => c.id === idOf(service.category)) ?? null;
   const booking = `${PAGE_PATHS.booking}?service=${encodeURIComponent(service.key)}`;
-  const whatsapp =
-    clinic.phones.whatsappVerified && clinic.phones.whatsapp
-      ? whatsappHref(clinic.phones.whatsapp, service.navLabel)
-      : null;
+  const whatsapp = whatsappHref(
+    clinic.phones,
+    t('services.whatsappText').replaceAll('{name}', service.navLabel),
+  );
   const heroTrack = (event: 'booking_open' | 'call_click' | 'whatsapp_click') => ({
     event,
     location: 'hero' as const,
@@ -91,7 +86,7 @@ export async function ServiceTemplate({ service }: { service: Service }) {
   ];
   const { reading, steps } = splitBody(service.body);
   const contents = reading.flatMap((b) => (b.blockType === 'content' ? [b.body] : []));
-  const { ids, toc } = headingAnchors(contents, [TIERS_ANCHOR, 'sources']);
+  const { ids, toc } = headingAnchors(contents, [TIERS_ANCHOR, STEPS_ANCHOR, 'sources']);
   const notes = reading.flatMap((b) => (b.blockType === 'callout' ? [b] : []));
   const firstNote = reading.findIndex((b) => b.blockType === 'callout');
   const faqs = (service.faqs ?? []).map(({ question, answer }) => ({ question, answer }));
@@ -135,9 +130,13 @@ export async function ServiceTemplate({ service }: { service: Service }) {
           <div data-section="about" data-family="K">
             <Section tone={tone}>
               <Reading
-                toc={
-                  sources.length ? [...toc, { id: 'sources', label: t('ui.article.sources') }] : toc
-                }
+                toc={[
+                  ...toc,
+                  ...(sources.length ? [{ id: 'sources', label: t('ui.article.sources') }] : []),
+                  ...(steps.length
+                    ? [{ id: STEPS_ANCHOR, label: t('services.steps.heading') }]
+                    : []),
+                ]}
               >
                 {reading.map((block, i) =>
                   block.blockType === 'content' ? (
@@ -157,7 +156,13 @@ export async function ServiceTemplate({ service }: { service: Service }) {
       : null,
     steps.length
       ? (tone) => (
-          <Band id="steps" family="G" title={t('services.steps.heading')} tone={tone}>
+          <Band
+            id="steps"
+            anchor={STEPS_ANCHOR}
+            family="G"
+            title={t('services.steps.heading')}
+            tone={tone}
+          >
             <NumberedSteps
               items={steps.map((step) => ({ title: ltr(step.title), text: ltr(step.text) }))}
             />
@@ -241,6 +246,7 @@ export async function ServiceTemplate({ service }: { service: Service }) {
                     councilLabel={t('ui.dentist.council')}
                     councilNumber={doctor.councilNumber}
                     href={buildPath('doctors', doctor) ?? undefined}
+                    pair={team.length === 2}
                     media={
                       photo ? (
                         <Picture
@@ -306,15 +312,11 @@ export async function ServiceTemplate({ service }: { service: Service }) {
         family="C"
         title={relatedHeading(related.length, articles.length)}
         tone={tone}
-        action={
-          <TextLink standalone href={PAGE_PATHS['services-hub']} className="-ms-2">
-            {t('services.allServices')}
-          </TextLink>
-        }
       >
         <div className="grid gap-8">
           {related.length ? (
             <IndexList
+              columns={related.length as 1 | 2 | 3}
               items={related.map((item) => ({
                 key: item.id,
                 href: item.path,
@@ -324,9 +326,14 @@ export async function ServiceTemplate({ service }: { service: Service }) {
             />
           ) : null}
           {articles.length ? <ArticleList articles={articles} headingLevel="h3" /> : null}
-          <TextLink standalone href={PAGE_PATHS.pricing} className="-ms-2 justify-self-start">
-            {t('services.pricing').replaceAll('{name}', service.navLabel)}
-          </TextLink>
+          <div className="-ms-2 flex flex-wrap gap-x-4">
+            <TextLink standalone href={PAGE_PATHS.pricing}>
+              {t('services.pricing').replaceAll('{name}', service.navLabel)}
+            </TextLink>
+            <TextLink standalone href={PAGE_PATHS['services-hub']}>
+              {t('services.allServices')}
+            </TextLink>
+          </div>
         </div>
       </Band>
     ),
@@ -381,9 +388,7 @@ export async function ServiceTemplate({ service }: { service: Service }) {
             </TextLink>
           ) : undefined
         }
-        media={
-          <HeroMedia media={service.heroMedia} niche={nicheOf(category?.key ?? service.key)} />
-        }
+        media={<HeroMedia media={service.heroMedia} niche={nicheOf(service.key, category?.key)} />}
       />
       {facts.length ? (
         <div

@@ -94,7 +94,7 @@ test('T-SV1 the hub lists every published category and service, with breadcrumbs
 
   await open(page, HUB);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('خدمات دندانپزشکی کلینیک سفید');
-  await expect(page).toHaveTitle('خدمات دندانپزشکی | کلینیک دندانپزشکی سفید');
+  await expect(page).toHaveTitle('خدمات دندانپزشکی جنوب تهران | کلینیک دندانپزشکی سفید');
   await expectCanonical(page, HUB);
   const links = new Set(await linkPaths(page, 'main'));
   for (const path of published) expect(links, path).toContain(path);

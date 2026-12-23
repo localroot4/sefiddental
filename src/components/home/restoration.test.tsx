@@ -1,7 +1,8 @@
 import { fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { RestorationTiers, TIER_INPUT } from '@/components/services/RestorationTiers';
+import { TIER_INPUT } from '@/components/booking/fields';
+import { RestorationTiers } from '@/components/services/RestorationTiers';
 import { track } from '@/lib/track/track';
 import type { Service, ServiceTier } from '@/payload-types';
 

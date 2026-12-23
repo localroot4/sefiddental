@@ -185,9 +185,9 @@ test('T-PG4 address: NAP with phones as LTR islands, hours table, WhatsApp hidde
   await expect(page.locator('main a[href^="https://wa.me/"]')).toHaveCount(0);
   await expect(page.locator('[data-section="booking"]')).toHaveAttribute('data-family', 'J-form');
   await expect(page.locator('[data-section="booking"]').getByText(/جای عکس/)).toHaveCount(0);
-  await expect(
-    page.locator('[data-section="booking"]').getByText(HOURS_CAVEAT, { exact: true }),
-  ).toBeVisible({ visible: testInfo.project.name === 'desktop-light' });
+  // The address and the hours are said once above the footer: the booking block does not repeat them.
+  await expect(contact.getByText(HOURS_CAVEAT, { exact: true })).toBeVisible();
+  await expect(page.locator('[data-section="booking"] table')).toHaveCount(0);
   await expect(page.locator('[data-section="booking"]').getByText(HOURS_LINE)).toHaveCount(0);
   await expectCanonical(page, ADDRESS);
 });

@@ -6,7 +6,6 @@
   color-scheme: light;
   /* brand */
   --color-brand: #007A72;        /* UI teal: AA on the surface; the logo keeps #00827A */
-  --color-brand-logo: #00827A;
   --color-brand-strong: #00655F;
   --color-brand-soft: #E6F1EF;
   --color-on-brand: #FFFFFF;
@@ -69,7 +68,6 @@
   --space-12: 3rem;
   --space-16: 4rem;
   --space-24: 6rem;
-  --space-32: 8rem;
   --section-y: clamp(4rem, 8vw, 7.5rem);
   --container: 85rem;      /* 1360 */
   --gutter: clamp(1.25rem, 4vw, 3rem);

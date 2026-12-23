@@ -5,6 +5,7 @@ import { TextLink } from '@/components/ui/TextLink';
 import { t } from '@/i18n/fa';
 import type { EventLocation } from '@/lib/events/allowlist';
 import type { FooterData } from '@/lib/data/footer';
+import { whatsappLink } from '@/lib/whatsapp';
 
 const NETWORK = {
   instagram: { icon: 'instagram', label: 'nav.instagram' },
@@ -14,11 +15,6 @@ const NETWORK = {
   FooterData['social'][number]['network'],
   { icon: IconName | null; label: Parameters<typeof t>[0] }
 >;
-
-/** wa.me link with the generic prefill (conversion.md 8); the number without "+". */
-export function whatsappHref(e164: string): string {
-  return `https://wa.me/${e164.replace(/\D/g, '')}?text=${encodeURIComponent(t('nav.whatsappText'))}`;
-}
 
 /**
  * The clinic's social profiles and, once verified (F12), WhatsApp as 44 px icon buttons (drawer
@@ -43,7 +39,7 @@ export function SocialLinks(props: {
       })}
       {props.whatsapp ? (
         <IconButton
-          href={whatsappHref(props.whatsapp)}
+          href={whatsappLink(props.whatsapp)}
           label={t('nav.whatsapp')}
           icon={<Icon name="whatsapp" />}
           track={{ event: 'whatsapp_click', location: props.location }}

@@ -20,7 +20,7 @@ use raw hex.
 
 | Token group | Use |
 |---|---|
-| `brand`, `brand-strong`, `brand-soft`, `on-brand` | actions, links, active states; the one accent. `brand-logo` is for the logo only |
+| `brand`, `brand-strong`, `brand-soft`, `on-brand` | actions, links, active states; the one accent. |
 | `ink`, `ink-muted`, `ink-faint` | text; `ink-faint` is non-text only |
 | `surface`, `surface-raised`, `surface-sunken` | page, cards and panels, alternating bands. Cool, never cream |
 | `line`, `line-strong` | hairlines; input borders and icons (3:1) |
@@ -119,14 +119,14 @@ Persian.
 
 ## 3. Spacing, radius, elevation, layout
 
-- 4 px base: 4, 8, 12, 16, 24, 32, 48, 64, 96, 128. Section padding
+- 4 px base: 4, 8, 12, 16, 24, 32, 48, 64, 96. Section padding
   `--section-y`; container 1360 px; gutter `--gutter` (20 to 48 px).
 - One radius set: badge 8, control 14, card 24, the niche's arch
   (`--radius-niche`), and the top corners of the green ground
   (`--radius-base`).
 - Two shadows: raised and floating, tinted navy. Whitespace and alignment
   come before borders, borders before boxes. No cards inside cards.
-- Breakpoints 744, 1024, 1280, 1536. Phones are designed first; tablets
+- Breakpoints 744, 1024, 1280. Phones are designed first; tablets
   have their own columns.
 - Header 76 px, one line, opaque. Phone bottom bar 72 px plus the safe area.
 - Targets at least 44 px, 52 px for primary actions, 48 px drawer rows.
@@ -139,7 +139,9 @@ Persian.
   not. An icon sits on the optical center of its text line.
 - Niche images: `design/renders/` holds the Blender scripts. `all.sh` renders,
   `encode.mjs` writes `public/niche/` (AVIF and WebP, two widths). One camera,
-  one light, one ledge for every image. `Niche` (`src/components/ui/Niche.tsx`)
+  one light, one ledge for every image: a back panel with a warm light hidden
+  behind it, and a slim brass pin that carries the object, so nothing floats.
+  Each service has the image of its own treatment (`nicheOf`). `Niche` (`src/components/ui/Niche.tsx`)
   draws them; the ledge is `.sill`.
 - Two frame sets drive the motion: `turn` (48 frames, the hero tooth) and
   `seq` (64 frames, scan to result). Changing a count means changing the
@@ -172,7 +174,7 @@ copy or template change run it again and look at every PNG.
 | C | service index (home): rows of the five groups; the niche beside them changes with the row |
 | D | restoration levels on one shelf (home); level cards with a choice (pricing, restoration page) |
 | S | the sticky scene (home only): one niche, four steps |
-| R | photo rail: a native snap row, also drawn with a mouse |
+| R | the rooms: one wide photo, then a square and a wide one of one height |
 | E | before and after slider |
 | F | portraits |
 | G | numbered steps |
@@ -217,18 +219,21 @@ punctuation, ZWNJ, Persian ی and ک. Numbers through `Intl.NumberFormat('fa-IR'
 ## 9. Motion
 
 Durations 120, 200, 320 and 700 ms with `--ease-out` or `--ease-in-out`;
-all become 0 under reduced motion. Transform and opacity only.
+all become 0 under reduced motion. Transform and opacity only, and
+a clip where an image opens (the service niche, the wide clinic photo).
 
 | Motion | What it says |
 |---|---|
 | The hero tooth turns with a drag; the light follows the pointer | this object is real |
-| The niche changes with the service row | this row is about this |
+| The niche changes with the service row at the middle of the screen, or under the pointer | this row is about this |
 | The sticky scene: scan, design, make, result | the order of the work |
-| The photo rail follows a drag | there is more to the side |
+| The wide clinic photo opens to its full measure as it comes up | come in |
+| The oak line of the sticky scene fills | how far through the four steps you are |
+| A link to another page fades the old page into the new one under a header that stays; the picked service's niche moves to its place on that page | it is one place |
 | Headings rise a little on entry | reading order. They move, they never fade, so text is readable at every moment |
 
-Scroll is never taken over: the scene is `position: sticky`, the rail is a
-native scroller. Frames load only near the view. Under reduced motion, with
+Scroll is never taken over: the scene is `position: sticky`, the rows of
+cards on phones are native scrollers. Frames load only near the view. Under reduced motion, with
 Save-Data or without JavaScript, the scene is four still images with their
 text and nothing else changes.
 

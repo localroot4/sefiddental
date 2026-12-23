@@ -99,21 +99,6 @@ export function blocksOf<T extends PageBlock['blockType']>(
 export const contentBodies = (blocks: Page['blocks']) =>
   blocksOf(blocks, 'content').map((block) => block.body);
 
-/** A plain-text field as paragraphs: blank lines split them, single line breaks join. */
-export function paragraphs(text: string | null | undefined): string[] {
-  return (text ?? '')
-    .split(/\n[^\S\n]*\n/)
-    .map((p) => p.replace(/\s+/g, ' ').trim())
-    .filter(Boolean);
-}
-
-/** wa.me with the generic prefill of conversion.md 8; null until the number is verified (F12). */
-export function whatsappHref(phones: Clinic['phones']): string | null {
-  if (!phones.whatsappVerified || !phones.whatsapp) return null;
-  const number = phones.whatsapp.replace(/\D/g, '');
-  return `https://wa.me/${number}?text=${encodeURIComponent(t('pages.whatsappText'))}`;
-}
-
 /** t.me link of the mobile number, only once the clinic confirmed it is on Telegram (gap 16). */
 export function telegramHref(phones: Clinic['phones']): string | null {
   if (!phones.telegramVerified || !phones.telegram) return null;

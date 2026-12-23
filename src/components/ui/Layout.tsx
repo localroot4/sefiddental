@@ -22,7 +22,6 @@ export function Section(props: {
   id?: string;
   children: ReactNode;
   className?: string;
-  innerClassName?: string;
 }) {
   return (
     <section
@@ -30,9 +29,7 @@ export function Section(props: {
       aria-labelledby={props.labelledBy}
       className={cx('py-section', TONE[props.tone ?? 'plain'], props.className)}
     >
-      <div className={cx('mx-auto w-full max-w-content px-gutter', props.innerClassName)}>
-        {props.children}
-      </div>
+      <div className="mx-auto w-full max-w-content px-gutter">{props.children}</div>
     </section>
   );
 }
@@ -68,14 +65,25 @@ export function SectionHeader(props: {
 
 export type Tone = 'plain' | 'soft';
 
+/** Runs a soft band on under the rounded top corners of the green ground that follows it. */
+export const SoftFoot = () => (
+  <div aria-hidden="true" className="-mb-(--radius-base) h-(--radius-base) bg-brand-soft" />
+);
+
 /**
  * The sections that have content, in order, on alternating plain and soft grounds, so two
- * neighbours never share a tone whatever subset of a template renders.
+ * neighbours never share a tone whatever subset of a template renders. The booking block follows.
  */
 export function Alternating(props: { sections: Array<((tone: Tone) => ReactNode) | null> }) {
-  return props.sections
-    .filter((render) => render !== null)
-    .map((render, i) => <Fragment key={i}>{render(i % 2 === 0 ? 'plain' : 'soft')}</Fragment>);
+  const shown = props.sections.filter((render) => render !== null);
+  return (
+    <>
+      {shown.map((render, i) => (
+        <Fragment key={i}>{render(i % 2 === 0 ? 'plain' : 'soft')}</Fragment>
+      ))}
+      {shown.length > 0 && shown.length % 2 === 0 ? <SoftFoot /> : null}
+    </>
+  );
 }
 
 /**
@@ -87,7 +95,6 @@ export function Band(props: {
   id: string;
   family: string;
   title?: ReactNode;
-  lead?: ReactNode;
   action?: ReactNode;
   tone?: Tone;
   anchor?: string;
@@ -100,7 +107,6 @@ export function Band(props: {
     <SectionHeader
       id={titleId}
       title={props.title}
-      lead={props.lead}
       action={props.action}
       className={props.split ? 'lg:mb-6 lg:block' : undefined}
     />
@@ -137,8 +143,8 @@ export const heroTitleSize = (title: string): 'display-1' | 'display-2' =>
 
 /**
  * Inner-page hero, family A: the breadcrumb, the H1 with one sentence and the actions at the start
- * side, and `media` (a niche or a room photo in the niche's arch, NicheFrame) standing on its oak
- * ledge at the end side, under the text on phones, so the actions stay in the first screen.
+ * side, and `media` (a niche on its oak ledge, or a photo in HeroPhoto) at the end side, under the
+ * text on phones, so the actions stay in the first screen.
  * `compact` (hubs, long texts) has no media and a display-2 H1. A hairline closes it, because the
  * first section shares its ground. One H1 per page: this one.
  */
@@ -154,11 +160,10 @@ export function PageHero(props: {
   note?: ReactNode;
   media?: ReactNode;
   compact?: boolean;
-  className?: string;
 }) {
   const split = Boolean(props.media) && !props.compact;
   return (
-    <header className={cx('mx-auto w-full max-w-content px-gutter pt-4', props.className)}>
+    <header className="mx-auto w-full max-w-content px-gutter pt-4">
       {props.breadcrumbs}
       <div
         className={cx(

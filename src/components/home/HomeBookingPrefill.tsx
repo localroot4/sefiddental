@@ -2,10 +2,8 @@
 
 import { useEffect } from 'react';
 
+import { TIER_INPUT } from '@/components/booking/fields';
 import { track } from '@/lib/track/track';
-
-/** The tier radios of a service page (RestorationTiers). */
-const TIER_INPUT = 'restoration-tier';
 
 /**
  * Sends `tier_select` with the chosen tier (CV9): a change of a tier radio by the user (a script's

@@ -9,16 +9,9 @@ import { Button, ButtonLink, IconButton, Spinner } from '@/components/ui/Button'
 import { CardRail, DentistCard, IndexList } from '@/components/ui/Cards';
 import { CompareSlider } from '@/components/ui/CompareSlider';
 import { DirectionsLinks, PhoneNumber } from '@/components/ui/Contact';
-import { FactsRow, FaqList, NumberedSteps, Quote } from '@/components/ui/Content';
-import {
-  EmptyState,
-  Loading,
-  Skeleton,
-  SkeletonCard,
-  SuccessCheck,
-  Toast,
-} from '@/components/ui/Feedback';
-import { ChipGroup, TextAreaField, TextField } from '@/components/ui/Field';
+import { FactsRow, FaqList, NumberedSteps } from '@/components/ui/Content';
+import { EmptyState, SuccessCheck } from '@/components/ui/Feedback';
+import { ChipGroup, TextField } from '@/components/ui/Field';
 import { HoursTable, hoursBadgeLabels } from '@/components/ui/Hours';
 import { HoursBadge } from '@/components/ui/HoursBadge';
 import { Icon } from '@/components/ui/Icon';
@@ -100,9 +93,9 @@ const NICHES: NicheName[] = [
   'step4',
 ];
 
-function Specimen(props: { label: string; children: ReactNode; className?: string }) {
+function Specimen(props: { label: string; children: ReactNode }) {
   return (
-    <div className={props.className}>
+    <div>
       <p className="mb-3 text-caption text-ink-muted">{props.label}</p>
       {props.children}
     </div>
@@ -314,21 +307,6 @@ export default function QaComponents() {
             label={t('ui.qa.phoneLabel')}
             error={PHONE_ERRORS.empty}
           />
-          <TextAreaField
-            id="qa-note"
-            name="note"
-            label={t('ui.qa.noteLabel')}
-            help={t('ui.qa.noteHelp')}
-            counter={toPersianDigits('0/500')}
-            maxLength={500}
-          />
-          <TextAreaField
-            id="qa-note-error"
-            name="note-error"
-            label={t('ui.qa.noteLabel')}
-            error={t('ui.qa.noteError')}
-            counter={toPersianDigits('504/500')}
-          />
           <ChipGroup
             legend={t('ui.qa.serviceLegend')}
             name="qa-service"
@@ -367,23 +345,11 @@ export default function QaComponents() {
           <SuccessCheck />
           <SuccessCheck compact />
         </div>
-        {/* A transformed box contains the fixed toast, so it shows here instead of over the page. */}
-        <div className="relative h-[9rem] [transform:translateZ(0)]">
-          <Toast open>{t('ui.qa.toast')}</Toast>
-        </div>
       </GallerySection>
 
       <GallerySection id="qa-states" title={t('ui.qa.states')}>
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-          <Loading label={t('ui.loading')} className="grid content-start gap-3">
-            <Skeleton className="h-8 w-[70%]" />
-            <Skeleton className="h-[.9rem]" />
-            <Skeleton className="h-[.9rem] w-[85%]" />
-            <HoursBadge state={null} labels={badgeLabels} icon={clock} />
-          </Loading>
-          <Loading label={t('ui.loading')}>
-            <SkeletonCard />
-          </Loading>
+          <HoursBadge state={null} labels={badgeLabels} icon={clock} />
           <EmptyState
             action={
               <ButtonLink href="/قبل-و-بعد" variant="secondary">
@@ -577,9 +543,8 @@ export default function QaComponents() {
         </div>
       </GallerySection>
 
-      <GallerySection id="qa-quotes" title={t('ui.qa.quotes')}>
-        <div className="grid gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]">
-          <Quote cite={t('ui.qa.sample')}>{t('ui.qa.quote')}</Quote>
+      <GallerySection id="qa-testimonial" title={t('ui.qa.testimonial')}>
+        <div className="max-w-[18rem]">
           <TestimonialCard
             label={t('ui.qa.sample')}
             consent={t('ui.qa.sample')}

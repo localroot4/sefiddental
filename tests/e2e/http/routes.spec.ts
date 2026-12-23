@@ -7,15 +7,13 @@ import { t } from '@/i18n/fa';
 import { ADMIN_ROUTE, PAGE_PATHS } from '@/lib/paths';
 
 import { jsonLdScripts, type JsonLdNode } from '../../helpers/jsonld';
-import { requireRoutes, routeExists } from '../../helpers/pending';
+import { casesRouteExists } from '../../helpers/pending';
 import { APP_ORIGIN, INDEXING_ORIGIN } from '../../helpers/servers';
 import { findAll, parseXml, textOf } from '../../helpers/xml';
 
 const SITEMAP_CHILDREN = ['pages', 'services', 'doctors', 'articles'] as const;
 
 test.describe('GET and HEAD /api/health', () => {
-  test.beforeEach(() => requireRoutes('health'));
-
   test('T-RT1 health answers 200 JSON with the public shape only, never cached', async ({
     request,
   }) => {
@@ -62,8 +60,6 @@ async function postEvent(
 test.describe('POST /api/events', () => {
   // Room for one wait of up to 61 s in postEvent.
   test.describe.configure({ timeout: 120_000 });
-  test.beforeEach(() => requireRoutes('events'));
-
   test('T-RT3 a valid event answers 204 and sets no cookie (JSON and sendBeacon text)', async ({
     request,
   }) => {
@@ -117,8 +113,6 @@ test.describe('POST /api/events', () => {
 });
 
 test.describe('GET /api/cron/tick', () => {
-  test.beforeEach(() => requireRoutes('cron'));
-
   test('T-RT6 without the bearer, or with a wrong one, the tick answers 401', async ({
     request,
   }) => {
@@ -148,8 +142,6 @@ test.describe('GET /api/cron/tick', () => {
 });
 
 test.describe('sitemaps', () => {
-  test.beforeEach(() => requireRoutes('sitemapIndex'));
-
   test('T-RT8 /sitemap.xml is a sitemap index of the child sitemaps that list a URL', async ({
     request,
   }) => {
@@ -199,7 +191,6 @@ test.describe('sitemaps', () => {
 });
 
 test('T-RT11 /rss.xml is a strict RSS 2.0 document in Persian', async ({ request }) => {
-  requireRoutes('rss');
   const response = await request.get('/rss.xml');
   expect(response.status()).toBe(200);
   expect(response.headers()['content-type']).toMatch(/^application\/rss\+xml/);
@@ -252,7 +243,6 @@ test.describe('robots.txt switches with ALLOW_INDEXING at run time (decision 39)
 test('T-RT14 a Persian dynamic path renders from its ASCII folder; the folder itself is the 404', async ({
   page,
 }) => {
-  requireRoutes('serviceProbe');
   // Next 16.4 never matches [slug] under a Persian folder, so the proxy rewrites
   // /خدمات/<slug> to /r/services/<slug> (src/lib/http/proxyRules.ts routeRewrite).
   const slug = 'ترمیم-دندان';
@@ -354,16 +344,12 @@ const same = (a: string | null | undefined, b: string) =>
 test('T-RT15 every loc of every child sitemap is unique, answers 200, is self-canonical and indexable', async ({
   request,
 }) => {
-  requireRoutes('sitemapIndex');
   test.setTimeout(180_000);
   const urls = (await Promise.all(SITEMAP_CHILDREN.map((n) => sitemapUrls(request, n)))).flat();
   const locs = urls.map((u) => u.loc);
   expect(new Set(locs).size, 'a loc in two places').toBe(locs.length);
-  // Pages of routes another lane is still building are listed (published) but not served yet.
-  const pending = [
-    ...(routeExists('cases') ? [] : ['/قبل-و-بعد']),
-    ...(routeExists('articlesHub') ? [] : ['/مقالات']),
-  ];
+  // The cases page is published but has no route yet.
+  const pending = [...(casesRouteExists() ? [] : ['/قبل-و-بعد'])];
   for (const { loc, path } of urls.filter((u) => !pending.includes(u.path))) {
     expect(loc, 'absolute on the indexing origin').toMatch(new RegExp(`^${INDEXING_ORIGIN}/`));
     const response = await request.get(loc, { maxRedirects: 0 });
@@ -378,7 +364,6 @@ test('T-RT15 every loc of every child sitemap is unique, answers 200, is self-ca
 test('T-RT15b the sitemaps list every published document once and nothing else (C17, C25)', async ({
   request,
 }) => {
-  requireRoutes('sitemapIndex', 'articlesHub', 'article', 'articleCategory', 'tag');
   test.setTimeout(240_000);
   const count = (list: Array<{ path: string }>, path: string) =>
     list.filter((u) => u.path === path).length;
@@ -428,7 +413,6 @@ test('T-RT15b the sitemaps list every published document once and nothing else (
 });
 
 test('T-RT16 an article lastmod equals the dateModified of its page', async ({ request }) => {
-  requireRoutes('sitemapIndex', 'articlesHub', 'article');
   test.setTimeout(180_000);
   await expect(async () => {
     const urls = await sitemapUrls(request, 'articles');
@@ -443,7 +427,6 @@ test('T-RT16 an article lastmod equals the dateModified of its page', async ({ r
 test('T-RT17 the feed: the newest published posts, unique permalinks to their canonical pages', async ({
   request,
 }) => {
-  requireRoutes('rss', 'articlesHub', 'article');
   test.setTimeout(180_000);
   // The feed and the hub walk are two reads: a publish between them settles on a retry.
   await expect(async () => {
@@ -485,7 +468,6 @@ test('T-RT18 no public output names the admin route: feeds, page HTML, JSON-LD a
   page,
   request,
 }) => {
-  requireRoutes('sitemapIndex', 'rss', 'booking');
   // The admin is found only by its path (src/lib/paths.ts ADMIN_ROUTE): a public file or script
   // that names it would undo the move away from /admin.
   for (const url of [

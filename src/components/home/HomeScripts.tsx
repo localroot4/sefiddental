@@ -4,7 +4,6 @@ import { useEffect } from 'react';
 
 import { setupNicheSequence } from './behaviors/nicheSequence';
 import { setupNicheSpin } from './behaviors/nicheSpin';
-import { setupRails } from './behaviors/rail';
 import { setupSceneView } from './behaviors/sceneView';
 import { setupServiceIndex } from './behaviors/serviceIndex';
 
@@ -16,7 +15,6 @@ export function HomeScripts(): null {
   useEffect(() => {
     const cleanups = [
       setupServiceIndex(document),
-      setupRails(document),
       setupNicheSpin(document),
       setupNicheSequence(document),
       setupSceneView(document),

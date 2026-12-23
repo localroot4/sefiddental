@@ -176,21 +176,21 @@ family more than twice; at most two consecutive image-and-text splits.
 |---|---|---|---|---|
 | 1 | Hero: positioning line, subtext (up to 20 words) and the one-field form beside the tooth in its niche | M | Promise and first action | «ثبت درخواست» |
 | 2 | Four verified facts | B | Credibility in 3 seconds | none |
-| 3 | Services: the five groups as rows; the niche image changes with the row | C | Orientation | row links, «همهٔ خدمات» |
-| 4 | The three restoration levels on one shelf | D | Signature differentiator | «رزرو نوبت» with the level |
-| 5 | The digital method: scan, design, make, result (the sticky scene) | S | How the work is done | none |
-| 6 | Before and after | E | Proof for cosmetic services | none until the cases page ships |
-| 7 | The clinic's rooms: a rail of real photos | R | The place | none |
+| 3 | The clinic's rooms: one wide photo that opens as it comes up, two under it | R | The real place first | link «آدرس و ساعات» |
+| 4 | Services: the five groups as rows; the niche image changes with the row | C | Orientation | row links, «همهٔ خدمات» |
+| 5 | The three restoration levels on one shelf | D | Signature differentiator | «رزرو نوبت» with the level |
+| 6 | The digital method: scan, design, make, result (the sticky scene) | S | How the work is done | none |
+| 7 | Before and after | E | Proof for cosmetic services | none until the cases page ships |
 | 8 | Dentists | F | Faces | «همهٔ پزشکان» |
 | 9 | Patient videos | H | Social proof | none |
 | 10 | The first visit in steps | G | Remove fear | link «راهنمای اولین مراجعه» |
 | 11 | Questions | I | Objections | sticky aside: call, WhatsApp |
 | 12 | Booking on the green ground, one piece with the footer | J | Action | «ثبت درخواست» |
 
-A section without published records renders nothing (5, 6, 8 and 9 until the
+A section without published records renders nothing (6, 7, 8 and 9 until the
 client sends them); the order of the rest stays. On the client preview
-(`DEMO_CONTENT`, docs/deploy.md 2.3) sections 5 and 8 show labelled samples;
-6 and 9 never do. Headings and intros live in the home page's `sections`
+(`DEMO_CONTENT`, docs/deploy.md 2.3) sections 6 and 8 show labelled samples;
+7 and 9 never do. Headings and intros live in the home page's `sections`
 field; the steps and the questions are the page's `steps` and `faq` blocks.
 
 ### T-service (17 pages; T-service-tiers adds section 3)
@@ -213,7 +213,7 @@ field; the steps and the questions are the page's `steps` and `faq` blocks.
 
 | Template | Sections in order (family) |
 |---|---|
-| T-services-hub | compact hero (A) > bento of 5 groups (C) > full list by group with icons (K) > FAQ (I) > booking (J) |
+| T-services-hub | hero with a clinic photo (A) > bento of 5 groups (C) > full list by group with icons (K) > FAQ (I) > booking (J) |
 | T-category | compact hero (A) > its services (C) > short guide text (K) > FAQ (I) > booking (J) |
 | T-dentists-hub | compact hero (A) > dentist grid (F) > how the team works and sterilization standards (K) > booking (J) |
 | T-dentist | portrait split with name, specialty, council number (A) > fact row: degrees, years, memberships (B) > bio (K) > services performed (C) > cases (E) > articles authored or reviewed (K, list of up to 6, each with a role badge «نویسنده», «بازبین» or «نویسنده و بازبین») > booking with the dentist noted (J) |
@@ -222,8 +222,8 @@ field; the steps and the questions are the page's `steps` and `faq` blocks.
 | T-guide-hub | compact hero (A) > guide list (C) > booking (J) |
 | T-guide | reading column with TOC, reviewer box, sources (K) > booking (J) |
 | T-emergency | focused task (L) in the order of `docs/conversion.md` section 7.1, ending with address and directions |
-| T-about | space photo hero (A) > story (K) > verified facts (B) > team (F) > how we work, digital workflow (G) > testimonials (H) > booking (J) |
-| T-address | NAP, hours, call, WhatsApp, directions next to the static map (A) > access notes (K) > booking form without a second map (J-form) |
+| T-about | space photo hero (A) > story beside two rooms (K) > verified facts (B) > team (F) > how we work, digital workflow (G) > testimonials (H) > booking (J) |
+| T-address | hero with the call (A) > NAP, hours, directions beside a small photo of the entrance (B) > access notes and the static map (K) > booking form beside a photo, without a second address or map (J-form) |
 | T-booking | form with trust aside: address, hours, insurers, privacy line (L) |
 | T-booking-success | confirmation, callback line, save contact, directions, what to bring (L) |
 | T-articles | compact hero > category chips > featured latest article (A) > article grid (C) > pagination. Phase 6 as built: the featured card sits below a compact hero and the chips; 12 articles a page; on page 1 of the hub the newest of those 12 is the featured card; categories, tags and later pages have no featured card |

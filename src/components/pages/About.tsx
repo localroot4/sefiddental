@@ -4,6 +4,7 @@ import { RichBody } from '@/components/services/RichBody';
 import { headingAnchors } from '@/components/services/view';
 import { Alert } from '@/components/ui/Alert';
 import { ButtonLink } from '@/components/ui/Button';
+import { ClinicPhoto } from '@/components/ui/ClinicPhoto';
 import { FactsRow, NumberedSteps } from '@/components/ui/Content';
 import { Alternating, Band, heroTitleSize, PageHero } from '@/components/ui/Layout';
 import { Breadcrumbs } from '@/components/ui/Navigation';
@@ -22,8 +23,8 @@ import { HeroMedia, PageBooking } from './parts';
 import { aboutFacts, blocksOf, contentBodies, mediaOf } from './view';
 
 /**
- * T-about (docs/ia.md): the space photo hero (A), the story (K; Latin words such as «VIP» and
- * «CIP» as LTR islands, request R7), verified facts (B), the team (F), how we work (G-static),
+ * T-about (docs/ia.md): the space photo hero (A), the story beside two rooms (K; Latin words such
+ * as «VIP» and «CIP» as LTR islands, request R7), verified facts (B), the team (F), how we work (G-static),
  * patient voices (H), booking (J). Every section without content stays hidden.
  */
 export async function About({ page }: { page: Page }) {
@@ -60,25 +61,39 @@ export async function About({ page }: { page: Page }) {
             {t('pages.book')}
           </ButtonLink>
         }
-        media={<HeroMedia media={page.heroMedia} photo="lounge" />}
+        media={<HeroMedia media={page.heroMedia} photo="reception" />}
       />
       <Alternating
         sections={[
           story.length
             ? (tone) => (
                 <Band id="story" family="K" tone={tone}>
-                  <div className="grid max-w-measure gap-8">
-                    {story.map((block, i) =>
-                      block.blockType === 'content' ? (
-                        <RichBody key={i} data={block.body} ids={ids} />
-                      ) : (
-                        <Alert
-                          key={i}
-                          tone={block.tone === 'warning' ? 'warning' : 'info'}
-                          title={ltr(block.text)}
-                        />
-                      ),
-                    )}
+                  <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 xl:gap-24">
+                    <div className="grid max-w-measure content-start gap-8">
+                      {story.map((block, i) =>
+                        block.blockType === 'content' ? (
+                          <RichBody key={i} data={block.body} ids={ids} />
+                        ) : (
+                          <Alert
+                            key={i}
+                            tone={block.tone === 'warning' ? 'warning' : 'info'}
+                            title={ltr(block.text)}
+                          />
+                        ),
+                      )}
+                    </div>
+                    {/* From 1024 px the two rooms share the height of the text. */}
+                    <div className="grid gap-4 max-lg:content-start md:max-lg:grid-cols-2 lg:min-h-[30rem] lg:grid-rows-[3fr_2fr] lg:gap-6">
+                      {(['room', 'lounge'] as const).map((photo) => (
+                        <div key={photo} className="relative aspect-[3/2] lg:aspect-auto">
+                          <ClinicPhoto
+                            photo={photo}
+                            sizes="(min-width: 1024px) 38rem, (min-width: 744px) 46vw, 92vw"
+                            className="absolute inset-0 size-full rounded-card object-cover"
+                          />
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </Band>
               )
@@ -153,7 +168,7 @@ export async function About({ page }: { page: Page }) {
             : null,
         ]}
       />
-      <PageBooking clinic={clinic} photo="reception" />
+      <PageBooking clinic={clinic} photo="entrance" />
       <JsonLd
         data={jsonLdGraph(breadcrumbNode(crumbs.map((c) => ({ name: c.label, path: c.href }))))}
       />

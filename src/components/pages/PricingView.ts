@@ -4,9 +4,8 @@ import { financeRule } from '@/fields/validators';
 import type { CatalogCategory, CatalogService } from '@/lib/data/catalog';
 import { buildPath } from '@/lib/paths';
 import { formatNumberFa } from '@/lib/persianText';
+import { whatsappHref } from '@/lib/whatsapp';
 import type { Clinic, FinancingOption, Service } from '@/payload-types';
-
-import { whatsappHref } from './view';
 
 /*
  * Pure view helpers of the pricing page (pricing-tiers-measure 1.2): what renders and the strings
@@ -64,10 +63,7 @@ export function fromPrices(
 
 /** wa.me with «سلام، دربارهٔ شرایط پرداخت و {option} سؤال دارم.» (conversion.md 8); null until verified (F12). */
 export function financingWhatsapp(phones: Clinic['phones'], title: string): string | null {
-  const base = whatsappHref(phones);
-  if (!base) return null;
-  const text = t('pages.pricing.financingWhatsappText').replaceAll('{name}', title);
-  return `${base.split('?')[0]}?text=${encodeURIComponent(text)}`;
+  return whatsappHref(phones, t('pages.pricing.financingWhatsappText').replaceAll('{name}', title));
 }
 
 // docs/ia.md 5 "Pricing": the restoration page and the three money services (studio Q12: the

@@ -15,14 +15,12 @@ import { t } from '@/i18n/fa';
 
 import { WCAG22AA } from '../helpers/axe';
 import { formsHydrated } from '../helpers/booking';
-import { requireRoutes, type PendingRoute } from '../helpers/pending';
 import { MAINTENANCE_ORIGIN } from '../helpers/servers';
 
 const TEMPLATES: ReadonlyArray<{
   name: string;
   url: string;
   status: number;
-  needs?: PendingRoute;
   /** A page outside the site shell (system pages): no site header and footer, one H1. */
   bare?: boolean;
 }> = [
@@ -60,7 +58,6 @@ const TEMPLATES: ReadonlyArray<{
 const size = (testInfo: TestInfo) => testInfo.project.name.split('-')[0];
 
 async function openTemplate(page: Page, template: (typeof TEMPLATES)[number]): Promise<void> {
-  if (template.needs) requireRoutes(template.needs);
   // The status proves the check ran on the template itself, not on an error page.
   const response = await page.goto(template.url);
   expect(response?.status()).toBe(template.status);

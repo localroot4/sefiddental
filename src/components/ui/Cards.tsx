@@ -14,41 +14,42 @@ export const STRETCHED =
 
 /**
  * A list of pages (services, guides): the title, one line and an arrow that moves on hover, in two
- * columns from 744 px (`columns={1}` keeps one). A hairline over each row, no boxes, so any count
+ * columns from 744 px, or as many as `columns`. A hairline over each row, no boxes, so any count
  * fills its lines. The whole row is the link.
  */
 export function IndexList(props: {
   items: Array<{ key: string | number; href: string; title: ReactNode; line?: ReactNode }>;
-  headingLevel?: 'h2' | 'h3';
-  columns?: 1 | 2;
-  className?: string;
+  columns?: 1 | 2 | 3;
 }) {
-  const Heading = props.headingLevel ?? 'h3';
   return (
     <ul
       className={cx(
-        'grid gap-x-16',
-        props.columns !== 1 && 'md:grid-cols-2 lg:gap-x-24',
-        props.className,
+        'grid',
+        props.columns === 3
+          ? 'gap-x-8 md:grid-cols-3 lg:gap-x-12'
+          : props.columns !== 1 && 'gap-x-16 md:grid-cols-2 lg:gap-x-24',
       )}
     >
       {props.items.map((item) => (
         <li
           key={item.key}
-          className="group/item relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 border-t border-line py-6"
+          className="group/item relative grid grid-cols-[minmax(0,1fr)_auto] content-start items-start gap-x-6 border-t border-line py-6"
         >
           <div className="grid gap-1">
-            <Heading className="font-display text-heading font-bold transition-colors group-hover/item:text-brand-strong">
+            <h3 className="font-display text-heading font-bold transition-colors group-hover/item:text-brand-strong">
               <a href={item.href} className={STRETCHED}>
                 {item.title}
               </a>
-            </Heading>
+            </h3>
             {item.line ? <p className="text-small text-ink-muted">{item.line}</p> : null}
           </div>
-          <Icon
-            name="arrow-forward"
-            className="text-brand transition-[translate] duration-(--dur-3) group-hover/item:-translate-x-1"
-          />
+          {/* As tall as the title's first line: titles and arrows of a row share one line. */}
+          <span className="flex h-[1lh] items-center text-heading">
+            <Icon
+              name="arrow-forward"
+              className="text-brand transition-[translate] duration-(--dur-3) group-hover/item:-translate-x-1"
+            />
+          </span>
         </li>
       ))}
     </ul>
@@ -66,17 +67,21 @@ export function DentistCard(props: {
   councilNumber?: string | null;
   media: ReactNode;
   href?: string;
-  headingLevel?: 'h2' | 'h3';
-  className?: string;
+  /** One of two in a row: the portrait turns square from 1024 px, where 4:5 outgrows the screen. */
+  pair?: boolean;
 }) {
-  const Heading = props.headingLevel ?? 'h3';
   return (
-    <article className={cx('group/dentist relative grid content-start gap-4', props.className)}>
-      <div className="relative aspect-[4/5] overflow-hidden rounded-card bg-surface-sunken">
+    <article className="group/dentist relative grid content-start gap-4">
+      <div
+        className={cx(
+          'relative aspect-[4/5] overflow-hidden rounded-card bg-surface-sunken',
+          props.pair && 'lg:aspect-square [&_img]:object-top',
+        )}
+      >
         {props.media}
       </div>
       <div className="grid gap-1">
-        <Heading className="font-display text-heading font-bold transition-colors group-hover/dentist:text-brand-strong">
+        <h3 className="font-display text-heading font-bold transition-colors group-hover/dentist:text-brand-strong">
           {props.href ? (
             <a href={props.href} className={STRETCHED}>
               {props.name}
@@ -84,7 +89,7 @@ export function DentistCard(props: {
           ) : (
             props.name
           )}
-        </Heading>
+        </h3>
         {props.specialty ? <p className="text-small text-ink-muted">{props.specialty}</p> : null}
         {props.councilNumber ? (
           <p className="text-caption text-ink-muted">
@@ -98,20 +103,25 @@ export function DentistCard(props: {
 
 /**
  * Family F: a native snap carousel under 1024 px (bleeding into the gutters, the tier scroller
- * values) and a grid from 1024. Focusable with a name so keyboard users can scroll.
+ * values) and from 1024 a grid of as many columns as cards, up to four; two cards fit side by side
+ * from 744. Focusable with a name so keyboard users can scroll.
  * A single card shows no peek of a next one: it takes the row up to 24rem.
  */
-export function CardRail(props: { label: string; children: ReactNode; className?: string }) {
-  const single = Children.toArray(props.children).length === 1;
+export function CardRail(props: { label: string; children: ReactNode }) {
+  const count = Children.toArray(props.children).length;
   return (
     <div
       role="region"
       aria-label={props.label}
       tabIndex={0}
       className={cx(
-        '-mx-gutter grid snap-x snap-mandatory grid-flow-col gap-3 overflow-x-auto scroll-px-gutter px-gutter pt-1 pb-3 lg:mx-0 lg:grid-flow-row lg:grid-cols-[repeat(auto-fill,minmax(20rem,1fr))] lg:gap-6 lg:overflow-visible lg:px-0 [&>*]:snap-start',
-        single ? 'auto-cols-[min(100%,24rem)]' : 'auto-cols-[min(84%,20rem)]',
-        props.className,
+        '-mx-gutter grid snap-x snap-mandatory grid-flow-col gap-3 overflow-x-auto scroll-px-gutter px-gutter pt-1 pb-3 lg:mx-0 lg:grid-flow-row lg:gap-6 lg:overflow-visible lg:px-0 [&>*]:snap-start',
+        count === 1 ? 'auto-cols-[min(100%,24rem)]' : 'auto-cols-[min(84%,20rem)]',
+        count === 2
+          ? 'md:mx-0 md:grid-flow-row md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0'
+          : count === 4
+            ? 'lg:grid-cols-4'
+            : 'lg:grid-cols-3',
       )}
     >
       {props.children}

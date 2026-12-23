@@ -19,11 +19,11 @@ import { WorkflowSection } from '@/components/home/sections/WorkflowSection';
 import { getHomeData, getHomePage } from '@/components/home/homeData';
 import { heroSubtext, sectionCopy, trustFacts } from '@/components/home/homeView';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { t } from '@/i18n/fa';
 import { DEMO_WORKFLOW, DEMO_WORKFLOW_HEADING } from '@/lib/demoContent';
 import { faqPageNode, jsonLdGraph } from '@/lib/seo/jsonld';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { getSiteInputs, pageSeoFrom } from '@/lib/seo/siteInputs';
+import { whatsappHref } from '@/lib/whatsapp';
 import type { Page } from '@/payload-types';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -51,10 +51,7 @@ export default async function HomePage() {
     question,
     answer,
   }));
-  const whatsapp =
-    clinic.phones.whatsappVerified && clinic.phones.whatsapp
-      ? `https://wa.me/${clinic.phones.whatsapp.replace(/^\+/, '')}?text=${encodeURIComponent(t('home.whatsappText'))}`
-      : null;
+  const whatsapp = whatsappHref(clinic.phones);
   return (
     <>
       <div data-page-type="home">
@@ -68,6 +65,7 @@ export default async function HomePage() {
             insurers: data.insurers,
           })}
         />
+        <ClinicSection />
         <ServicesSection tree={data.tree} copy={sectionCopy(page, 'services')} />
         <RestorationSection
           tiers={data.tiers}
@@ -86,7 +84,6 @@ export default async function HomePage() {
           />
         )}
         <CasesSection cases={data.cases} copy={sectionCopy(page, 'compare')} />
-        <ClinicSection />
         {data.demo.dentists ? (
           <DemoDentistsSection copy={sectionCopy(page, 'dentists')} />
         ) : (

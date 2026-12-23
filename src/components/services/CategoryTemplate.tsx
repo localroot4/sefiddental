@@ -11,11 +11,12 @@ import { getServiceTree } from '@/lib/data/catalog';
 import { getClinic } from '@/lib/data/globals';
 import { buildPath, PAGE_PATHS } from '@/lib/paths';
 import { breadcrumbNode, faqPageNode, itemListNode, jsonLdGraph } from '@/lib/seo/jsonld';
+import { whatsappHref } from '@/lib/whatsapp';
 import type { ServiceCategory } from '@/payload-types';
 
 import { firstVisitGuidePath } from './data';
 import { FaqBlock } from './sections';
-import { paragraphs, whatsappHref } from './view';
+import { paragraphs } from './view';
 
 /**
  * T-category (docs/ia.md): hero (A, no CTA), its services (C), the short guide text from the
@@ -32,10 +33,7 @@ export async function CategoryTemplate({ category }: { category: ServiceCategory
   const intro = paragraphs(category.intro);
   const faqs = (category.faqs ?? []).map(({ question, answer }) => ({ question, answer }));
   const title = category.h1 || category.title;
-  const whatsapp =
-    clinic.phones.whatsappVerified && clinic.phones.whatsapp
-      ? whatsappHref(clinic.phones.whatsapp)
-      : null;
+  const whatsapp = whatsappHref(clinic.phones);
   const crumbs = [
     { label: t('services.crumb.home'), href: '/' },
     { label: t('services.crumb.hub'), href: PAGE_PATHS['services-hub'] },

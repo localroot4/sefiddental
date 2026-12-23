@@ -1,6 +1,7 @@
 import { JsonLd } from '@/components/seo/JsonLd';
 import { RichBody } from '@/components/services/RichBody';
 import { headingAnchors } from '@/components/services/view';
+import { ButtonLink } from '@/components/ui/Button';
 import { Alternating, Band, heroTitleSize, PageHero } from '@/components/ui/Layout';
 import { Breadcrumbs } from '@/components/ui/Navigation';
 import { t } from '@/i18n/fa';
@@ -42,6 +43,16 @@ export async function DentistsHub({ page }: { page: Page }) {
         // The lead introduces the dentists by name and council number; until one is published
         // it would promise what the empty state or the demo cards below cannot show.
         summary={published.length ? (page.lead ?? undefined) : undefined}
+        actions={
+          <ButtonLink
+            size="lg"
+            href={PAGE_PATHS.booking}
+            track={{ event: 'booking_open', location: 'hero' }}
+            data-booking-cta=""
+          >
+            {t('pages.book')}
+          </ButtonLink>
+        }
         media={<HeroMedia media={page.heroMedia} photo="room" />}
       />
       <Alternating

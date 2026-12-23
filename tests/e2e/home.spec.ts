@@ -10,11 +10,11 @@ import { recordBeacons } from '../helpers/booking';
 const SECTIONS = [
   'hero',
   'trust',
+  'clinic',
   'services',
   'restoration',
   'workflow',
   'compare',
-  'clinic',
   'dentists',
   'voices',
   'journey',

@@ -26,13 +26,13 @@ function Group(props: { group: NavLinkData; items: NavLinkData[] }) {
       <a
         id={id}
         href={props.group.path}
-        className="group/niche mb-1 grid gap-3 rounded-control font-display text-body font-bold text-ink transition-colors hover:text-brand-strong"
+        className="mb-1 grid min-h-target gap-6 rounded-control font-display text-body font-bold text-ink transition-colors hover:text-brand-strong"
       >
         <Niche
           name={nicheOf(props.group.key)}
-          sizes="13rem"
-          className="overflow-hidden rounded-niche"
-          imgClassName="aspect-[5/4] object-[50%_62%] transition-transform duration-(--dur-4) group-hover/niche:scale-[1.04]"
+          sizes="7rem"
+          sill
+          className="ms-1 w-[7rem] [&>.sill]:-inset-x-1! [&>.sill]:h-3!"
         />
         {props.group.label}
       </a>
@@ -54,8 +54,8 @@ function Group(props: { group: NavLinkData; items: NavLinkData[] }) {
 /**
  * «خدمات» and its panel (nav spec 1.3, F21): a disclosure button that opens a Popover API panel,
  * so click, Esc and light dismiss work without script; ChromeScripts adds hover intent. One column
- * per service group, each under its niche: the groups with a page and their services, then the
- * standalone services; under them the secondary row. Labels and order come from Payload.
+ * per service group, each under its niche with its services, then the standalone services together
+ * in the last one; under them the secondary row. Labels and order come from Payload.
  */
 export function MegaMenu(props: {
   nav: NavTree;
@@ -90,13 +90,17 @@ export function MegaMenu(props: {
         className="inset-x-0 top-nav bottom-auto m-0 max-h-[calc(100dvh-var(--nav-h))] w-full max-w-none -translate-y-2 overflow-y-auto border-0 border-b border-line bg-surface p-0 text-ink opacity-0 shadow-floating transition-[opacity,translate,display,overlay] transition-discrete duration-(--dur-3) open:translate-y-0 open:opacity-100 starting:open:-translate-y-2 starting:open:opacity-0"
       >
         <div className="mx-auto w-full max-w-content px-gutter pt-6 pb-3">
-          <div className="grid grid-cols-5 gap-6 xl:gap-8">
+          <div className="grid auto-cols-fr grid-flow-col gap-6 xl:gap-8">
             {props.nav.groups.map((group) => (
               <Group key={group.key} group={group} items={group.items} />
             ))}
-            {props.nav.others.map((item) => (
-              <Group key={item.key} group={item} items={[]} />
-            ))}
+            {props.nav.others.length ? (
+              <div className="grid content-start gap-6">
+                {props.nav.others.map((item) => (
+                  <Group key={item.key} group={item} items={[]} />
+                ))}
+              </div>
+            ) : null}
           </div>
           <ul className="mt-3 flex flex-wrap items-center gap-x-8 border-t border-line pt-3">
             {row.map((link) => (

@@ -99,6 +99,12 @@ const nextConfig: NextConfig = {
         headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }],
       },
       {
+        // The version is the hash of the files (src/lib/imageVersion.ts).
+        source: '/:dir(niche|photos)/:path*',
+        has: [{ type: 'query', key: 'v' }],
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      {
         source: '/fonts/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }],
       },

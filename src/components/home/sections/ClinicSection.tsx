@@ -1,20 +1,34 @@
 import { ClinicPhoto } from '@/components/ui/ClinicPhoto';
 import { cx } from '@/components/ui/cx';
+import { TextLink } from '@/components/ui/TextLink';
 import { t } from '@/i18n/fa';
 import type { ClinicPhotoKey } from '@/lib/clinicPhotos';
+import { PAGE_PATHS } from '@/lib/paths';
 
-// Tall photos stand in the niche's arch, wide ones in the card radius: the row has a rhythm.
-const PHOTOS: ReadonlyArray<{ photo: ClinicPhotoKey; tall?: boolean }> = [
-  { photo: 'reception', tall: true },
-  { photo: 'lounge' },
-  { photo: 'chair', tall: true },
-  { photo: 'desk' },
-  { photo: 'room' },
+/** The wide room first, then a square and a wide one of the same height. */
+const PHOTOS: ReadonlyArray<{
+  photo: Extract<ClinicPhotoKey, 'room' | 'reception' | 'lounge'>;
+  sizes: string;
+  item?: string;
+  img: string;
+}> = [
+  {
+    photo: 'room',
+    sizes: '(min-width: 1360px) 79rem, 94vw',
+    item: 'md:col-span-2',
+    img: 'aspect-[4/3] md:aspect-[2/1]',
+  },
+  {
+    photo: 'reception',
+    sizes: '(min-width: 744px) 30vw, 94vw',
+    img: 'aspect-[4/3] md:aspect-square',
+  },
+  { photo: 'lounge', sizes: '(min-width: 744px) 60vw, 94vw', img: 'aspect-[2/1]' },
 ];
 
 /**
- * The clinic's rooms (family F-rail): a native snap row that runs to both edges of the screen,
- * drawn along with a mouse as well (rail.ts). Focusable, so the arrow keys scroll it.
+ * The clinic's rooms (family R), right under the promise: the real place before any service. The
+ * wide photo opens to the full measure as it comes up (`.photo-open`, globals.css).
  */
 export function ClinicSection() {
   return (
@@ -22,38 +36,32 @@ export function ClinicSection() {
       data-home-section="clinic"
       data-family="R"
       aria-labelledby="home-clinic-title"
-      className="pt-section"
+      className="mx-auto w-full max-w-content px-gutter pt-12 md:pt-16"
     >
-      <div className="mx-auto w-full max-w-content px-gutter">
-        <h2 id="home-clinic-title" className="rise font-display text-display-2 font-bold">
-          {t('home.clinic.heading')}
-        </h2>
-      </div>
-      <ul
-        data-rail=""
-        tabIndex={0}
-        aria-label={t('home.clinic.rail')}
-        className="snap-row mt-8 flex snap-x gap-4 overflow-x-auto px-[max(var(--gutter),calc((100vw-var(--container))/2+var(--gutter)))] pb-2 select-none md:mt-12 md:gap-6 pointer-fine:cursor-grab pointer-fine:snap-none data-drag:cursor-grabbing"
-      >
-        {PHOTOS.map(({ photo, tall }) => (
-          <li key={photo} className="shrink-0 snap-center">
-            <figure className="grid gap-3">
-              <ClinicPhoto
-                photo={photo}
-                sizes={tall ? '28rem' : '(min-width: 744px) 52rem, 38rem'}
-                className={cx(
-                  // On a phone every photo fits the screen, with its caption.
-                  'h-[min(58svh,98vw)] w-auto md:h-[clamp(18rem,58svh,34rem)] max-w-none object-cover',
-                  tall ? 'aspect-[4/5] rounded-niche' : 'aspect-[6/7] rounded-card md:aspect-[3/2]',
-                )}
-              />
-              <figcaption className="font-semibold">
-                {t(`home.clinic.${photo as 'lounge'}`)}
-              </figcaption>
+      <h2 id="home-clinic-title" className="rise font-display text-display-2 font-bold">
+        {t('home.clinic.heading')}
+      </h2>
+      <ul className="mt-6 grid gap-6 md:mt-10 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-y-8">
+        {PHOTOS.map(({ photo, sizes, item, img }) => (
+          <li key={photo} className={item}>
+            <figure>
+              <span
+                className={cx('block overflow-clip rounded-card', photo === 'room' && 'photo-open')}
+              >
+                <ClinicPhoto
+                  photo={photo}
+                  sizes={sizes}
+                  className={cx('block w-full object-cover', img)}
+                />
+              </span>
+              <figcaption className="mt-3 font-semibold">{t(`home.clinic.${photo}`)}</figcaption>
             </figure>
           </li>
         ))}
       </ul>
+      <TextLink standalone href={PAGE_PATHS.address} className="mt-4 -ms-2">
+        {t('nav.address')}
+      </TextLink>
     </section>
   );
 }

@@ -6,7 +6,6 @@ export const NAV_MESSAGES = {
   'nav.cases': 'قبل و بعد',
   'nav.pricing': 'هزینه و پرداخت',
   'nav.address': 'آدرس و ساعات',
-  'nav.otherServices': 'سایر خدمات',
   'nav.allServices': 'همهٔ خدمات',
   'nav.guideHub': 'راهنمای بیمار',
   'nav.firstVisit': 'اولین مراجعه',

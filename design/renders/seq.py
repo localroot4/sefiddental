@@ -12,10 +12,10 @@ def emission(name,color,p):
     m=emit(color,p); m.name=name; return m
 def shot(i,px,spp,out):
     t=i/(N-1); rot=24+200*t
-    scan=1-ss(.02,.22,t); wire=ss(.27,.47,t); solid=ss(.52,.74,t); fin=ss(.76,.92,t); 
+    scan=1-ss(-.09,.21,t); wire=ss(.27,.47,t); solid=ss(.52,.74,t); fin=ss(.76,.92,t); 
     lig=.34+.66*fin
     niche(light=lig,spp=spp,px=px,look=.15,sill=.42); frame(0,0,px)
-    k=1.58; z=-H/2+.72+1.44*k+.12; q=dict(rot=rot,k=k)
+    k=1.58; z=TOP+1.50*k+.12; q=dict(rot=rot,k=k,mount=False); pin(0,1.28,TOP,z-.1*k)
     hz=lambda f: ZB-.02+(ZT-ZB+.04)*f
     if t<.50:   # the scan: points from the top down, then gone where the mesh has grown
         d=np.load(R+'molar.npz'); v=d['v']; rs=np.random.RandomState(4); idx=[]; 
@@ -27,16 +27,16 @@ def shot(i,px,spp,out):
         if len(P):
             bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1,radius=.0085); ball=bpy.context.object; ball.data.materials.append(emission('pt',MINT,3.4)); 
             me=bpy.data.meshes.new('p'); me.from_pydata(P.tolist(),[],[]); po=bpy.data.objects.new('p',me); bpy.context.collection.objects.link(po); ball.parent=po; po.instance_type='VERTS'
-            po.scale=(k,)*3; po.rotation_euler=(math.radians(-13),math.radians(8),math.radians(rot)); po.location=(0,1.28,z)
+            po.scale=(k,)*3; po.rotation_euler=(math.radians(-11),math.radians(5),math.radians(rot)); po.location=(0,1.28,z)
     def ring(h,p,col=MINT):
         # a thin light line where the plane meets the tooth
         r=molar('ring'); m=emission('ring',col,p); r.data.materials.append(m); cut(m,h-.012,False); 
-        nt=m.node_tree; cut(m,h+.012,True); r.scale=(k*1.004,)*3; r.rotation_euler=(math.radians(-13),math.radians(8),math.radians(rot)); r.location=(0,1.28,z); r.visible_shadow=False
-    if .02<t<.24: ring(hz(scan),9)
+        nt=m.node_tree; cut(m,h+.012,True); r.scale=(k*1.004,)*3; r.rotation_euler=(math.radians(-11),math.radians(5),math.radians(rot)); r.location=(0,1.28,z); r.visible_shadow=False
+    if t<.21: ring(hz(scan),9)
     if t>.27 and solid<1:
         w=lowpoly(); m=emission('w',MINT,1.5); w.data.materials.append(m); 
         if wire<1: cut(m,hz(wire),True)
-        w.scale=(k*1.002,)*3; w.rotation_euler=(math.radians(-13),math.radians(8),math.radians(rot)); w.location=(0,1.28,z); w.visible_shadow=False
+        w.scale=(k*1.002,)*3; w.rotation_euler=(math.radians(-11),math.radians(5),math.radians(rot)); w.location=(0,1.28,z); w.visible_shadow=False
         if solid>0:cut(m,hz(solid),False)
     if solid>0:
         e=enamel(); 

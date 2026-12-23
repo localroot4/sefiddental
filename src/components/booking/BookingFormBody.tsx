@@ -8,15 +8,15 @@ import { ChipGroup, CONTROL, TextField } from '@/components/ui/Field';
 import { Icon } from '@/components/ui/Icon';
 import { TextLink } from '@/components/ui/TextLink';
 import { EMERGENCY_PATH, t, type MessageKey } from '@/i18n/fa';
-import { NAME_MAX } from '@/lib/booking/request';
 import { getClinic, getFeatures } from '@/lib/data/globals';
 import { getPublished } from '@/lib/data/published';
 import { PAGE_PATHS } from '@/lib/paths';
 import { formatPhoneFa, PHONE_ERRORS, REGISTERED_NUMBER_LABEL, telHref } from '@/lib/phone';
+import { whatsappHref } from '@/lib/whatsapp';
 
 import type { BookingFormIsland } from './BookingFormIsland';
-import { BookingSuccessExtras, successWhatsappHref } from './BookingSuccess';
-import { BOOKING_FIELDS as F, BOOKING_GROUPS, TIME_PREFS } from './fields';
+import { BookingSuccessExtras } from './BookingSuccess';
+import { BOOKING_FIELDS as F, BOOKING_GROUPS, NAME_MAX, TIME_PREFS } from './fields';
 import type { BookingRestore } from './restore';
 
 /**
@@ -78,7 +78,7 @@ export async function BookingFormBody({
   const free = features.freeConsultation !== false;
   const p = `bk-${props.instance}`;
   const landline = clinic.phones.landline;
-  const whatsapp = successWhatsappHref(clinic.phones);
+  const whatsapp = whatsappHref(clinic.phones, t('booking.whatsappText'));
   const kept = props.restore?.values ?? {};
 
   const chips = (

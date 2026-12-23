@@ -6,7 +6,6 @@
 // counts (H39). Desktop-light and phone-light only, as pages.spec.ts; request-level rows once.
 import { expect, test, type APIRequestContext, type Page, type TestInfo } from '@playwright/test';
 
-import { requireRoutes } from '../helpers/pending';
 import { APP_ORIGIN, INDEXING_ORIGIN } from '../helpers/servers';
 
 const MARK = 'نمونهٔ آزمایشی';
@@ -20,10 +19,6 @@ const DRAFT = '/مقالات/نمونه-آزمایشی-پیش-نویس';
 const DENTIST = '/پزشکان/دکتر-نمونه-آزمایشی';
 const RESTORATION = '/خدمات/ترمیم-دندان';
 const PERSIAN_DOCUMENT = /<html[^>]*\slang="fa"[^>]*\sdir="rtl"/;
-
-test.beforeEach(() => {
-  requireRoutes('articlesHub', 'article', 'articleCategory', 'tag');
-});
 
 function only(testInfo: TestInfo, ...projects: string[]): void {
   test.skip(!projects.includes(testInfo.project.name), `runs in ${projects.join(', ')}`);
@@ -239,10 +234,6 @@ test('T-AR3 blocks: callout, table with th scope, lazy video poster, figure with
   page,
 }, testInfo) => {
   only(testInfo, 'desktop-light', 'phone-light');
-  test.fixme(
-    true,
-    'TEMPLATES step 2 adds the block converters (H8); the blocks render nothing yet',
-  );
   await open(page, POST);
   const reading = page.locator('[data-section="reading"]');
   await expect(reading.getByText(`${MARK}: نکتهٔ کوتاه داخل مقاله.`)).toBeVisible();
@@ -284,7 +275,7 @@ test('T-AR5 categories: A (13 posts) is indexable, B (1 post) is noindex,follow;
 }, testInfo) => {
   only(testInfo, 'desktop-light');
   const a = headOf(await (await get(request, CATEGORY_A, '', INDEXING_ORIGIN)).text());
-  expect(a.robots).toBe('index, follow');
+  expect(a.robots).toBe('index, follow, max-image-preview:large');
   expect(a.title).toBe(`${MARK}: دستهٔ الف | مقالات کلینیک دندانپزشکی سفید`);
   const b = headOf(await (await get(request, CATEGORY_B, '', INDEXING_ORIGIN)).text());
   expect(b.robots).toBe('noindex, follow');

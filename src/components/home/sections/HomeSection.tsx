@@ -19,7 +19,6 @@ export function HomeSection(props: {
   section: string;
   family: string;
   copy: Copy;
-  action?: ReactNode;
   tone?: 'plain' | 'raised' | 'soft';
   beside?: ReactNode;
   children: ReactNode;
@@ -30,7 +29,6 @@ export function HomeSection(props: {
       id={id}
       title={ltr(props.copy.heading)}
       lead={props.copy.intro ? ltr(props.copy.intro) : undefined}
-      action={props.action}
       className={props.beside ? 'mb-6 md:mb-6' : undefined}
     />
   ) : null;

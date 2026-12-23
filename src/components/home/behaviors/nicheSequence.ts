@@ -16,13 +16,14 @@ export const progressOf = (rect: { top: number; height: number }, viewport: numb
  * The digital method ([data-niche-sequence]): `data-live` turns the list into the sticky stage
  * (`.wf` in globals.css). The stage follows the native scroll, never moves it: a frame loop that
  * runs only while the section is in view reads its place, marks the current step (`data-on`, and
- * `data-past` behind it) and draws the frame of that place. The steps' own stills show until the
+ * `data-past` behind it), fills the oak line (`--wf`) and draws the frame of that place. The steps' own stills show until the
  * frames come and for good without them. Under reduced motion the list stays a list.
  */
 export function setupNicheSequence(root: ParentNode, win: Window = window): () => void {
   const section = root.querySelector<HTMLElement>('[data-niche-sequence]');
   const canvas = section?.querySelector<HTMLCanvasElement>('[data-niche-canvas]');
   if (!section || !canvas) return () => {};
+  const track = section.querySelector<HTMLElement>('.wf-track');
   const steps = [...section.querySelectorAll<HTMLElement>('[data-step]')];
   if (
     steps.length < TURNS.length + 1 ||
@@ -55,6 +56,7 @@ export function setupNicheSequence(root: ParentNode, win: Window = window): () =
       step.toggleAttribute('data-on', i === on);
       step.toggleAttribute('data-past', i < on);
     });
+    track?.style.setProperty('--wf', at.toFixed(4));
     if (inView) kick();
   };
   const kick = () => {

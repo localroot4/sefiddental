@@ -37,6 +37,8 @@ export function DentistList(props: { doctors: DentistItem[] }) {
   if (props.doctors.length === 0) {
     return <EmptyState action={<BookAction />}>{t('pages.dentists.empty')}</EmptyState>;
   }
+  const pair = props.doctors.length === 2;
+  const sizes = pair ? '(min-width: 744px) 48vw, 84vw' : '(min-width: 1024px) 26rem, 84vw';
   return (
     // The rail's own name: the section around it is already named by its H2 (axe landmark-unique).
     <CardRail label={t('pages.dentists.rail')}>
@@ -50,14 +52,16 @@ export function DentistList(props: { doctors: DentistItem[] }) {
             councilLabel={t('ui.dentist.council')}
             councilNumber={doctor.councilNumber}
             href={buildPath('doctors', doctor) ?? undefined}
+            pair={pair}
             media={
               photo ? (
-                <Picture media={photo} crop="portrait" sizes="(min-width: 1024px) 26rem, 84vw" />
+                <Picture media={photo} crop="portrait" sizes={sizes} />
               ) : (
                 <MediaPlaceholder
                   caption={t('pages.photo.dentist')}
                   // Demo dentists only (negative ids): a real dentist never gets a stock face.
                   demo={doctor.id < 0 ? DEMO_DOCTOR_PHOTOS[-doctor.id - 1] : undefined}
+                  sizes={sizes}
                 />
               )
             }

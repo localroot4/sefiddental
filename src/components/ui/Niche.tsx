@@ -1,8 +1,10 @@
+import { IMAGE_VERSION } from '@/lib/imageVersion';
+
 import { cx } from './cx';
 
 /**
  * The niche set (design/renders, public/niche): one object in a lit green niche, 4:5, on an oak
- * sill. One image per service group, one per restoration level, one per workflow step.
+ * sill. One image per service group and one that is true for each service, one per restoration level, one per workflow step.
  */
 export type NicheName =
   | 'cosmetic'
@@ -10,6 +12,14 @@ export type NicheName =
   | 'care'
   | 'ortho'
   | 'child'
+  | 'smile'
+  | 'gum'
+  | 'denture'
+  | 'shade'
+  | 'wisdom'
+  | 'crown'
+  | 'canal'
+  | 'scaling'
   | 'level1'
   | 'level2'
   | 'level3'
@@ -27,10 +37,27 @@ const OF: Record<string, NicheName> = {
   orthodontics: 'ortho',
   kids: 'child',
   pediatric: 'child',
+  'ceramic-laminate': 'cosmetic',
+  'composite-veneer': 'smile',
+  'smile-design': 'smile',
+  diastema: 'smile',
+  bleaching: 'shade',
+  'gum-lift': 'gum',
+  implant: 'implant',
+  overdenture: 'denture',
+  'oral-surgery': 'wisdom',
+  extraction: 'wisdom',
+  'gum-surgery': 'gum',
+  restoration: 'level1',
+  'inlay-onlay': 'care',
+  crown: 'crown',
+  scaling: 'scaling',
+  'root-canal': 'canal',
 };
 
-/** The niche of a service group: by its key, its accent, or a standalone service's key. */
-export const nicheOf = (key: string | null | undefined): NicheName => OF[key ?? ''] ?? 'care';
+/** The niche of a service or a group by its key; a service without its own takes its group's. */
+export const nicheOf = (key: string | null | undefined, group?: string | null): NicheName =>
+  OF[key ?? ''] ?? OF[group ?? ''] ?? 'care';
 
 const LEVELS: readonly NicheName[] = ['level1', 'level2', 'level3'];
 
@@ -42,17 +69,16 @@ export const tierNiche = (index: number): NicheName | undefined => LEVELS[index]
 
 const srcSet = (name: NicheName, ext: 'avif' | 'webp') =>
   [480, name.startsWith('step') ? 800 : 960]
-    .map((width) => `/niche/${name}-${width}.${ext} ${width}w`)
+    .map((width) => `/niche/${name}-${width}.${ext}${IMAGE_VERSION} ${width}w`)
     .join(', ');
 
 /**
  * One niche image in the niche's own arch. `sizes` is the drawn width; `sill` lays the oak ledge
- * under it. Decorative unless it gets an `alt`: a title beside it says what the group is.
+ * under it. Decorative: a title beside it says what the group is.
  */
 export function Niche(props: {
   name: NicheName;
   sizes: string;
-  alt?: string;
   sill?: boolean;
   /** The page's LCP image: eager, at high priority. */
   priority?: boolean;
@@ -64,10 +90,10 @@ export function Niche(props: {
       <picture>
         <source type="image/avif" srcSet={srcSet(props.name, 'avif')} sizes={props.sizes} />
         <img
-          src={`/niche/${props.name}-480.webp`}
+          src={`/niche/${props.name}-480.webp${IMAGE_VERSION}`}
           srcSet={srcSet(props.name, 'webp')}
           sizes={props.sizes}
-          alt={props.alt ?? ''}
+          alt=""
           width={480}
           height={600}
           loading={props.priority ? 'eager' : 'lazy'}

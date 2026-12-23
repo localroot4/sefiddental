@@ -10,7 +10,6 @@ export const SERVICES_MESSAGES = {
   'services.whatsapp': 'پیام در واتساپ',
   'services.whatsappText':
     'سلام، از صفحهٔ {name} در سایت کلینیک سفید پیام می‌دهم. می‌خواهم دربارهٔ {name} بیشتر بدانم.',
-  'services.whatsappGeneric': 'سلام، از سایت کلینیک سفید پیام می‌دهم. سؤالی دربارهٔ نوبت دارم.',
   'services.facts.label': 'خلاصهٔ درمان',
   'services.fact.sessions': 'تعداد جلسه',
   'services.fact.duration': 'مدت',

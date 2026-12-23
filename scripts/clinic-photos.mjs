@@ -26,16 +26,16 @@ const DENTISTS = {
 /** Photo of src/lib/clinicPhotos.ts → source file, focal point and zoom. */
 const ROOMS = {
   reception: ['reception.jpg', 0.5, 0.42],
-  lounge: ['lounge.jpg', 0.55, 0.5, 1],
-  chair: ['room-chair.jpg', 0.5, 0.55],
+  // The benches, the table and the plant only: above them a taped window and a camera, beside them a bin.
+  lounge: ['lounge.jpg', 0.66, 0.7, 1.47],
   room: ['room-window.jpg', 0.5, 0.5],
-  desk: ['desk-toys.jpg', 0.5, 0.5],
   tray: ['instrument-tray.jpg', 0.6, 0.45, 1.15],
-  entrance: ['entrance.jpg', 0.38, 0.5, 1.3],
+  // Between the flyers on the left wall and the shop on the right.
+  entrance: ['entrance.jpg', 0.455, 0.41, 1.37],
 };
 
 /** Exposure of the photos taken against the window or in a dim room. */
-const LIGHT = { chair: 1.3, room: 1.5, desk: 1.35, tray: 1.15 };
+const LIGHT = { room: 1.5, tray: 1.15 };
 
 /** The largest `ratio` box around (fx, fy) inside the image, shrunk by `zoom`, kept inside. */
 function cropBox(w, h, ratio, fx, fy, zoom = 1) {

@@ -26,18 +26,32 @@ def niche(light=1.,spp=40,px=800,margin=0.,sill=0.,plinth=True,look=.15,shelf=Fa
     hole=shape(-W/2,W/2,-H/2,H/2,(RAD,RAD,0,0)); outer=[(-14,-12),(14,-12),(14,10),(-14,10)]
     wall=mat('wall',(.9,.9,.9),.9); w=curve('wall',[outer,hole],wall,extrude=.05); w.is_holdout=True; w.location[1]=-.05
     green=mat('green',srgb('#0A5A54'),.62)
-    curve('sides',[hole],green,extrude=DEP/2,fill='NONE',y=DEP/2); curve('back',[outer],green,y=DEP)
+    curve('sides',[hole],green,extrude=DEP/2,fill='NONE',y=DEP/2); curve('back',[outer],mat('reveal',(.86,.70,.48),.8),y=DEP)
+    # the back panel stands off the wall; a warm strip behind its edge lights the gap
+    G=.17; curve('panel',[shape(-W/2+G,W/2-G,-H/2-.2,H/2-G,(RAD-G,RAD-G,0,0),96)],green,extrude=.04,y=DEP-.30)
+    I=.34; P=[p for p in shape(-W/2+I,W/2-I,-H/2,H/2-I,(RAD-I,RAD-I,0,0),96) if p[1]>-H/2+.01]
+    c=bpy.data.curves.new('led','CURVE'); c.dimensions='3D'; c.bevel_depth=.035; s_=c.splines.new('POLY'); k0=max(range(len(P)),key=lambda i:math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]))
+    P=P[k0:]+P[:k0]; P=[(P[0][0],-H/2+.05)]+P+[(P[-1][0],-H/2+.05)]; s_.points.add(len(P)-1)
+    for i,(x,z) in enumerate(P): s_.points[i].co=(x,DEP-.13,z,1)
+    o=bpy.data.objects.new('led',c); c.materials.append(emit((1,.80,.55),17*(.45+.55*light))); bpy.context.collection.objects.link(o)
     slab('floor',-W,W,0,DEP+.2,-H/2-.6,-H/2,(0,0,0,0),green,.002)
     if plinth:
         slab('plinth',-1.42,1.42,.22,2.36,-H/2-.3,-H/2+.72,(1.07,)*4,oak('Z'),.045,seg=60)
     ext=margin*.86 if margin else .3   # without a margin the sill runs past the frame: no gap at the sides
     if sill: slab('sill',-W/2-ext,W/2+ext,-.30,DEP,-H/2-sill*.92,-H/2+.001,(.12,.12,0,0),oak('X'),.035)
-    # cove light in the ceiling, key from the room, a cool fill, a warm kicker
-    area((0,1.0,H/2-.10),3.4,150*light,(1,.86,.68),target=(0,1.1,-3),size_y=1.5)
-    area((4.4,-6.5,4.4),3.2,520*light,(1,.975,.94),target=(0,1.1,0)); area((-5.2,-5.2,1.6),2.2,170*light,(.78,.97,1),target=(0,1.1,0),size_y=4)
+    # a large soft key from the room, an overhead bank, a cool fill
+    area((3.9,-6.2,4.6),4.6,520*light,(1,.975,.94),target=(0,1.1,-.2),shape='DISK'); area((-5.2,-5.2,1.6),2.6,170*light,(.80,.97,1),target=(0,1.1,-.4),size_y=4.6,shape='ELLIPSE')
+    area((0,-1.6,6.4),3.6,210*light,(1,.95,.88),target=(0,1.3,-2),size_y=1.6)
+    # a downlight set in the ceiling: the pool on the plinth and the soft fan on the panel
+    l=bpy.data.lights.new('spot','SPOT'); l.energy=900*light; l.color=(1,.88,.72); l.spot_size=math.radians(74); l.spot_blend=1.; l.shadow_soft_size=.5
+    o=bpy.data.objects.new('spot',l); o.location=(0,1.0,H/2-.12); o.rotation_euler=(math.radians(7),0,0); bpy.context.collection.objects.link(o)
     return s
-def tooth(z=None,k=1.58,rot=24,tilt=(-13,8),y=1.28,m=None,name='molar'):
-    t=molar(name); t.data.materials.append(m or enamel()); t.scale=(k,)*3; t.rotation_euler=(math.radians(tilt[0]),math.radians(tilt[1]),math.radians(rot)); t.location=(0,y,z if z is not None else -H/2+.72+1.44*k+.12); return t
+TOP=-H/2+.72   # the plinth's top
+def tooth(z=None,k=1.58,rot=24,tilt=(-11,5),y=1.28,m=None,name='molar',mount=True):
+    z=TOP+1.50*k+.12 if z is None else z
+    t=molar(name); t.data.materials.append(m or enamel()); t.scale=(k,)*3; t.rotation_euler=(math.radians(tilt[0]),math.radians(tilt[1]),math.radians(rot)); t.location=(0,y,z)
+    if mount: pin(0,y,TOP,z-.1*k)
+    return t
 def render(name): bpy.context.scene.render.filepath=R+name; bpy.ops.render.render(write_still=True)
 if __name__=='__main__':
     px=int(sys.argv[1]); niche(px=px,margin=.34,sill=.42,spp=36 if px<900 else 128); frame(.34,.42,px); tooth(); render('n-hero.png')

@@ -12,7 +12,6 @@ import {
   relatedServices,
   serviceFacts,
   splitBody,
-  whatsappHref,
 } from './view';
 
 type Body = NonNullable<Service['body']>;
@@ -78,18 +77,6 @@ describe('services view', () => {
     const fallback = relatedServices({ id: 11, categoryId: 1, relatedIds: [] }, tree);
     expect(fallback.map((s) => s.id)).toEqual([10, 12, 13]);
     expect(relatedServices({ id: 20, categoryId: 2, relatedIds: [] }, tree)).toEqual([]);
-  });
-
-  it('SE5 WhatsApp links carry the service prefill (or the generic one), URL-encoded', () => {
-    const href = whatsappHref('+989205451054', 'ترمیم دندان');
-    expect(href.startsWith('https://wa.me/989205451054?text=')).toBe(true);
-    const text = decodeURIComponent(href.split('text=')[1] ?? '');
-    expect(text).toBe(
-      'سلام، از صفحهٔ ترمیم دندان در سایت کلینیک سفید پیام می‌دهم. می‌خواهم دربارهٔ ترمیم دندان بیشتر بدانم.',
-    );
-    expect(decodeURIComponent(whatsappHref('+989205451054').split('text=')[1] ?? '')).toBe(
-      'سلام، از سایت کلینیک سفید پیام می‌دهم. سؤالی دربارهٔ نوبت دارم.',
-    );
   });
 
   it('SE6 heading anchors: H2s only, Persian slugs, numbered repeats, never a reserved id', () => {

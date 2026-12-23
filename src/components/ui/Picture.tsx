@@ -1,8 +1,6 @@
 import { mediaPath } from '@/lib/data/mediaPath';
 import type { Media } from '@/payload-types';
 
-import { cx } from './cx';
-
 type SizeName = keyof NonNullable<Media['sizes']>;
 
 // Payload image sizes (src/collections/Media.ts): WebP with an AVIF twin named `<size>Avif`.
@@ -43,7 +41,6 @@ export function Picture(props: {
   priority?: boolean;
   /** Overrides the media alt; '' for a decorative image. */
   alt?: string;
-  className?: string;
 }) {
   const crop = props.crop ?? 'landscape';
   const webp = sources(props.media, crop, false);
@@ -59,7 +56,7 @@ export function Picture(props: {
       ? props.media.blurDataURLPortrait
       : props.media.blurDataURL;
   return (
-    <span className={cx('relative block size-full', props.className)}>
+    <span className="relative block size-full">
       {blur ? (
         // eslint-disable-next-line @next/next/no-img-element -- next/image writes a style attribute (F3)
         <img

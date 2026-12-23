@@ -6,6 +6,10 @@ newer one wins.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-23 | The clinic's real rooms come right under the promise on the home page, before any service | The owner asked for a more real site, at the level of a large clinic; the place itself is the strongest proof |
+| 2026-12-23 | Every object in a niche stands on a brass pin, in a niche with a hidden warm light; each service has an image of its own treatment | Floating teeth looked unreal, and one image for several services said nothing true about them |
+| 2026-12-23 | All checks run locally before a push; GitHub CI is only the gate of a deploy | The owner does not want to depend on GitHub to test |
+| 2026-12-23 | The search titles of home, «آدرس», «خدمات», «خدمات/زیبایی» and «رزرو نوبت» name the place: «خانی‌آباد نو» or «جنوب تهران» (`docs/seo/keyword-map.md`) | People search for a dentist by area; the old titles of four of these pages named no place, and home named only «جنوب تهران» |
 | 2026-12-23 | The whole site and the admin get the «طاقچه» design: a lit green niche with an oak ledge for everything that matters (`docs/design/DESIGN.md`) | The owner did not like the scroll story and the layout of the old site at all, and asked for something clean, striking and correct in every detail |
 | 2026-12-23 | The scroll story is removed with its code: the flying logo, the intro, the smile band, the footer game, the light-mode notice, WebGL, GSAP, Lenis and the device tiers. Replaces brief decisions 7, 8, 16, 19, 20 and 22 | The empty spaces, the stepped layout and the clutter all came from it; patching it had failed for several rounds |
 | 2026-12-23 | One sticky scene stays: the digital method, where the tooth changes with each step | The owner liked the tooth's changing states in that section and missed them when they were gone |

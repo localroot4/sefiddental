@@ -39,11 +39,19 @@ describe('content pages booking block (family J)', () => {
       /<img[^>]*src="([^"]+)"/.exec(
         renderToStaticMarkup(<PageBooking clinic={CLINIC} {...props} />),
       )?.[1];
-    expect(src({})).toContain('lounge');
-    expect(src({ photo: 'reception' })).toContain('reception');
+    expect(src({})).toContain('reception');
+    expect(src({ photo: 'room' })).toContain('room');
     const map = { url: '/api/media/file/map.webp', width: 800, height: 600, alt: 'نقشه' };
     const clinic = { ...CLINIC, maps: { staticMap: map } } as unknown as Clinic;
     expect(src({ clinic })).toContain('map.webp');
-    expect(src({ clinic, map: false })).toContain('lounge');
+    expect(src({ clinic, map: false })).toContain('reception');
+  });
+
+  it('PB3 the address page, which has the address and the hours above, does not repeat them', () => {
+    const html = (map?: boolean) => renderToStaticMarkup(<PageBooking clinic={CLINIC} map={map} />);
+    expect(html()).toContain(CLINIC.address.fullFa);
+    expect(html()).toContain('<table');
+    expect(html(false)).not.toContain(CLINIC.address.fullFa);
+    expect(html(false)).not.toContain('<table');
   });
 });

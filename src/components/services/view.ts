@@ -112,14 +112,6 @@ export function relatedHeading(services: number, articles: number): string {
   return articles ? t('services.related.articles') : t('services.related.none');
 }
 
-/** wa.me link with the prefill of conversion.md 8 (no personal data): the service's, else generic. */
-export function whatsappHref(e164: string, navLabel?: string): string {
-  const text = navLabel
-    ? t('services.whatsappText').replaceAll('{name}', navLabel)
-    : t('services.whatsappGeneric');
-  return `https://wa.me/${e164.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
-}
-
 type LexicalNode = { type?: string; tag?: string; text?: string; children?: LexicalNode[] };
 type LexicalRoot = { root: { children: LexicalNode[] } };
 

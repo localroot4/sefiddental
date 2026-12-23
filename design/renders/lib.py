@@ -27,7 +27,7 @@ def molar(name='molar'):
 
 def enamel(root=True,shade=(.90,.875,.82)):
     m=bpy.data.materials.new('enamel'); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']
-    b.inputs['Roughness'].default_value=.17; b.inputs['IOR'].default_value=1.55; b.inputs['Subsurface Weight'].default_value=.55; b.inputs['Subsurface Radius'].default_value=(.55,.42,.30); b.inputs['Subsurface Scale'].default_value=.12
+    b.inputs['Roughness'].default_value=.22; b.inputs['IOR'].default_value=1.55; b.inputs['Subsurface Weight'].default_value=.55; b.inputs['Subsurface Radius'].default_value=(.55,.42,.30); b.inputs['Subsurface Scale'].default_value=.12
     b.inputs['Coat Weight'].default_value=.6; b.inputs['Coat Roughness'].default_value=.05
     tc=nt.nodes.new('ShaderNodeTexCoord'); sx=nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'],sx.inputs[0])
     r=nt.nodes.new('ShaderNodeValToRGB'); mr=nt.nodes.new('ShaderNodeMapRange'); mr.inputs[1].default_value=-1.5; mr.inputs[2].default_value=1.0; nt.links.new(sx.outputs[2],mr.inputs[0]); nt.links.new(mr.outputs[0],r.inputs[0])
@@ -46,6 +46,15 @@ def mat(name,color,rough=.5,**k):
     m=bpy.data.materials.new(name); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=(*color,1); b.inputs['Roughness'].default_value=rough
     for a,v in k.items(): b.inputs[a].default_value=v
     return m
+
+def brass(): return mat('brass',(.78,.56,.30),.26,Metallic=1.)
+
+def pin(x,y,z0,z1,r=.034):
+    # the museum mount: a slim brass rod on a small foot; nothing in the set floats
+    b=brass()
+    for rad,a,c in ((r,z0,z1),(.15,z0,z0+.035)):
+        bpy.ops.mesh.primitive_cylinder_add(radius=rad,depth=c-a,vertices=64,location=(x,y,(a+c)/2)); o=bpy.context.object; o.data.materials.append(b); o.data.shade_smooth()
+        m=o.modifiers.new('b','BEVEL'); m.width=min(.012,rad*.3); m.segments=3; m.limit_method='ANGLE'
 
 def srgb(h): 
     c=[int(h[i:i+2],16)/255 for i in (1,3,5)]; return tuple(((x+.055)/1.055)**2.4 if x>.04045 else x/12.92 for x in c)

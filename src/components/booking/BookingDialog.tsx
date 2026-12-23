@@ -24,8 +24,6 @@ const CLOSE = { command: 'close', commandfor: BOOKING_DIALOG_ID } as const;
  * (BookingFormIslandDeferred): until then, or if it fails to load, the links navigate too.
  */
 export async function BookingDialog(props: {
-  /** Slug or key of the service the page is about: the form shows «خدمت: …» (conversion.md 5.1). */
-  service?: string;
   /** Off on the emergency page, which is where the link goes. */
   emergencyLink?: boolean;
 }) {
@@ -41,9 +39,10 @@ export async function BookingDialog(props: {
       id={BOOKING_DIALOG_ID}
       aria-labelledby="bk-dialog-title"
       data-booking-dialog=""
-      className="mx-0 mt-auto mb-0 max-h-[100dvh] w-full max-w-none translate-y-full overflow-y-auto overscroll-contain rounded-t-card border border-b-0 border-line bg-surface-raised scroll-pb-[calc(var(--space-6)+env(safe-area-inset-bottom))] px-6 pt-0 text-ink shadow-floating transition-[translate,opacity,display,overlay] transition-discrete duration-(--dur-3) backdrop:bg-backdrop open:translate-y-0 starting:open:translate-y-full lg:m-auto lg:max-h-[calc(100dvh-var(--space-12))] lg:max-w-[36rem] lg:translate-y-0 lg:rounded-card lg:scroll-pb-6 lg:border-b lg:opacity-0 lg:open:opacity-100 lg:starting:open:opacity-0"
+      className="mx-0 mt-auto mb-0 max-h-[100dvh] w-full max-w-none translate-y-full overflow-y-auto overscroll-contain rounded-t-card border border-b-0 border-line bg-surface-raised scroll-pt-16 scroll-pb-[calc(var(--space-6)+env(safe-area-inset-bottom))] px-6 pt-0 text-ink shadow-floating transition-[translate,opacity,display,overlay] transition-discrete duration-(--dur-3) backdrop:bg-backdrop open:translate-y-0 starting:open:translate-y-full lg:m-auto lg:max-h-[calc(100dvh-var(--space-12))] lg:max-w-[36rem] lg:translate-y-0 lg:rounded-card lg:scroll-pb-6 lg:border-b lg:opacity-0 lg:open:opacity-100 lg:starting:open:opacity-0"
     >
-      {/* Sticky, so «بستن» stays in reach while the form scrolls inside a phone-high sheet. */}
+      {/* Sticky, so «بستن» stays in reach while the form scrolls inside a phone-high sheet; the sheet's
+          scroll padding keeps a focused control below it. */}
       <div className="sticky top-0 z-10 -mx-6 flex justify-end bg-surface-raised px-3 pt-3">
         <IconButton label={t('booking.close')} icon={<Icon name="close" />} {...CLOSE} />
       </div>
@@ -51,7 +50,6 @@ export async function BookingDialog(props: {
         variant="full"
         instance="dialog"
         plain
-        service={props.service}
         emergencyLink={props.emergencyLink}
         Island={BookingFormIslandDeferred}
       />

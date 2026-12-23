@@ -3,14 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { stubSiteEnv } from '@/lib/http/testEnv';
 import type { Clinic, Media, Page } from '@/payload-types';
 
-import {
-  aboutFacts,
-  dentistFacts,
-  metaDescription,
-  sourceItems,
-  telegramHref,
-  whatsappHref,
-} from './view';
+import { aboutFacts, dentistFacts, metaDescription, sourceItems, telegramHref } from './view';
 
 const PHONES: Clinic['phones'] = {
   landline: '+982155101054',
@@ -77,14 +70,8 @@ describe('pages view helpers', () => {
     });
   });
 
-  it('PV3 WhatsApp and Telegram links wait for the verified number; the prefill carries no personal data', () => {
-    expect(whatsappHref(PHONES)).toBeNull();
+  it('PV3 the Telegram link waits for the verified number', () => {
     expect(telegramHref(PHONES)).toBeNull();
-    const href = whatsappHref({ ...PHONES, whatsappVerified: true });
-    expect(href).toMatch(/^https:\/\/wa\.me\/989205451054\?text=/);
-    expect(decodeURIComponent(href!.split('text=')[1]!)).toBe(
-      'سلام، از سایت کلینیک سفید پیام می‌دهم. سؤالی دربارهٔ نوبت دارم.',
-    );
     expect(telegramHref({ ...PHONES, telegramVerified: true })).toBe('https://t.me/+989205451054');
   });
 

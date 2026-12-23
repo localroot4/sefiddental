@@ -7,7 +7,7 @@ import { CompareSlider } from '@/components/ui/CompareSlider';
 import { FactsRow } from '@/components/ui/Content';
 import { Icon } from '@/components/ui/Icon';
 import { Alternating, Band, heroTitleSize, PageHero } from '@/components/ui/Layout';
-import { HERO_SIZES, MediaPlaceholder, NicheFrame } from '@/components/ui/Media';
+import { HERO_SIZES, MediaPlaceholder, HeroPhoto } from '@/components/ui/Media';
 import { Breadcrumbs } from '@/components/ui/Navigation';
 import { Picture } from '@/components/ui/Picture';
 import { TextLink } from '@/components/ui/TextLink';
@@ -18,11 +18,12 @@ import { getClinic } from '@/lib/data/globals';
 import { buildPath, PAGE_PATHS } from '@/lib/paths';
 import { toPersianDigits } from '@/lib/persianText';
 import { telHref } from '@/lib/phone';
+import { paragraphs } from '@/components/services/view';
 import { breadcrumbNode, jsonLdGraph, physicianNode } from '@/lib/seo/jsonld';
 
 import { articlePath } from './articleParts';
 import { PageBooking } from './parts';
-import { dentistFacts, dentistName, mediaOf, paragraphs, portraitImage, withName } from './view';
+import { dentistFacts, dentistName, mediaOf, portraitImage, withName } from './view';
 
 type Doctor = NonNullable<Awaited<ReturnType<typeof getDoctorBySlug>>>;
 
@@ -95,13 +96,13 @@ export async function DentistProfile({ doctor }: { doctor: Doctor }) {
           </p>
         }
         media={
-          <NicheFrame>
+          <HeroPhoto>
             {photo ? (
               <Picture media={photo} crop="portrait" priority alt={name} sizes={HERO_SIZES} />
             ) : (
               <MediaPlaceholder caption={t('pages.photo.dentist')} />
             )}
-          </NicheFrame>
+          </HeroPhoto>
         }
       />
       <Alternating

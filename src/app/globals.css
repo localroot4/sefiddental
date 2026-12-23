@@ -57,7 +57,6 @@
   --breakpoint-md: 46.5rem; /* 744 */
   --breakpoint-lg: 64rem; /* 1024 */
   --breakpoint-xl: 80rem; /* 1280 */
-  --breakpoint-2xl: 96rem; /* 1536 */
 
   /* Not inline: utilities read var(--animate-*), so the reduced-motion rule above can change them.
      The defaults (bounce, ping) loop forever and are banned. */
@@ -108,7 +107,6 @@
   --font-display: var(--font-display);
 
   --color-brand: var(--color-brand);
-  --color-brand-logo: var(--color-brand-logo);
   --color-brand-strong: var(--color-brand-strong);
   --color-brand-soft: var(--color-brand-soft);
   --color-on-brand: var(--color-on-brand);
@@ -178,7 +176,6 @@
   --spacing-12: var(--space-12);
   --spacing-16: var(--space-16);
   --spacing-24: var(--space-24);
-  --spacing-32: var(--space-32);
   --spacing-gutter: var(--gutter);
   --spacing-section: var(--section-y);
   --spacing-target: var(--target);
@@ -272,6 +269,22 @@
   }
 }
 
+/* A link to another page fades the old page into the new one; what is the same on both (the header)
+   seems to stay. The niche a visitor points at moves to its place on the page of that service. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-group(*) {
+    animation-duration: var(--dur-3);
+    animation-timing-function: var(--ease-out);
+  }
+  .niche-hero,
+  [data-service-index]:hover [data-stage][data-on] {
+    view-transition-name: niche;
+  }
+}
+
 /* A soft entrance as a block comes into view, on the compositor, where the browser has scroll-driven
    animations; elsewhere, in print and under reduced motion the block is simply there. */
 @supports (animation-timeline: view()) {
@@ -281,6 +294,35 @@
       animation-timeline: view();
       animation-range: entry 0% entry 60%;
     }
+  }
+}
+/* A wide photo opens from a narrower frame to its full measure as it comes up. The frame is drawn
+   by the clip, so the layout never moves. */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .photo-open {
+      animation: photo-open linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+    .photo-open img {
+      animation: photo-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+  }
+}
+@keyframes photo-open {
+  from {
+    clip-path: inset(6% 12% round 24px);
+  }
+  to {
+    clip-path: inset(0 round 24px);
+  }
+}
+@keyframes photo-settle {
+  from {
+    transform: scale(1.12);
   }
 }
 @keyframes rise {
@@ -297,7 +339,7 @@
   inset-block-start: 100%;
   block-size: clamp(16px, 1.9vw, 28px);
   border-radius: 0 0 8px 8px;
-  background: url('/niche/sill.webp') center / 100% 100%;
+  background: url('/niche/sill.webp?v=4970144a') center / 100% 100%;
 }
 
 /* The levels' ledge: each niche lays its own piece, and from 744 px the pieces meet in the gaps. */
@@ -308,7 +350,7 @@
   inset-block-start: 100%;
   block-size: clamp(18px, 2vw, 30px);
   border-radius: 0 0 8px 8px;
-  background: url('/niche/sill.webp') center / 100% 100%;
+  background: url('/niche/sill.webp?v=4970144a') center / 100% 100%;
 }
 @media (min-width: 46.5rem) {
   .shelf::after {
@@ -386,6 +428,9 @@
   align-content: center;
   gap: var(--space-3);
 }
+.wf-track {
+  display: none;
+}
 .wf-number {
   font-size: clamp(3.25rem, 1.5rem + 6vw, 7.5rem);
   font-weight: 800;
@@ -403,14 +448,14 @@
   .wf-scene {
     min-block-size: 400svh;
   }
-  @media (min-width: 46.5rem) {
+  @media (min-width: 46.5rem) and (orientation: landscape) {
     .wf-scene {
       min-block-size: 460svh;
     }
   }
 }
 /* As a scene (`data-live`, nicheSequence.ts): the stage sticks while the section scrolls by, and
-   the steps lie over each other on one grid, text beside the niche, under it on phones. */
+   the steps lie over each other on one grid, text beside the niche, under it on a tall screen. */
 @media screen {
   .wf[data-live] {
     block-size: 400svh;
@@ -423,10 +468,28 @@
       grid-template: auto auto 1fr / minmax(0, 1fr);
       gap: var(--space-4) 0;
       block-size: 100svh;
-      padding-block-start: calc(var(--header-h) + var(--space-4));
+      padding-block-start: calc(var(--header-h) + max(var(--space-4), (100svh - 56rem) / 2));
     }
     .wf-head {
       grid-area: 1 / 1;
+    }
+    /* The way through the four steps, filled by the scroll (`--wf`). */
+    .wf-track {
+      grid-area: 1 / 1;
+      display: block;
+      align-self: end;
+      block-size: 2px;
+      margin-block-end: calc(var(--space-2) * -1);
+      background: var(--color-line);
+
+      &::after {
+        content: '';
+        display: block;
+        block-size: 100%;
+        background: var(--color-oak);
+        transform: scaleX(var(--wf, 0));
+        transform-origin: right;
+      }
     }
     .wf-list {
       grid-area: 1 / 1 / -1 / -1;
@@ -469,8 +532,12 @@
     .wf-canvas {
       grid-area: 2 / 1;
       place-self: center;
-      inline-size: min(100%, 43svh, 24rem);
+      inline-size: min(100%, 43svh, 36rem);
       aspect-ratio: 4 / 5;
+    }
+    /* Over the stills, which are the fallback until the frames are here. */
+    .wf-canvas {
+      z-index: 1;
     }
     .wf-still {
       opacity: 0;
@@ -480,7 +547,7 @@
       opacity: 1;
     }
   }
-  @media (min-width: 46.5rem) {
+  @media (min-width: 46.5rem) and (orientation: landscape) {
     .wf[data-live] {
       block-size: 460svh;
 
@@ -491,7 +558,12 @@
       }
       .wf-head {
         grid-area: 2 / 1;
-        margin-block-end: var(--space-6);
+        margin-block-end: var(--space-12);
+      }
+      .wf-track {
+        grid-area: 2 / 1;
+        margin-block-end: var(--space-8);
+        inline-size: min(100%, 26rem);
       }
       .wf-text {
         grid-template-columns: minmax(0, 1fr);
@@ -500,7 +572,7 @@
       .wf-still,
       .wf-canvas {
         grid-area: 1 / 2 / -1 / 3;
-        inline-size: min(100%, 62svh, 37rem);
+        inline-size: min(100%, 68svh, 40rem);
       }
     }
   }

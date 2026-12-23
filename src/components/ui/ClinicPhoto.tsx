@@ -1,4 +1,5 @@
 import { CLINIC_PHOTOS, type ClinicPhotoKey } from '@/lib/clinicPhotos';
+import { IMAGE_VERSION } from '@/lib/imageVersion';
 
 /**
  * One of the clinic's own room photos (src/lib/clinicPhotos.ts): `<picture>` with AVIF, then
@@ -14,12 +15,12 @@ export function ClinicPhoto(props: {
   const { ratio, widths, alt } = CLINIC_PHOTOS[props.photo];
   const width = widths[widths.length - 1] as number;
   const srcSet = (ext: 'avif' | 'webp') =>
-    widths.map((w) => `/photos/${props.photo}-${w}.${ext} ${w}w`).join(', ');
+    widths.map((w) => `/photos/${props.photo}-${w}.${ext}${IMAGE_VERSION} ${w}w`).join(', ');
   return (
     <picture data-clinic-photo={props.photo} className="contents">
       <source type="image/avif" srcSet={srcSet('avif')} sizes={props.sizes} />
       <img
-        src={`/photos/${props.photo}-${width}.webp`}
+        src={`/photos/${props.photo}-${width}.webp${IMAGE_VERSION}`}
         srcSet={srcSet('webp')}
         sizes={props.sizes}
         alt={alt}

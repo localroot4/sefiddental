@@ -2,11 +2,12 @@ import type { ReactNode } from 'react';
 
 import { JsonLd } from '@/components/seo/JsonLd';
 import { ButtonLink } from '@/components/ui/Button';
+import { ClinicPhoto } from '@/components/ui/ClinicPhoto';
 import { DirectionsLinks, PhoneNumber } from '@/components/ui/Contact';
 import { hoursBadgeLabels, HoursTable } from '@/components/ui/Hours';
 import { HoursBadge } from '@/components/ui/HoursBadge';
 import { Icon } from '@/components/ui/Icon';
-import { Band, heroTitleSize, PageHero } from '@/components/ui/Layout';
+import { Band, heroTitleSize, PageHero, SoftFoot } from '@/components/ui/Layout';
 import { Breadcrumbs } from '@/components/ui/Navigation';
 import { Picture } from '@/components/ui/Picture';
 import { TextLink } from '@/components/ui/TextLink';
@@ -16,12 +17,14 @@ import { getClinic } from '@/lib/data/globals';
 import { PAGE_PATHS } from '@/lib/paths';
 import { hoursTableNote, type HoursStateName } from '@/lib/hoursState';
 import { telHref } from '@/lib/phone';
+import { whatsappHref } from '@/lib/whatsapp';
+import { paragraphs } from '@/components/services/view';
 import { breadcrumbNode, jsonLdGraph } from '@/lib/seo/jsonld';
 import type { Page } from '@/payload-types';
 
 import { LiveHours } from './LiveHours';
 import { HeroMedia, PageBooking } from './parts';
-import { mediaOf, paragraphs, telegramHref, whatsappHref } from './view';
+import { mediaOf, telegramHref } from './view';
 
 /** Every HoursBadge, rendered here so the LiveHours island imports no labels or icon code (F2). */
 function hoursBadges(): Record<HoursStateName | 'pending', ReactNode> {
@@ -37,10 +40,10 @@ function hoursBadges(): Record<HoursStateName | 'pending', ReactNode> {
 }
 
 /**
- * T-address (docs/ia.md): the entrance beside the call (A); the address with its directions, the
- * phones and the hours with today's live state (B) under the clinic's contact headline, an H2 and
- * never a second H1 (templates C13); the access notes and the static map once the clinic has them
- * (K); the booking form without a second map (J-form). Phones are LTR islands; WhatsApp and
+ * T-address (docs/ia.md): the reception beside the call (A); the address with its directions, the
+ * phones and the hours with today's live state (B) beside a small photo of the entrance, under the
+ * clinic's contact headline, an H2 and never a second H1 (templates C13); the access notes and the
+ * static map once the clinic has them (K); the booking form without a second address (J-form). Phones are LTR islands; WhatsApp and
  * Telegram wait for the verified number (F12).
  */
 export async function Address({ page }: { page: Page }) {
@@ -86,59 +89,80 @@ export async function Address({ page }: { page: Page }) {
             ) : null}
           </>
         }
-        media={<HeroMedia media={page.heroMedia} photo="entrance" />}
+        media={<HeroMedia media={page.heroMedia} photo="reception" />}
       />
       <Band id="contact" family="B" title={clinic.contactHeadline ?? undefined}>
-        <dl className="grid gap-8 md:grid-cols-2 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)_minmax(0,1fr)] lg:gap-16">
-          <div className="grid content-start gap-2">
-            <dt className="text-small font-semibold text-ink-muted">
-              {t('pages.address.address')}
-            </dt>
-            <dd className="text-body-lg">{address.fullFa}</dd>
-            <dd>
-              <DirectionsLinks maps={clinic.maps} location="hero" />
-            </dd>
-          </div>
-          <div className="grid content-start gap-2">
-            <dt className="text-small font-semibold text-ink-muted">{t('pages.address.phones')}</dt>
-            {(
-              [
-                [t('pages.address.landline'), phones.landline],
-                [t('pages.address.mobile'), phones.mobile],
-              ] as const
-            ).map(([label, phone]) =>
-              phone ? (
-                <dd key={label} className="flex items-center justify-between gap-4 text-ink-muted">
-                  {label}
-                  <PhoneNumber
-                    e164={phone}
-                    link
-                    standalone
-                    track={{ event: 'call_click', location: 'page' }}
-                    className="-me-2 text-body-lg"
-                  />
-                </dd>
-              ) : null,
-            )}
-            {telegram ? (
+        <div className="grid gap-12 md:grid-cols-[minmax(0,1fr)_16rem] lg:gap-16 xl:gap-24">
+          <dl className="grid content-start gap-8 lg:grid-cols-2 lg:gap-x-16">
+            <div className="grid content-start gap-2">
+              <dt className="text-small font-semibold text-ink-muted">
+                {t('pages.address.address')}
+              </dt>
+              <dd className="text-body-lg">{address.fullFa}</dd>
               <dd>
-                <TextLink standalone href={telegram} className="-ms-2">
-                  {t('pages.telegram')}
-                </TextLink>
+                <DirectionsLinks maps={clinic.maps} location="hero" />
               </dd>
-            ) : null}
-          </div>
-          <div className="grid content-start gap-2">
-            <dt className="text-small font-semibold text-ink-muted">{t('pages.address.hours')}</dt>
-            <dd>
-              <HoursTable
-                hours={hours}
-                status={<LiveHours badges={hoursBadges()} />}
-                note={hoursTableNote(hours)}
+            </div>
+            <div className="grid content-start gap-2">
+              <dt className="text-small font-semibold text-ink-muted">
+                {t('pages.address.phones')}
+              </dt>
+              {(
+                [
+                  [t('pages.address.landline'), phones.landline],
+                  [t('pages.address.mobile'), phones.mobile],
+                ] as const
+              ).map(([label, phone]) =>
+                phone ? (
+                  <dd
+                    key={label}
+                    className="flex items-center justify-between gap-4 text-ink-muted"
+                  >
+                    {label}
+                    <PhoneNumber
+                      e164={phone}
+                      link
+                      standalone
+                      track={{ event: 'call_click', location: 'page' }}
+                      className="-me-2 text-body-lg"
+                    />
+                  </dd>
+                ) : null,
+              )}
+              {telegram ? (
+                <dd>
+                  <TextLink standalone href={telegram} className="-ms-2">
+                    {t('pages.telegram')}
+                  </TextLink>
+                </dd>
+              ) : null}
+            </div>
+            <div className="grid content-start gap-2 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+              <dt className="text-small font-semibold text-ink-muted">
+                {t('pages.address.hours')}
+              </dt>
+              <dd>
+                <HoursTable
+                  hours={hours}
+                  status={<LiveHours badges={hoursBadges()} />}
+                  note={hoursTableNote(hours)}
+                />
+              </dd>
+            </div>
+          </dl>
+          <figure className="grid grid-cols-[9rem_minmax(0,1fr)] items-end gap-4 md:block">
+            <div>
+              <ClinicPhoto
+                photo="entrance"
+                sizes="(min-width: 744px) 16rem, 9rem"
+                className="w-full rounded-card"
               />
-            </dd>
-          </div>
-        </dl>
+            </div>
+            <figcaption className="text-small text-ink-muted md:mt-3">
+              {t('pages.address.entrance')}
+            </figcaption>
+          </figure>
+        </div>
       </Band>
       {access.length || map ? (
         <Band id="access" family="K" title={t('pages.address.access')} tone="soft" split>
@@ -158,7 +182,8 @@ export async function Address({ page }: { page: Page }) {
           </div>
         </Band>
       ) : null}
-      <PageBooking clinic={clinic} map={false} />
+      {access.length || map ? <SoftFoot /> : null}
+      <PageBooking clinic={clinic} map={false} photo="room" />
       <JsonLd
         data={jsonLdGraph(breadcrumbNode(crumbs.map((c) => ({ name: c.label, path: c.href }))))}
       />

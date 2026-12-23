@@ -3,11 +3,13 @@ import { preload } from 'react-dom';
 import { BookingForm } from '@/components/booking/BookingForm';
 import { Icon } from '@/components/ui/Icon';
 import { t } from '@/i18n/fa';
+import { IMAGE_VERSION } from '@/lib/imageVersion';
 
 import type { TrustFact } from './homeView';
 
 const HERO = '/niche/hero';
-const srcSet = (ext: 'avif' | 'webp') => `${HERO}-720.${ext} 720w, ${HERO}-1200.${ext} 1200w`;
+const srcSet = (ext: 'avif' | 'webp') =>
+  `${HERO}-720.${ext}${IMAGE_VERSION} 720w, ${HERO}-1200.${ext}${IMAGE_VERSION} 1200w`;
 const SIZES = '(min-width: 1024px) 36rem, (min-width: 744px) 46vw, (min-width: 420px) 25rem, 92vw';
 // The niche's opening inside the render (design/renders/niche.py): the frames and the light fill it.
 const OPENING = 'absolute top-0 left-[5.78%] h-[93.93%] w-[88.44%] rounded-niche';
@@ -18,7 +20,7 @@ const OPENING = 'absolute top-0 left-[5.78%] h-[93.93%] w-[88.44%] rounded-niche
  * frames over it after load (a drag turns the tooth) and moves the light with a fine pointer.
  */
 export function HomeHero(props: { title: string; subtext: string; facts: TrustFact[] }) {
-  preload(`${HERO}-720.avif`, {
+  preload(`${HERO}-720.avif${IMAGE_VERSION}`, {
     as: 'image',
     imageSrcSet: srcSet('avif'),
     imageSizes: SIZES,
@@ -54,7 +56,7 @@ export function HomeHero(props: { title: string; subtext: string; facts: TrustFa
           <picture className="niche-lamp block size-full">
             <source type="image/avif" srcSet={srcSet('avif')} sizes={SIZES} />
             <img
-              src={`${HERO}-720.webp`}
+              src={`${HERO}-720.webp${IMAGE_VERSION}`}
               srcSet={srcSet('webp')}
               sizes={SIZES}
               alt={t('home.hero.alt')}

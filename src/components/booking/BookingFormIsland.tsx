@@ -12,12 +12,12 @@ import {
 import { cx } from '@/components/ui/cx';
 import type { ErrorType } from '@/lib/events/allowlist';
 import { toPersianDigits } from '@/lib/digits';
+import { maskPhone, parseIranPhone } from '@/lib/phone';
 import { track } from '@/lib/track/track';
 
 import { getFormSession, renewFormSession } from '@/components/chrome/formSession';
 
-import { BOOKING_FIELDS as F, NOTE_MAX } from './fields';
-import { maskNational, parseMobile } from './phoneInput';
+import { BOOKING_FIELDS as F, NOTE_MAX, utmOf } from './fields';
 
 /** MIN_AGE_MS of src/lib/formTokens.ts (a server module): a younger token is stored as suspicious. */
 export const TOKEN_MIN_AGE_MS = 2000;
@@ -69,12 +69,6 @@ type Tokens = { csrf: string; ts: string; at: number };
 const describe = (...ids: Array<string | false>) => ids.filter(Boolean).join(' ');
 const text = (value: unknown) => (typeof value === 'string' && value !== '' ? value : null);
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/** The UTM part of the landing query string (conversion.md 5.1 hidden fields). */
-function utmOf(search: string): string {
-  const params = new URLSearchParams(search);
-  return new URLSearchParams([...params].filter(([key]) => key.startsWith('utm_'))).toString();
-}
 
 /** One POST asking for JSON (the handler's contract, src/lib/booking/handler.ts); never re-posted. */
 async function send(form: HTMLFormElement): Promise<Answer> {
@@ -225,7 +219,7 @@ export function BookingFormIsland(props: {
   }
 
   const phoneReason = (value: string): PhoneReason | null => {
-    const parsed = parseMobile(value);
+    const parsed = parseIranPhone(value);
     return parsed.ok ? null : parsed.reason;
   };
   const noteTooLong = (value: string) => value.length > NOTE_MAX;
@@ -311,8 +305,8 @@ export function BookingFormIsland(props: {
     busy.current = false;
     setLoading(false);
     setStatus('');
-    const parsed = parseMobile(phone.current?.value ?? '');
-    const masked = parsed.ok ? maskNational(parsed.national) : '';
+    const parsed = parseIranPhone(phone.current?.value ?? '');
+    const masked = parsed.ok ? maskPhone(parsed.e164) : '';
     switch (answer.kind) {
       case 'success':
         track('booking_success', { location: instance, duplicate: false });
@@ -355,6 +349,7 @@ export function BookingFormIsland(props: {
   }
 
   const fallback = labels.fallback;
+  const DoneTitle = done ? 'h2' : 'p';
   const info = notice !== null && INFO.includes(notice);
   // A no-JS post's message sits below the first screen: autofocus brings it there before any
   // script runs (as the emergency form's).
@@ -563,8 +558,9 @@ export function BookingFormIsland(props: {
         </div>
         {full ? null : props.privacy}
         {fallback ? (
-          // The line box is reserved, so the hours answer never shifts the block (P4 AC).
-          <p className="min-h-[1lh] text-small text-ink-muted">
+          // One line in both states, so the hours answer never shifts the block (P4 AC) and leaves no
+          // hole: when the clinic calls back, and in its hours the number to call.
+          <p className="-mt-3 min-h-[1lh] text-small text-ink-muted">
             {callsAllowed ? (
               <>
                 {fallback.before}{' '}
@@ -579,7 +575,9 @@ export function BookingFormIsland(props: {
                 </a>{' '}
                 {fallback.after}
               </>
-            ) : null}
+            ) : done ? null : (
+              labels.callbackGeneric
+            )}
           </p>
         ) : null}
         <p aria-live="polite" className="sr-only">
@@ -616,14 +614,15 @@ export function BookingFormIsland(props: {
         ) : (
           <>
             <span className={full ? 'size-16' : 'size-12'}>{done ? props.icons.check : null}</span>
-            <h2
+            {/* A heading once it is true: before that the hidden panel stays out of the outline. */}
+            <DoneTitle
               ref={doneHeading}
               id={`${p}-done`}
               tabIndex={-1}
               className="scroll-mt-24 text-heading font-semibold focus:outline-none"
             >
               {labels.done}
-            </h2>
+            </DoneTitle>
             <div className="text-small text-ink-muted">
               <p>{done?.kind === 'success' ? done.callback : null}</p>
               <p>

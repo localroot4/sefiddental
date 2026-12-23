@@ -110,6 +110,14 @@ test('T-HS2 the digital method: the stage stays, the steps change in order and b
     expect(Math.abs(box.y - top), 'the stage holds').toBeLessThanOrEqual(1);
   }
   await expect(stage).toBeVisible();
+  // The frames are what the reader sees: nothing lies over the canvas.
+  const box = (await stage.boundingBox())!;
+  expect(
+    await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x!, y!)?.tagName,
+      [box.x + box.width / 2, box.y + box.height / 2],
+    ),
+  ).toBe('CANVAS');
   if (browserName === 'chromium') {
     expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(
       0.01,
@@ -252,27 +260,81 @@ test('T-HS7 the service index: the pointed and the focused row bring their own p
   await expect.poll(shown).toEqual([1]);
 });
 
-test('T-HS8 the clinic photos: a mouse drags the row, the arrow keys scroll it, the page keeps its width', async ({
+test('T-HS8 the service index follows the scroll, its pictures loaded before they are shown', async ({
   page,
 }, testInfo) => {
   only(testInfo, 'desktop-light');
   await page.goto('/');
   await page.waitForLoadState('load');
-  const rail = page.locator('[data-rail]');
-  await rail.scrollIntoViewIfNeeded();
-  const left = () => rail.evaluate((el) => Math.abs(el.scrollLeft));
-  const box = (await rail.boundingBox())!;
-  // Right to left: the next photos are to the left, so the drag goes right.
-  await page.mouse.move(600, box.y + 100);
-  await page.mouse.down();
-  await page.mouse.move(900, box.y + 100, { steps: 6 });
-  await page.mouse.up();
-  await expect.poll(left).toBeGreaterThan(200);
-  const dragged = await left();
-  await rail.focus();
-  await page.keyboard.press('ArrowLeft');
-  await expect.poll(left).toBeGreaterThan(dragged);
+  const rows = page.locator('[data-service-index] li');
+  const stages = page.locator('[data-stage]');
+  await page.mouse.move(2, 2);
+  for (const i of [2, 4, 1]) {
+    await rows.nth(i).evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await expect(stages.nth(i)).toHaveAttribute('data-on', '');
+    await expect
+      .poll(() =>
+        stages
+          .nth(i)
+          .locator('img')
+          .evaluate((el) => (el as HTMLImageElement).naturalWidth),
+      )
+      .toBeGreaterThan(0);
+  }
+  // All five are there by now, so a pointer never finds an empty niche.
+  expect(
+    await stages
+      .locator('img')
+      .evaluateAll((els) => (els as HTMLImageElement[]).filter((el) => !el.naturalWidth).length),
+  ).toBe(0);
+});
+
+test('T-HS9 the wide clinic photo ends at its full measure and never moves the page', async ({
+  page,
+}, testInfo) => {
+  only(testInfo, 'desktop-light', 'phone-light');
+  await page.goto('/');
+  const photo = page.locator('.photo-open');
+  await photo.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  const clip = await photo.evaluate((el) => getComputedStyle(el).clipPath);
+  // Without scroll-driven animations there is no clip at all.
+  expect(['none', 'inset(0px round 24px)', 'inset(0% round 24px)']).toContain(clip);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
   ).toBeLessThanOrEqual(0);
+});
+
+test('T-HS10 the picked service opens with its niche moving to its place; reduced motion skips it', async ({
+  page,
+  browserName,
+}, testInfo) => {
+  only(testInfo, 'desktop-light');
+  test.skip(browserName !== 'chromium', 'page-to-page transitions are progressive enhancement');
+  await page.addInitScript(() => {
+    addEventListener('pagereveal', (event) => {
+      const { viewTransition } = event as Event & { viewTransition?: { ready: Promise<void> } };
+      const names = document.documentElement.dataset;
+      names.vt = '';
+      void viewTransition?.ready.then(() => {
+        names.vt = document
+          .getAnimations()
+          .map((a) => (a.effect as KeyframeEffect).pseudoElement)
+          .join(' ');
+      });
+    });
+  });
+  const open = async () => {
+    await page.goto('/');
+    await page.waitForLoadState('load');
+    const row = page.locator('[data-service-index] li').nth(1);
+    await row.scrollIntoViewIfNeeded();
+    await row.hover();
+    await row.locator('a').click();
+    await page.waitForURL((url) => url.pathname !== '/');
+    await page.waitForLoadState('load');
+    return page.locator('html');
+  };
+  await expect(await open()).toHaveAttribute('data-vt', /group\(niche\)/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(await open()).toHaveAttribute('data-vt', '');
 });

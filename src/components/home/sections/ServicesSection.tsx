@@ -12,8 +12,9 @@ import type { Copy } from './HomeSection';
 /**
  * The service groups as an index (family C): one link per group, its services under its name. On
  * phones and tablets each row carries its own niche; from 1024 px one niche stands beside the list
- * and shows the group under the pointer or the focus (serviceIndex.ts sets `data-on`, the image
- * wipes up in globals.css); the first group is on in the server HTML.
+ * and shows the group at the middle of the screen, or under the pointer or the focus
+ * (serviceIndex.ts sets `data-on`, the image wipes up in globals.css); the first group is on in
+ * the server HTML.
  */
 export function ServicesSection(props: { tree: CatalogCategory[]; copy: Copy }) {
   const groups = props.tree.filter((c) => c.path);
@@ -51,7 +52,7 @@ export function ServicesSection(props: { tree: CatalogCategory[]; copy: Copy }) 
                       sizes="(min-width: 744px) 8rem, 6.5rem"
                       className="lg:hidden"
                     />
-                    <span className="grid gap-1 transition-transform duration-(--dur-3) lg:group-data-on/row:-translate-x-3">
+                    <span className="grid gap-1">
                       <h3 className="font-display text-heading font-bold transition-colors lg:text-[clamp(1.5rem,1rem+1.2vw,2rem)] lg:group-data-on/row:text-brand-strong">
                         {group.title}
                       </h3>

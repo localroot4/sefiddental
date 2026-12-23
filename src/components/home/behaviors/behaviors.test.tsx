@@ -1,12 +1,12 @@
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { IMAGE_VERSION } from '@/lib/imageVersion';
 import { track } from '@/lib/track/track';
 
 import { frameUrl, loadOrder, nearest, wantsFrames } from './frames';
 import { progressOf, setupNicheSequence, stepAt } from './nicheSequence';
 import { setupNicheSpin } from './nicheSpin';
-import { setupRails } from './rail';
 import { setupSceneView } from './sceneView';
 import { setupServiceIndex } from './serviceIndex';
 
@@ -98,9 +98,9 @@ describe('frame sets', () => {
   });
 
   it('FR2 the small set until the box needs more than 600 real pixels; density counts up to 2', () => {
-    expect(frameUrl('turn', 300, 1)(7)).toBe('/niche/turn-480/007.webp');
-    expect(frameUrl('seq', 320, 2)(63)).toBe('/niche/seq-800/063.webp');
-    expect(frameUrl('seq', 300, 3)(0)).toBe('/niche/seq-480/000.webp');
+    expect(frameUrl('turn', 300, 1)(7)).toBe(`/niche/turn-480/007.webp${IMAGE_VERSION}`);
+    expect(frameUrl('seq', 320, 2)(63)).toBe(`/niche/seq-800/063.webp${IMAGE_VERSION}`);
+    expect(frameUrl('seq', 300, 3)(0)).toBe(`/niche/seq-480/000.webp${IMAGE_VERSION}`);
   });
 
   it('FR3 the load order covers every frame once, coarse first; the closest loaded one stands in', () => {
@@ -154,7 +154,7 @@ describe('the digital method (the one sticky scene)', () => {
     expect(live(section)).toBe(true);
     await act(async () => seeAll());
     frames(1);
-    expect(drawn).toEqual(['/niche/seq-480/063.webp']);
+    expect(drawn).toEqual([`/niche/seq-480/063.webp${IMAGE_VERSION}`]);
   });
 
   it('SQ3 follows the scroll: marks the step, draws its frame, and gives the list back on stop', async () => {
@@ -170,10 +170,10 @@ describe('the digital method (the one sticky scene)', () => {
     expect(steps.map((step) => step.hasAttribute('data-on'))).toEqual([false, false, true, false]);
     expect(steps.map((step) => step.hasAttribute('data-past'))).toEqual([true, true, false, false]);
     expect(section.querySelector('canvas')!.hidden).toBe(false);
-    expect(drawn.at(-1)).toBe('/niche/seq-480/040.webp');
+    expect(drawn.at(-1)).toBe(`/niche/seq-480/040.webp${IMAGE_VERSION}`);
     at(-768 * 3);
     frames(80);
-    expect(drawn.at(-1)).toBe('/niche/seq-480/063.webp');
+    expect(drawn.at(-1)).toBe(`/niche/seq-480/063.webp${IMAGE_VERSION}`);
     stop();
     expect(live(section)).toBe(false);
   });
@@ -288,20 +288,28 @@ describe('the smaller behaviours', () => {
     expect(state()).toEqual(['on', '', 'on', 'was']);
   });
 
-  it('RL1 a mouse drags the photo row; a finger scrolls it natively', () => {
-    document.body.innerHTML = '<div data-rail></div>';
-    stop = setupRails(document);
-    const rail = document.querySelector<HTMLElement>('[data-rail]')!;
-    rail.dispatchEvent(pointer('pointerdown', { clientX: 300, pointerType: 'touch' }));
-    rail.dispatchEvent(pointer('pointermove', { clientX: 200 }));
-    expect(rail.scrollLeft).toBe(0);
-    rail.dispatchEvent(pointer('pointerdown', { clientX: 300 }));
-    expect(rail.hasAttribute('data-drag')).toBe(true);
-    rail.dispatchEvent(pointer('pointermove', { clientX: 200 }));
-    expect(rail.scrollLeft).toBe(100);
-    rail.dispatchEvent(pointer('pointerup'));
-    rail.dispatchEvent(pointer('pointermove', { clientX: 0 }));
-    expect([rail.scrollLeft, rail.hasAttribute('data-drag')]).toEqual([100, false]);
+  it('SI2 the row at the middle of the screen is shown; the hidden pictures load when the stage is near', () => {
+    document.body.innerHTML = `<div data-service-index>
+      <ul><li data-on></li><li><a href="/b">b</a></li><li></li></ul>
+      <div id="stage"><i data-stage data-on><img loading="lazy"></i><i data-stage><img loading="lazy"></i><i data-stage></i></div></div>`;
+    stop = setupServiceIndex(document);
+    const [middle, near] = Observer.all;
+    const rows = [...document.querySelectorAll('li')];
+    middle!.fire([
+      { isIntersecting: false, target: rows[0]! },
+      { isIntersecting: true, target: rows[2]! },
+    ]);
+    const on = () => rows.map((row) => row.hasAttribute('data-on'));
+    expect(on()).toEqual([false, false, true]);
+    // A focused row stays, whatever the scroll brings to the middle.
+    document.querySelector('a')!.focus();
+    middle!.fire([{ isIntersecting: true, target: rows[2]! }]);
+    expect(on()).toEqual([false, true, false]);
+    const loading = () => [...document.images].map((img) => img.getAttribute('loading'));
+    near!.fire([{ isIntersecting: false, target: document.querySelector('#stage')! }]);
+    expect(loading()).toEqual(['lazy', 'lazy']);
+    near!.fire([{ isIntersecting: true, target: document.querySelector('#stage')! }]);
+    expect([...document.images].map((img) => img.loading)).toEqual(['eager', 'eager']);
   });
 
   it('SV1 scene_view goes out once per section, with its scene id', () => {

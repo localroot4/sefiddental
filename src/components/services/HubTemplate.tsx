@@ -1,25 +1,27 @@
 import { JsonLd } from '@/components/seo/JsonLd';
-import { PageBooking } from '@/components/pages/parts';
+import { HeroMedia, PageBooking } from '@/components/pages/parts';
 import { STRETCHED } from '@/components/ui/Cards';
-import { Alternating, Band, PageHero } from '@/components/ui/Layout';
+import { Alternating, Band, heroTitleSize, PageHero } from '@/components/ui/Layout';
 import { ltr } from '@/components/ui/ltr';
+import { LEDGE } from '@/components/ui/Media';
 import { Breadcrumbs } from '@/components/ui/Navigation';
 import { Niche, nicheOf } from '@/components/ui/Niche';
 import { TextLink } from '@/components/ui/TextLink';
+import { cx } from '@/components/ui/cx';
 import { t } from '@/i18n/fa';
 import { getServiceTree } from '@/lib/data/catalog';
 import { getClinic } from '@/lib/data/globals';
 import { PAGE_PATHS } from '@/lib/paths';
 import { formatNumberFa } from '@/lib/persianText';
 import { breadcrumbNode, faqPageNode, itemListNode, jsonLdGraph } from '@/lib/seo/jsonld';
+import { whatsappHref } from '@/lib/whatsapp';
 import type { Page } from '@/payload-types';
 
 import { FaqBlock } from './sections';
-import { whatsappHref } from './view';
 
 /**
- * T-services-hub (docs/ia.md): compact hero (A, no CTA; the niches right under it are its picture), the groups' niches on one shelf (C), every
- * service by group (K), FAQ when the page has one (I), booking without a service (J).
+ * T-services-hub (docs/ia.md): hero (A, no CTA), the groups' niches (C), every service by group (K),
+ * FAQ when the page has one (I), booking without a service (J).
  */
 export async function HubTemplate({ page }: { page: Page }) {
   const [tree, clinic] = await Promise.all([getServiceTree(), getClinic()]);
@@ -29,10 +31,7 @@ export async function HubTemplate({ page }: { page: Page }) {
       ? (block.items ?? []).map(({ question, answer }) => ({ question, answer }))
       : [],
   );
-  const whatsapp =
-    clinic.phones.whatsappVerified && clinic.phones.whatsapp
-      ? whatsappHref(clinic.phones.whatsapp)
-      : null;
+  const whatsapp = whatsappHref(clinic.phones);
   const crumbs = [
     { label: t('services.crumb.home'), href: '/' },
     { label: t('services.crumb.hub'), href: PAGE_PATHS['services-hub'] },
@@ -41,10 +40,11 @@ export async function HubTemplate({ page }: { page: Page }) {
   return (
     <div data-page-type="services_hub">
       <PageHero
+        titleSize={heroTitleSize(page.title)}
         breadcrumbs={<Breadcrumbs items={crumbs} />}
         title={ltr(page.title)}
         summary={page.lead ? ltr(page.lead) : undefined}
-        compact
+        media={<HeroMedia media={page.heroMedia} photo="room" />}
       />
       <Alternating
         sections={[
@@ -65,7 +65,10 @@ export async function HubTemplate({ page }: { page: Page }) {
                           name={nicheOf(group.key)}
                           sizes="(min-width: 1024px) 16rem, (min-width: 744px) 44vw, 64vw"
                           sill
-                          className="mb-8 transition-transform duration-(--dur-3) group-hover/tile:-translate-y-1"
+                          className={cx(
+                            'mx-3 mb-8 transition-transform duration-(--dur-3) group-hover/tile:-translate-y-1',
+                            LEDGE,
+                          )}
                         />
                         <h3 className="font-display text-heading font-bold transition-colors group-hover/tile:text-brand-strong">
                           <a href={group.path as string} className={STRETCHED}>
@@ -98,18 +101,31 @@ export async function HubTemplate({ page }: { page: Page }) {
                             id={`hub-group-${group.key}`}
                             className="font-display text-heading font-bold"
                           >
-                            {group.title}
+                            {group.standalone ? (
+                              <TextLink
+                                standalone
+                                href={group.path as string}
+                                className="-ms-2 lg:-mt-1"
+                              >
+                                {group.title}
+                              </TextLink>
+                            ) : (
+                              group.title
+                            )}
                           </h3>
                           <ul className="grid gap-x-12 gap-y-4 md:grid-cols-2">
                             {group.services.map((service) => (
                               <li key={service.id} className="grid content-start">
-                                <TextLink
-                                  standalone
-                                  href={service.path}
-                                  className="-ms-2 justify-self-start"
-                                >
-                                  {service.navLabel}
-                                </TextLink>
+                                {/* A standalone group's own service is linked by its heading. */}
+                                {service.path === group.path ? null : (
+                                  <TextLink
+                                    standalone
+                                    href={service.path}
+                                    className="-ms-2 justify-self-start"
+                                  >
+                                    {service.navLabel}
+                                  </TextLink>
+                                )}
                                 {service.summary ? (
                                   <p className="text-small text-ink-muted">
                                     {ltr(service.summary)}

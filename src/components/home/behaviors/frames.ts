@@ -1,3 +1,5 @@
+import { IMAGE_VERSION } from '@/lib/imageVersion';
+
 /** Frame sequences are for a visitor who takes motion and has the data for it. */
 export function wantsFrames(win: Window): boolean {
   const net = (
@@ -14,7 +16,7 @@ export function wantsFrames(win: Window): boolean {
 export const frameUrl = (set: 'turn' | 'seq', box: number, dpr: number) => {
   // Twice the density is as sharp as an eye needs on a moving picture.
   const width = box * Math.min(dpr, 2) > 600 ? 800 : 480;
-  return (i: number) => `/niche/${set}-${width}/${String(i).padStart(3, '0')}.webp`;
+  return (i: number) => `/niche/${set}-${width}/${String(i).padStart(3, '0')}.webp${IMAGE_VERSION}`;
 };
 
 /** Coarse first (every 8th, 4th, 2nd frame, then the rest), so a slow line soon has the whole arc. */

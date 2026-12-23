@@ -34,10 +34,11 @@ def rev(profile,m,seg=96,name='rev'):
     me=bpy.data.meshes.new(name); me.from_pydata(v,[],f); me.update(); me.shade_smooth(); o=bpy.data.objects.new(name,me); bpy.context.collection.objects.link(o); o.data.materials.append(m); return o
 FL=-H/2
 def cosmetic():
-    m=enamel(shade=(.90,.87,.79)); m2=enamel(shade=(.95,.945,.93)); 
-    for x,rz in ((-.80,3),(.80,-3)):
-        o=fmesh(incisor,IB,150); o.data.materials.append(m2 if x<0 else m); o.scale=(1.78,)*3; o.location=(x,1.35,-.35); o.rotation_euler=(math.radians(4),0,math.radians(rz))
-    v=fmesh(veneer,((-.6,.6),(-.5,.2),(-.1,1.15)),190); mm=mat('ven',(.96,.965,.96),.10,**{'Coat Weight':1.,'Subsurface Weight':.4,'Subsurface Scale':.06}); v.data.materials.append(mm); v.scale=(1.56,)*3; v.location=(1.06,.42,-.02); v.rotation_euler=(math.radians(6),math.radians(6),math.radians(-30))
+    # one front tooth and the thin shell that goes over it, each on its mount
+    m=enamel(shade=(.90,.865,.78)); k=1.95; z=TOP+1.15*k+.34; R3=(math.radians(-4),0,math.radians(-26))
+    o=fmesh(incisor,IB,230); o.data.materials.append(m); o.scale=(k,)*3; o.location=(.62,1.62,z); o.rotation_euler=R3; pin(.62,1.62,TOP,z-1.0*k)
+    v=fmesh(veneer,((-.6,.6),(-.5,.2),(-.1,1.15)),240); mm=mat('ven',(.95,.955,.95),.12,**{'Coat Weight':1.,'Subsurface Weight':.45,'Subsurface Scale':.05,'Transmission Weight':.12}); v.data.materials.append(mm); v.scale=(k,)*3
+    v.location=(-.56,.72,z+.02); v.rotation_euler=(math.radians(-4),0,math.radians(-30)); pin(-.70,.50,TOP,z+.16*k)
 def implant():
     ti=metal((.62,.65,.67),.26); L=1.9; P=[(0,-L)]
     for i in range(0,1100):
@@ -55,9 +56,9 @@ def implant():
     me=bpy.data.meshes.new('imp'); me.from_pydata(v,[],f); me.update(); me.shade_smooth(); o=bpy.data.objects.new('imp',me); bpy.context.collection.objects.link(o); o.data.materials.append(ti)
     ab=rev([(0,0),(.27,0),(.30,.05),(.36,.20),(.37,.26),(.30,.31),(.235,.36),(.205,.86),(.19,.90),(0,.90)],metal((.86,.68,.42),.24))
     cr=fmesh(lambda X,Y,Z: smax(T.field(X,Y,Z),-(Z-.02),.03),((-.8,.8),(-.75,.75),(-.12,1.1)),150); cr.data.materials.append(enamel(shade=(.94,.93,.90)))
-    k=1.30; tl=(math.radians(-5),math.radians(12),0)
-    for ob,z in ((o,-.72),(ab,-.38)): ob.scale=(k,)*3; ob.rotation_euler=tl; ob.location=(math.sin(tl[1])*z,1.25,z)
-    cr.scale=(1.36,)*3; cr.rotation_euler=(math.radians(-9),tl[1],math.radians(24)); cr.location=(math.sin(tl[1])*1.02,1.25,1.02)
+    k=1.12; tl=(0,0,0)
+    for ob,z in ((o,TOP+.34+1.9*1.12),(ab,TOP+.34+1.9*1.12+.24)): ob.scale=(k,)*3; ob.rotation_euler=tl; ob.location=(0,1.25,z)
+    zc=TOP+.34+1.9*1.12+.24+.9*1.12+.30; cr.scale=(1.22,)*3; cr.rotation_euler=(math.radians(-7),0,math.radians(24)); cr.location=(0,1.25,zc); pin(0,1.25,TOP,zc+.2)
 def onlay():
     # the molar with a ceramic onlay lifted off its seat
     def seat(X,Y,Z):
@@ -66,27 +67,109 @@ def onlay():
     b=((-.72,.72),(-.66,.66),(-1.55,1.12))
     a=fmesh(lambda X,Y,Z: smax(T.field(X,Y,Z),-seat(X,Y,Z),.02),b,250); a.data.materials.append(enamel())
     c=fmesh(lambda X,Y,Z: smax(T.field(X,Y,Z),seat(X,Y,Z)+.010,.02),((-.72,.72),(-.66,.66),(.3,1.12)),120); c.data.materials.append(enamel(shade=(.96,.95,.93)))
-    k=1.36; R3=(math.radians(-20),math.radians(6),math.radians(30))
-    z=FL+.72+1.44*k+.02
-    from mathutils import Euler; up=Euler(R3).to_matrix()@Vector((.05,-.05,.80))
-    for o,d in ((a,Vector((0,0,0))),(c,up)): o.scale=(k,)*3; o.rotation_euler=R3; o.location=Vector((0,1.35,z-.12))+d
-def ortho():
-    m=enamel(shade=(.94,.92,.87)); st=metal((.72,.75,.77),.2); Rr=2.55; n=5
-    def pos(a,dz=0,dr=0): return (math.sin(a)*(Rr+dr),1.0+Rr-math.cos(a)*(Rr+dr)-.75,dz)
-    ws=[.36,.35,.43,.43,.35]; ang=[-.86,-.50,-.165,.165,.50]; ang=[-.70,-.36,0,.36,.70]; ws=[.37,.36,.42,.36,.37]
-    for a,w in zip(ang,ws):
-        o=fmesh(lambda X,Y,Z,w=w: incisor(X,Y,Z,w=w),IB,130); o.data.materials.append(m); k=1.02 if abs(a)>.5 else (1.02 if abs(a)>.2 else 1.08); k*=1.22; o.scale=(k,)*3; o.rotation_euler=(0,0,a); o.location=pos(a,-.35)
-        br=slab('br',-.13,.13,-.05,.06,-.12,.12,(.03,)*4,st,.02,8); p=pos(a,.24,.40); br.location=p; br.rotation_euler=(0,0,a); br.scale=(1.55,)*3
-        for dz in (-.085,.085):
-            w2=slab('w',-.15,.15,-.095,-.04,dz-.028,dz+.028,(.02,)*4,st,.012,6); w2.location=p; w2.rotation_euler=(0,0,a); w2.scale=(1.55,)*3
-    c=bpy.data.curves.new('wire','CURVE'); c.dimensions='3D'; c.bevel_depth=.026; c.bevel_resolution=5; s=c.splines.new('NURBS'); q=[-.80+i*1.60/40 for i in range(41)]; s.points.add(40)
-    for i,a in enumerate(q): s.points[i].co=(*pos(a,.24,.475),1)
-    s.use_endpoint_u=True; s.order_u=4; o=bpy.data.objects.new('wire',c); c.materials.append(st); bpy.context.collection.objects.link(o)
+    k=1.46; R3=(math.radians(-24),math.radians(2),math.radians(28))
+    z=TOP+1.52*k+.06; pin(0,1.35,TOP,z-.1*k)
+    from mathutils import Euler; up=Euler(R3).to_matrix()@Vector((.0,.0,.78))
+    for o,d in ((a,Vector((0,0,0))),(c,up)): o.scale=(k,)*3; o.rotation_euler=R3; o.location=Vector((0,1.35,z))+d
+def arch(m,base,K=1.13,Rr=2.02,Y0=2.55,Z=0.,n=3,depth=1.09,wall=.36,braces=None,gap=0.,roots=True):
+    # front teeth in a base that follows their arc: a stone model, a gum line or a denture
+    A=[.21,.60,.92,1.20,1.46][:n]; Wd=[.43,.33,.37,.38,.40][:n]; Hh=[1.,.92,1.,.88,.84][:n]
+    T_=[(s*(a+gap/Rr/2),w,h) for a,w,h in zip(A,Wd,Hh) for s in(-1,1)]; end=A[-1]+.24
+    def pos(a,dz=0,dr=0): return (math.sin(a)*(Rr+dr),Y0-math.cos(a)*(Rr+dr),dz)
+    def body(X,Yy,Zz):
+        r=np.sqrt(X**2+(Yy-Y0)**2); a=np.arctan2(X,Y0-Yy); g=np.full_like(X,9.)
+        for t,_,_ in T_: g=np.minimum(g,np.abs(a-t))
+        top=.10+.20*np.clip(g/.2,0,1)**1.6          # the gum line rises between the teeth
+        d=smax(np.abs(r-Rr)-(wall-.09*np.clip((Zz+.3)/.6,0,1)),(np.abs(a)-end)*Rr,.12); d=smax(d,(Zz-top)*.8,.13)
+        return smax(d,-(Zz+depth),.04 if depth>.8 else .16)
+    s=fmesh(body,((-2.5,2.5),(.0,2.75),(-depth-.1,.5)),max(90,int(100*(depth+.6)))); s.data.materials.append(base); s.location=(0,0,Z); P=[s]
+    for a,w,h in T_:
+        o=fmesh(lambda X,Yy,Zz,w=w,h=h: incisor(X,Yy,Zz,w=w,h=h) if roots else smax(incisor(X,Yy,Zz,w=w,h=h),-(Zz+.12),.05),IB,150); o.data.materials.append(m); o.scale=(K,)*3; o.rotation_euler=(0,0,a); o.location=pos(a,Z); P.append(o)
+        if braces:
+            p=pos(a,Z+.54,.365); br=slab('br',-.13,.13,-.05,.06,-.12,.12,(.03,)*4,braces,.02,8); br.location=p; br.rotation_euler=(0,0,a); br.scale=(1.18,)*3
+            for dz in (-.085,.085):
+                w2=slab('w',-.15,.15,-.095,-.04,dz-.028,dz+.028,(.02,)*4,braces,.012,6); w2.location=p; w2.rotation_euler=(0,0,a); w2.scale=(1.18,)*3
+    if braces:
+        c=bpy.data.curves.new('wire','CURVE'); c.dimensions='3D'; c.bevel_depth=.022; c.bevel_resolution=5; q=[-1.04+i*2.08/40 for i in range(41)]; s=c.splines.new('NURBS'); s.points.add(40)
+        for i,a in enumerate(q): s.points[i].co=(*pos(a,Z+.54,.44),1)
+        s.use_endpoint_u=True; s.order_u=4; o=bpy.data.objects.new('wire',c); c.materials.append(braces); bpy.context.collection.objects.link(o)
+    return P
+def block():
+    # the oak block a model stands on, as deep as the round plinth
+    slab('block',-2.08,2.08,.18,2.2,-H/2-.3,FL+.62,(.9,.9,.3,.3),oak('X'),.045,seg=48); return FL+.62
+def stone(): return mat('stone',(.74,.60,.42),.72)
+def gums(): return mat('gum',(.80,.36,.33),.34,**{'Subsurface Weight':.5,'Subsurface Scale':.08,'Subsurface Radius':(1.,.35,.25),'Coat Weight':.35})
+def ortho(): arch(enamel(shade=(.93,.905,.85)),stone(),Z=block()+1.10,braces=metal((.74,.77,.79),.2))
+def smile(): arch(enamel(shade=(.95,.94,.92)),stone(),Z=block()+1.10)
+def gum(): arch(enamel(shade=(.94,.92,.88)),gums(),Z=block()+1.10)
+def denture():
+    # a full arch above the two implants that hold it
+    Z=TOP+1.75; arch(enamel(shade=(.95,.935,.90)),gums(),Z=Z,n=5,depth=.42,wall=.40,Rr=1.72,Y0=2.45,K=.97,roots=False)
+    ti=metal((.62,.65,.67),.26)
+    for x in(-.78,.78):
+        o=rev([(0,0),(.17,0)]+[(.17+.05*(i%2),.06+i*.055) for i in range(14)]+[(.22,.86),(.22,.98),(.13,1.02),(.13,1.12)]+[(.17*math.cos(a),1.24+.17*math.sin(a)) for a in np.linspace(-.7,math.pi/2,20)],ti); o.location=(x,1.0,TOP); pin(x,1.0,TOP,Z-.1)
+def shade():
+    # one tooth in three shades, from the one that came in to the one that goes out
+    for i,(c,e) in enumerate((((.72,.54,.27),(.72,.57,.33,1)),((.86,.77,.57),(.85,.77,.61,1)),((.965,.96,.95),None))):
+        m=enamel(shade=c); r=next(n for n in m.node_tree.nodes if n.type=='VALTORGB').color_ramp
+        if e:
+            for x in r.elements:
+                if x.position>.9: x.color=e
+        k=1.42; x=(i-1)*1.18; z=TOP+.42; o=fmesh(lambda X,Y,Z: smax(incisor(X,Y,Z),-(Z-.0),.05),((-.6,.6),(-.5,.5),(-.1,1.12)),170); o.data.materials.append(m); o.scale=(k,)*3; o.location=(x*.86,1.1+.18*(i==1),z+i*.34); o.rotation_euler=(math.radians(-4),0,math.radians(-14)); pin(x*.86,1.1+.18*(i==1),TOP,z+i*.34+.3)
+def wisdom():
+    # the last molar leaning on its neighbour
+    k=1.12; m=enamel()
+    a=fmesh(T.field,((-.72,.72),(-.66,.66),(-1.55,1.12)),230); a.data.materials.append(m); a.scale=(k,)*3; a.location=(-.62,1.3,TOP+1.5*k+.1); a.rotation_euler=(math.radians(-10),0,math.radians(18)); pin(-.62,1.3,TOP,TOP+1.45*k)
+    b=fmesh(T.field,((-.72,.72),(-.66,.66),(-1.55,1.12)),230); b.data.materials.append(m); b.scale=(k*.94,)*3; b.location=(1.02,1.3,TOP+1.24); b.rotation_euler=(math.radians(-8),math.radians(-52),math.radians(6)); pin(.86,1.3,TOP,TOP+1.0)
+def crown():
+    # the prepared tooth and the crown that covers it
+    def prep(X,Y,Z): return smax(T.field(X,Y,Z)+.13*np.clip((Z-.02)/.10,0,1),Z-.70,.10)
+    b=((-.72,.72),(-.66,.66),(-1.55,1.12)); k=1.36; R3=(math.radians(-10),math.radians(4),math.radians(26)); z=TOP+1.5*k+.08
+    a=fmesh(prep,b,240); a.data.materials.append(enamel(shade=(.86,.77,.60))); c=fmesh(lambda X,Y,Z: smax(smax(T.field(X,Y,Z)-.004,-(prep(X,Y,Z)-.02),.015),-(Z-.06),.03),((-.72,.72),(-.66,.66),(-.1,1.15)),190); c.data.materials.append(enamel(shade=(.955,.95,.93)))
+    from mathutils import Euler; up=Euler(R3).to_matrix()@Vector((0,0,.98))
+    for o,d in ((a,Vector((0,0,0))),(c,up)): o.scale=(k,)*3; o.rotation_euler=R3; o.location=Vector((0,1.3,z))+d
+    pin(0,1.3,TOP,z-.1*k)
+def canal():
+    # a molar cut open: enamel, dentine and the canals the treatment cleans and fills
+    F=T.field; sm=lambda a,b,t: (lambda u: u*u*(3-2*u))(np.clip((t-a)/(b-a),0,1))
+    def tube(X,Y,Z,p0,p1,p2):
+        # the canal follows its root's own curve (tooth.py) down to the tip
+        q=np.full_like(X,9.)
+        for t in np.linspace(0,.93,60):
+            p=(1-t)**2*np.array(p0)+2*t*(1-t)*np.array(p1)+t*t*np.array(p2); q=np.minimum(q,np.sqrt((X-p[0])**2+(Y-p[1])**2+(Z-p[2])**2)-(.066*(1-t)+.012))
+        return q
+    def pulp(X,Y,Z):
+        room=(np.sqrt((X/.27)**2+(Y/.22)**2+((Z-.24-.35*X*X)/.15)**2)-1)*.15
+        return smin(room,np.minimum(tube(X,Y,Z,(-.20,0,.14),(-.44,.0,-.75),(-.24,.0,-1.42)),tube(X,Y,Z,(.20,0,.14),(.38,0,-.70),(.36,0,-1.28))),.06)
+    cap=lambda X,Y,Z: smax(F(X,Y,Z)+.085,-9*np.ones_like(X),.01)
+    cutf=lambda X,Y,Z: -(Y+.02)
+    b=((-.72,.72),(-.10,.66),(-1.55,1.12)); k=1.62; R3=(math.radians(-4),math.radians(3),math.radians(14)); z=TOP+1.5*k+.10
+    dent=mat('dentine',(.86,.70,.46),.5,**{'Subsurface Weight':.3,'Subsurface Scale':.05}); red=mat('pulp',(.78,.22,.16),.35,**{'Coat Weight':.5})
+    shell=lambda X,Y,Z: smax(smax(F(X,Y,Z),-cap(X,Y,Z),.004),-(Z-.02),.02)
+    for fn,m,e in ((lambda X,Y,Z: smax(smax(shell(X,Y,Z),cutf(X,Y,Z),.004),-9*np.ones_like(X),.001),enamel(shade=(.94,.93,.90)),0),
+                 (lambda X,Y,Z: smax(smax(np.where(Z>.02,cap(X,Y,Z)+.002,F(X,Y,Z)),-pulp(X,Y,Z),.004),cutf(X,Y,Z)+.004,.004),dent,0),
+                 (lambda X,Y,Z: smax(pulp(X,Y,Z)+.006,cutf(X,Y,Z)+.02,.012),red,0)):
+        o=fmesh(fn,b,300); o.data.materials.append(m); o.scale=(k,)*3; o.rotation_euler=R3; o.location=(0,1.3,z)
+    pin(0,1.45,TOP,z-.2*k)
+def scaling():
+    # a molar with deposits at its neck and the hand scaler that takes them off
+    m=enamel(); nt=m.node_tree; b=nt.nodes['Principled BSDF']; k=1.46; z=TOP+1.5*k+.10
+    o=tooth(z=z,k=k,m=m,y=1.35); o.location[0]=-.45
+    for q in [q for q in bpy.data.objects if q.name.startswith('Cylinder')]: q.location[0]-=.45
+    def tar(X,Y,Z):
+        w=.045*np.sin(11*X+3*Y)+.03*np.sin(23*X-7*Y); n_=.014*np.sin(31*X)*np.sin(29*Y+5*Z)*np.sin(27*Z)
+        return smax(T.field(X,Y,Z)-.030-n_,np.abs(Z-.06-w)-.085-.05*np.sin(7*np.arctan2(Y,X)),.05)
+    t=fmesh(tar,((-.75,.75),(-.7,.7),(-.35,.5)),150); t.data.materials.append(mat('tartar',(.72,.55,.27),.62)); t.scale=o.scale; t.rotation_euler=o.rotation_euler; t.location=o.location
+    st=metal((.74,.77,.79),.2); y=.30
+    h=rev([(0,0),(.05,.02),(.075,.10),(.15,.30)]+[(.15+.010*(i%2),.34+i*.034) for i in range(40)]+[(.15,1.74),(.13,1.85),(.13,2.9),(.10,3.0),(0,3.02)],st); T0=Vector((1.0,y,-.78)); D=Vector((.36,-.05,-1)).normalized(); h.rotation_euler=D.to_track_quat('Z','Y').to_euler(); h.location=T0
+    c=bpy.data.curves.new('tip','CURVE'); c.dimensions='3D'; c.bevel_depth=.052; c.bevel_resolution=8; s=c.splines.new('NURBS'); pts=[(T0+D*.08,1.),(T0-D*.30,1.),(T0-D*.62+Vector((.10,0,0)),.85),(T0-D*.86+Vector((-.06,.05,0)),.6),(T0-D*.92+Vector((-.36,.12,-.02)),.36),(T0-D*.86+Vector((-.56,.16,-.06)),.10)]; s.points.add(len(pts)-1)
+    for i,(p,r) in enumerate(pts): s.points[i].co=(*p,1); s.points[i].radius=r
+    s.use_endpoint_u=True; s.order_u=4; q=bpy.data.objects.new('tip',c); c.materials.append(st); bpy.context.collection.objects.link(q)
 def child():
     # a round milk molar beside a small wooden stacking toy
     def milk(X,Y,Z): return T.field(X,Y,Z)-.055
     o=fmesh(lambda X,Y,Z: milk(X*1.0,Y,Z*1.0-np.clip(-Z,0,2)*.62),((-.8,.8),(-.75,.75),(-1.05,1.16)),190); o.data.materials.append(enamel(shade=(.96,.95,.93)))
-    k=1.42; o.scale=(k,)*3; o.rotation_euler=(math.radians(-10),math.radians(-7),math.radians(20)); o.location=(-.42,1.35,FL+.72+.88*k+.06)
+    k=1.42; o.scale=(k,)*3; o.rotation_euler=(math.radians(-10),math.radians(-3),math.radians(20)); o.location=(-.3,1.35,TOP+.98*k+.10); pin(-.3,1.35,TOP,TOP+.9*k)
     def ring(r,h,z,c): 
         q=rev([(.0,-h)]+[(r-h+h*math.cos(a),h*math.sin(a)) for a in np.linspace(-math.pi/2,math.pi/2,24)]+[(0,h)],mat('p',srgb(c),.38,**{'Coat Weight':.35})); q.location=(1.62,.55,z); return q
     z=FL
@@ -94,7 +177,7 @@ def child():
     b=rev([(.22*math.sin(a),-.22*math.cos(a)) for a in np.linspace(0.001,math.pi-.001,40)],oak('Z')); b.location=(1.62,.55,z+.20)
 def level(n):
     # macro view of one crown at three levels of care
-    k=2.72; o=fmesh(T.field,((-.72,.72),(-.66,.66),(-.9,1.12)),260); m=enamel(shade=(.80,.735,.61)); nt=m.node_tree; [setattr(e,'color',(.84,.79,.69,1)) for e in next(n for n in nt.nodes if n.type=='VALTORGB').color_ramp.elements if e.position>.9]; b=nt.nodes['Principled BSDF']; L=nt.links.new
+    k=2.42; o=fmesh(lambda X,Y,Z: smax(T.field(X,Y,Z),-(Z+.02),.05),((-.72,.72),(-.66,.66),(-.2,1.12)),260); m=enamel(shade=(.80,.735,.61)); nt=m.node_tree; [setattr(e,'color',(.84,.79,.69,1)) for e in next(n for n in nt.nodes if n.type=='VALTORGB').color_ramp.elements if e.position>.9]; b=nt.nodes['Principled BSDF']; L=nt.links.new
     b.inputs['Subsurface Weight'].default_value=.12; tc=nt.nodes.new('ShaderNodeTexCoord'); sx=nt.nodes.new('ShaderNodeSeparateXYZ'); L(tc.outputs['Object'],sx.inputs[0]); base=b.inputs['Base Color'].links[0].from_socket
     def math_(op,a,c,clamp=False):
         q=nt.nodes.new('ShaderNodeMath'); q.operation=op; q.use_clamp=clamp
@@ -114,9 +197,9 @@ def level(n):
     if n==1: L(mixc(inn,base,(.90,.905,.91)),b.inputs['Base Color']); L(math_('ADD',.17,math_('MULTIPLY',inn,.34)),b.inputs['Roughness'])
     if n==3:
         geo=nt.nodes.new('ShaderNodeNewGeometry'); po=math_('MULTIPLY',math_('SUBTRACT',.4995,geo.outputs['Pointiness']),95,True); c1=mixc(math_('MULTIPLY',po,.8),base,(.40,.22,.09)); tip=math_('MULTIPLY',math_('SUBTRACT',z,.74),4.2,True); c2=mixc(math_('MULTIPLY',tip,.8),c1,(.55,.68,.80)); nk=math_('MULTIPLY',math_('SUBTRACT',.36,z),1.9,True); L(mixc(math_('MULTIPLY',nk,.75),c2,(.80,.55,.27)),b.inputs['Base Color'])
-    o.data.materials.append(m); o.scale=(k,)*3; o.rotation_euler=(math.radians(58),0,math.radians(-16)); o.location=(0,1.75,-.62)
-SET=dict(cosmetic=cosmetic,implant=implant,care=onlay,ortho=ortho,child=child,level1=lambda:level(1),level2=lambda:level(2),level3=lambda:level(3))
+    o.data.materials.append(m); o.scale=(k,)*3; o.rotation_euler=(math.radians(44),0,math.radians(-16)); o.location=(0,1.75,-.95); pin(0,1.62,FL,-.55,.05)
+SET=dict(cosmetic=cosmetic,implant=implant,care=onlay,ortho=ortho,child=child,smile=smile,gum=gum,denture=denture,shade=shade,wisdom=wisdom,crown=crown,canal=canal,scaling=scaling,level1=lambda:level(1),level2=lambda:level(2),level3=lambda:level(3))
 if __name__=='__main__':
     px,spp=int(sys.argv[1]),int(sys.argv[2])
     for n in sys.argv[3].split(','):
-        niche(px=px,spp=spp,sill=.42,plinth=n in('care','child')); frame(0,0,px); SET[n](); render(f'o-{n}{"" if px<700 else "-big"}.png')
+        niche(px=px,spp=spp,sill=.42,plinth=n not in('ortho','smile','gum') and n[:5]!='level'); frame(0,0,px); SET[n](); render(f'o-{n}{"" if px<700 else "-big"}.png')

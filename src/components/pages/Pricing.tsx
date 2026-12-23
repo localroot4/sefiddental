@@ -18,6 +18,7 @@ import { getClinic, getFeatures } from '@/lib/data/globals';
 import { getPublished } from '@/lib/data/published';
 import { PAGE_PATHS } from '@/lib/paths';
 import { telHref } from '@/lib/phone';
+import { whatsappHref } from '@/lib/whatsapp';
 import { breadcrumbNode, faqPageNode, jsonLdGraph } from '@/lib/seo/jsonld';
 import type { Clinic, FinancingOption, Page } from '@/payload-types';
 
@@ -29,7 +30,7 @@ import {
   shownFinancing,
   tomanInWords,
 } from './PricingView';
-import { blocksOf, contentBodies, whatsappHref } from './view';
+import { blocksOf, contentBodies } from './view';
 
 /**
  * T-pricing (docs/ia.md, pricing-tiers-measure 1.2): hero (A), how pricing works (K),
@@ -236,7 +237,7 @@ export async function Pricing({ page }: { page: Page }) {
             : null,
         ]}
       />
-      <PageBooking clinic={clinic} />
+      <PageBooking clinic={clinic} photo="room" />
       {tiers.length ? <HomeBookingPrefill /> : null}
       <JsonLd
         data={jsonLdGraph(
