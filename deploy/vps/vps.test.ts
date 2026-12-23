@@ -329,6 +329,7 @@ exit 0`,
   stub(
     'curl',
     `cur="$SEFID_ROOT/current"
+case "$*" in *'%{http_code}'*' http://127.0.0.1:3000/') echo "home $*" >> "${dir}/calls"; [ -e "$cur/app/NOHOME" ] && printf 500 || printf 200; exit 0 ;; esac
 if [ -e "$cur/app/BROKEN" ]; then echo "curl: (7) Failed to connect"; exit 7; fi
 sha=$(sed -n 's/^GIT_SHA=//p' "$cur/release.env")
 m=false; grep -q '^MAINTENANCE_MODE=on' "$SEFID_ETC/app.env" 2>/dev/null && m=true
@@ -348,7 +349,9 @@ printf '{"status":"ok","version":"%s","maintenance":%s}\\n200' "$sha" "$m"`,
   let seq = 0;
   type Member = { name: string; data?: string; mode?: number; link?: string };
   /** A release tarball; returns its path, sha256, release id and commit. */
-  const tarball = (opts: { broken?: boolean; extra?: Member[]; idSha?: string } = {}) => {
+  const tarball = (
+    opts: { broken?: boolean; noHome?: boolean; extra?: Member[]; idSha?: string } = {},
+  ) => {
     seq += 1;
     const sha = createHash('sha1').update(`commit-${seq}-${dir}`).digest('hex');
     const id = `20261026T10${String(seq).padStart(2, '0')}00Z-${(opts.idSha ?? sha).slice(0, 7)}`;
@@ -361,6 +364,7 @@ printf '{"status":"ok","version":"%s","maintenance":%s}\\n200' "$sha" "$m"`,
         data: JSON.stringify({ gitSha: sha, buildTime: '2026-10-26T10:00:00Z', node: 'v22.18.0' }),
       },
       ...(opts.broken ? [{ name: 'app/BROKEN', data: '' }] : []),
+      ...(opts.noHome ? [{ name: 'app/NOHOME', data: '' }] : []),
       ...(opts.extra ?? []),
     ];
     const out = `${dir}/r${seq}.tar.gz`;
@@ -473,6 +477,23 @@ describe.skipIf(!hasPython312)('sefid-release', { timeout: 60_000 }, () => {
     expect(s.target('current')).toBe(good.id);
     expect(s.target('previous')).toBeNull();
     expect(s.calls().match(/restart sefid.service/g)).toHaveLength(3);
+  });
+
+  it('VPS36 a healthy release whose home page fails is switched back; not in maintenance', () => {
+    const s = fakeServer();
+    writeFileSync(`${s.etc}/app.env`, 'SITE_URL=https://new.sefiddental.ir\n');
+    const good = s.tarball();
+    expect(s.release(good.file, good.sum, good.id).status).toBe(0);
+    const bad = s.tarball({ noHome: true });
+    const r = s.release(bad.file, bad.sum, bad.id);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain('the home page answered HTTP 500');
+    expect(s.target('current')).toBe(good.id);
+    // Asked with the public name and scheme: any other gets the redirect to them.
+    expect(s.calls()).toContain('-H Host: new.sefiddental.ir -H X-Forwarded-Proto: https');
+    writeFileSync(`${s.etc}/app.env`, 'MAINTENANCE_MODE=on\n');
+    expect(s.release(bad.file, bad.sum, bad.id).status).toBe(0);
+    expect(s.target('current')).toBe(bad.id);
   });
 
   it('VPS13 rollback switches to the previous release and back again', () => {
@@ -1077,6 +1098,40 @@ esac`,
   });
 });
 
+describe('sefid-backup', { timeout: 30_000 }, () => {
+  it('VPS37 no room for the media archive: the database is still saved, old files go, the run fails', () => {
+    const s = fakeServer();
+    const backups = `${s.dir}/backups`;
+    mkdirSync(`${s.dir}/media`);
+    writeFileSync(`${s.dir}/media/a.jpg`, 'x'.repeat(50_000));
+    for (const kind of ['db', 'media']) mkdirSync(`${backups}/${kind}`, { recursive: true });
+    const old = `${backups}/media/media-20260101T000000Z-nightly.tar.gz`;
+    writeFileSync(old, 'old');
+    utimesSync(old, 1_767_225_600, 1_767_225_600);
+    s.stub('runuser', 'echo dump');
+    s.stub('pg_restore', 'echo "1; 0 0 TABLE x"');
+    s.stub('df', 'if [ "$1" = -h ]; then exec /usr/bin/df "$@"; fi; echo Avail; echo "$FREE"');
+    const backup = (free: string) =>
+      run(`${SBIN}/sefid-backup`, [], {
+        ...s.env,
+        SEFID_MEDIA: `${s.dir}/media`,
+        SEFID_LOCK: `${s.dir}/lock`,
+        FREE: free,
+      });
+    const tight = backup('60000');
+    expect(tight.status).toBe(1);
+    expect(tight.stderr).toContain('the media archive needs');
+    expect(readdirSync(`${backups}/db`)).toHaveLength(1);
+    expect(readdirSync(`${backups}/media`)).toEqual([]);
+    expect(readFileSync(`${backups}/last-nightly`, 'utf8')).toContain('failed exit 1');
+    const roomy = backup('900000000');
+    expect(roomy.stderr).toBe('');
+    expect(roomy.status).toBe(0);
+    expect(readdirSync(`${backups}/media`)).toHaveLength(1);
+    expect(readFileSync(`${backups}/last-nightly`, 'utf8')).toMatch(/ ok .*nightly\.dump\n$/);
+  });
+});
+
 describe('watch-check.sh', { timeout: 30_000 }, () => {
   it('VPS29 one line per failed check; an old server without --check is a failure', () => {
     const dir = tmp();
@@ -1087,7 +1142,7 @@ describe('watch-check.sh', { timeout: 30_000 }, () => {
     };
     stub(
       'curl',
-      'if [ "$FAKE_PUBLIC" = down ]; then echo "curl: (28) timed out" >&2; printf 000; exit 28; fi; printf 200',
+      'if [ "$FAKE_PUBLIC" = down ]; then echo "curl: (28) timed out" >&2; printf 000; exit 28; fi; case "$FAKE_PUBLIC $*" in maintenance*/health) printf 200 ;; maintenance*) printf 503 ;; *) printf 200 ;; esac',
     );
     stub(
       'ssh',
@@ -1122,6 +1177,10 @@ esac`,
     expect(readFileSync(`${dir}/calls`, 'utf8')).toMatch(
       / deploy@2\.144\.23\.111 sudo sefid-status --check\n$/,
     );
+    // Maintenance left on: health still answers 200, the pages do not.
+    expect(check({ FAKE_SSH: 'ok', FAKE_PUBLIC: 'maintenance' })).toBe(
+      'FAIL public: https://new.sefiddental.ir/ answered HTTP 503 from GitHub \n',
+    );
     expect(check({ FAKE_SSH: 'old' })).toBe(
       'FAIL server: sefid-status --check printed no ok line (run provision)\n',
     );
@@ -1133,6 +1192,7 @@ esac`,
     );
     expect(check({ FAKE_SSH: 'none', FAKE_PUBLIC: 'down' })).toBe(
       'FAIL public: https://new.sefiddental.ir/api/health answered HTTP 000 from GitHub curl: (28) timed out\n' +
+        'FAIL public: https://new.sefiddental.ir/ answered HTTP 000 from GitHub curl: (28) timed out\n' +
         'FAIL ssh: no connection to 2.144.23.111: ssh: connect to host 2.144.23.111 port 22: Connection timed out\n',
     );
     expect(check({ KEY: '0', FORCE_FAILURE: 'true' })).toBe(

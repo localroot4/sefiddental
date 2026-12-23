@@ -1,16 +1,17 @@
-# Hourly watch of the clinic's server (docs/deploy.md 3.6). deploy/vps/watch-check.sh, from
-# GitHub, so also from outside Iran: GET <SITE_URL>/api/health, then `sudo sefid-status --check`
+# The watch of the clinic's server (docs/deploy.md 3.6), asked for three times an hour: GitHub skips
+# most scheduled runs of a busy hour (hourly gave one run in 7 hours, December 2026). deploy/vps/watch-check.sh, from
+# GitHub, so also from outside Iran: GET <SITE_URL>/api/health and the home page, then `sudo sefid-status --check`
 # over SSH (backup age and result, cron tick, free disk, certificate, health on loopback). The
 # site follows PHASE in deploy/vps/server.env. A failure is checked again after 2 minutes, so a
 # restart during a deploy raises no alarm. What still fails goes to one open issue labelled "incident"
 # (deploy/vps/watch-incident.sh): GitHub mails it to whoever watches the repository, and the
 # issue closes itself on recovery. The run stays green when it could report: the issue is the
-# alert, and a red scheduled run would mail again every hour.
+# alert, and a red scheduled run would mail again every time.
 name: Watch
 
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '7,27,47 * * * *'
   workflow_dispatch:
     inputs:
       force_failure:
@@ -35,7 +36,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     # SERVER_SSH_KEY lives in this environment, which only main may use (docs/deploy.md 3.2).
-    # No deployment record: an hourly check is not a deployment.
+    # No deployment record: a check is not a deployment.
     environment:
       name: server
       deployment: false

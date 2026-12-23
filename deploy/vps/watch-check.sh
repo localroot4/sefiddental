@@ -5,7 +5,8 @@
 #   watch-check.sh    env: SITE_URL, SSH_USER, SERVER_HOST, KEY (1 when the agent holds the
 #                     deploy key), FORCE_FAILURE (true adds one failure), GITHUB_RUN_ID
 #
-# 1. GET $SITE_URL/api/health from GitHub, so also from outside Iran.
+# 1. GET $SITE_URL/api/health and the home page from GitHub, so also from outside Iran. The home
+#    page catches what the health answer hides: a forgotten maintenance mode, a broken page.
 # 2. `sudo sefid-status --check` over SSH. A server whose sefid-status has no --check yet runs
 #    the full status, which can exit 0 without an "ok: " line: that is a failure too.
 set -Eeuo pipefail
@@ -13,8 +14,10 @@ cd "$(dirname "$0")"
 err=$(mktemp)
 trap 'rm -f "$err"' EXIT
 
-code=$(curl -sS -o /dev/null --max-time 20 -w '%{http_code}' "$SITE_URL/api/health" 2>"$err") || true
-[ "$code" = 200 ] || echo "FAIL public: $SITE_URL/api/health answered HTTP ${code:-none} from GitHub $(head -c 200 "$err")"
+for page in /api/health /; do
+  code=$(curl -sS -o /dev/null --max-time 20 -w '%{http_code}' "$SITE_URL$page" 2>"$err") || true
+  [ "$code" = 200 ] || echo "FAIL public: $SITE_URL$page answered HTTP ${code:-none} from GitHub $(head -c 200 "$err")"
+done
 
 if [ "${KEY-}" != 1 ]; then
   echo "FAIL ssh: the secret SERVER_SSH_KEY is empty or not a private key without a passphrase"

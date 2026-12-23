@@ -77,6 +77,21 @@ wait_healthy() {
   done
 }
 
+# home_ok: the public home page, asked as nginx asks it, answers 200. /api/health stays 200 when a
+# page is broken. In maintenance mode every page answers 503 on purpose: nothing to judge.
+home_ok() {
+  local origin site code
+  [ "$(env_get "$SEFID_ETC/app.env" MAINTENANCE_MODE)" != on ] || return 0
+  origin=$(app_origin) || return 1
+  site=$(env_get "$SEFID_ETC/app.env" SITE_URL)
+  code=$(curl -sS -o /dev/null --max-time 30 -w '%{http_code}' -H "Host: ${site#*://}" \
+    -H 'X-Forwarded-Proto: https' "$origin/" 2>/dev/null) || true
+  [ "$code" = 200 ] || {
+    echo "ERROR: the home page answered HTTP ${code:-none}." >&2
+    return 1
+  }
+}
+
 # link_tls CERT_NAME: point nginx at the Let's Encrypt certificate CERT_NAME, or at the
 # snakeoil certificate while that does not exist yet.
 link_tls() {

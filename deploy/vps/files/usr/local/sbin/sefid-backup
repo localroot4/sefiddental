@@ -6,17 +6,19 @@
 # Writes /var/backups/sefid/db/sefid-<UTC stamp>-<label>.dump (pg_dump custom format, checked
 # with pg_restore --list) and, except for pre-deploy (a release never changes media),
 # /var/backups/sefid/media/media-<UTC stamp>-<label>.tar.gz, then deletes files older than 14
-# days. It refuses to start when the disk has less than twice the room this run needs, so a
-# backup never fills the disk PostgreSQL writes to. Nothing is deleted when a step fails. Every
+# days. The database comes first and needs little room; the media archive starts only when the
+# disk has twice the room it needs, so a backup never fills the disk PostgreSQL writes to. Old
+# files are deleted once the new dump is good, also when the media archive did not fit: that
+# makes the room for the next run, and this run still ends as failed. Every
 # run records its result in /var/backups/sefid/last-<label> ("<UTC time> ok <dump>" or
-# "<UTC time> failed exit <code>"), which sefid-status reads. The weekly off-site copy is
+# "<UTC time> failed exit <code>"), which sefid-status reads. The daily off-site copy is
 # sefid-offsite (docs/deploy.md 3.6).
 set -Eeuo pipefail
 # shellcheck source=SCRIPTDIR/../lib/sefid/common.sh
 . "$(dirname "$(readlink -f "$0")")/../lib/sefid/common.sh"
 
 DIR=$SEFID_BACKUPS
-MEDIA=/var/lib/sefid/media
+MEDIA=${SEFID_MEDIA:-/var/lib/sefid/media} # the variable is for vps.test.ts
 label=${1:-nightly}
 [[ $label =~ ^[a-z0-9-]{1,32}$ ]] || die "the label must be 1 to 32 characters of a-z, 0-9 and -"
 need_root "$@"
@@ -24,7 +26,7 @@ cd /
 umask 077
 install -d -m 0700 "$DIR" "$DIR/db" "$DIR/media"
 # /run, not the world-writable /run/lock: there another user could create the file first.
-exec 9>/run/sefid-backup.lock
+exec 9>"${SEFID_LOCK:-/run/sefid-backup.lock}"
 flock -w 600 9 || die "another backup has been running for 10 minutes"
 
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
@@ -39,14 +41,18 @@ record() {
 }
 trap record EXIT
 
-# Room: twice the newest dump, plus twice the media folder when it is archived.
+# room WHAT BYTES: true when twice BYTES are free.
+room() {
+  local free
+  free=$(df --output=avail -B1 "$DIR" | tail -n 1 | tr -d ' ')
+  [ "$free" -ge "$(($2 * 2))" ] || {
+    echo "ERROR: only $((free >> 20)) MiB free on $DIR; the $1 needs $(($2 >> 19)) MiB (twice its size). Delete old files in $DIR/media or grow the disk." >&2
+    return 1
+  }
+}
+
 need=$(find "$DIR/db" -maxdepth 1 -type f -name 'sefid-*.dump' -printf '%T@ %s\n' | sort -n | tail -n 1 | cut -d ' ' -f 2)
-need=${need:-0}
-if [ "$with_media" = 1 ]; then need=$((need + $(du -sb "$MEDIA" | cut -f 1))); fi
-need=$((need * 2))
-free=$(df --output=avail -B1 "$DIR" | tail -n 1 | tr -d ' ')
-[ "$free" -ge "$need" ] ||
-  die "only $((free >> 20)) MiB free on $DIR; this backup needs $((need >> 20)) MiB (twice the newest dump and the media folder). Delete old files in $DIR/media or grow the disk."
+room "database dump" "${need:-0}" || exit 1
 
 # As the postgres superuser over the local socket (peer): no password on the command line.
 runuser -u postgres -- pg_dump --format=custom --no-owner --no-privileges --dbname=sefid >"$db.part"
@@ -55,13 +61,14 @@ list=$(pg_restore --list "$db.part") || die "pg_restore cannot read the new dump
 entries=$(grep -cv '^;' <<<"$list" || true)
 mv "$db.part" "$db"
 say "database: $db ($(du -h "$db" | cut -f 1), $entries archive entries)"
+find "$DIR/db" "$DIR/media" -type f \( -name 'sefid-*.dump' -o -name 'media-*.tar.gz' \) -mtime +13 -print -delete
+find "$DIR/db" "$DIR/media" -type f -name '*.part' -mmin +60 -print -delete
 if [ "$with_media" = 1 ]; then
+  room "media archive" "$(du -sb "$MEDIA" | cut -f 1)" || exit 1
   tar -C "$(dirname "$MEDIA")" -czf "$media.part" "$(basename "$MEDIA")"
   mv "$media.part" "$media"
   say "media: $media ($(du -h "$media" | cut -f 1))"
 else
   say "media: not archived for $label (a release does not change media files)"
 fi
-find "$DIR/db" "$DIR/media" -type f \( -name 'sefid-*.dump' -o -name 'media-*.tar.gz' \) -mtime +13 -print -delete
-find "$DIR/db" "$DIR/media" -type f -name '*.part' -mmin +60 -print -delete
 say "free space on $DIR: $(df -h "$DIR" | awk 'NR == 2 {print $4}')"

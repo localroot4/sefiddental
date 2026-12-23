@@ -8,7 +8,7 @@
 # .next/static/) and release.json ({"gitSha", "buildTime", "node"}) at its top. release-id is
 # <UTC yyyymmddThhmmssZ>-<first 7 characters of gitSha>. A release that does not answer
 # /api/health with 200 and its own gitSha within SEFID_HEALTH_TIMEOUT seconds (default 180;
-# migrations may run at start) is switched back to the release that ran before; the script then
+# migrations may run at start), or whose home page does not answer 200, is switched back to the release that ran before; the script then
 # prints the last 80 journal lines of sefid.service and exits 1. The uploaded file is never
 # deleted. The last 5 releases are kept, and always the current and the previous one.
 set -Eeuo pipefail
@@ -49,7 +49,9 @@ activate() {
   point current "$new"
   # A failed start is judged by the health check below, not by set -e.
   systemctl restart sefid.service || true
-  if wait_healthy "$(sha_of "$new")" "$SEFID_HEALTH_TIMEOUT"; then
+  # The home page counts only when there is a release to go back to: the first one starts on an
+  # empty database.
+  if wait_healthy "$(sha_of "$new")" "$SEFID_HEALTH_TIMEOUT" && { [ -z "$old" ] || home_ok; }; then
     if [ -n "$old" ] && [ "$old" != "$new" ]; then point previous "$old"; fi
     say "release $new is live"
     return 0

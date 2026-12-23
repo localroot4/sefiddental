@@ -69,9 +69,8 @@ jobs:
   app:
     name: Drift, Postgres integration, build, e2e, bundle and Lighthouse
     runs-on: ubuntu-24.04
-    # e2e now takes about 60 minutes on the 2-core runner (the WebGL world's start-up waits, run
-    # 135: 62) and Lighthouse about 25: run 135 lost its Lighthouse step to the old 90, as run 64
-    # lost it to the 60 before that.
+    # e2e takes about 25 minutes on the 2-core runner and Lighthouse about 25; a slow runner needs
+    # far more: a limit of 90 once cut off the Lighthouse step.
     timeout-minutes: 120
     services:
       postgres:

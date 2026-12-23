@@ -2,8 +2,8 @@
 # SERVER_HOST of deploy/vps/server.env. Nobody opens a shell on it. Every action runs on a GitHub
 # runner and reaches the server over SSH as `deploy` (passwordless sudo). Start it by hand: "Run
 # workflow", branch main, pick an action. A push to main that changes deploy/vps/ or this file
-# runs only `vps-smoke`, which provisions and checks a server on the runner itself. Every Friday
-# the schedule runs `offsite-backup` (docs/deploy.md 3.6).
+# runs only `vps-smoke`, which provisions and checks a server on the runner itself. Every night
+# the schedule runs `offsite-backup`, and on the 1st of a month `restore-check` (docs/deploy.md 3.6).
 # Secrets: SERVER_SSH_KEY (deploy's private key), ADMIN_EMAIL and ADMIN_PASSWORD (first-admin,
 # reset-admin), in the environment `server`, which only main may use (docs/deploy.md 3.2). The
 # repository is public, and so is this log. No step prints a secret: the step after the
@@ -56,9 +56,11 @@ on:
     paths:
       - deploy/vps/**
       - .github/workflows/server.yml
-  # offsite-backup: Friday 01:23 UTC (04:53 in Tehran), after the nightly backup of 23:30 UTC.
+  # offsite-backup: 01:23 UTC (04:53 in Tehran), after the nightly backup of 23:30 UTC.
+  # restore-check: the 1st of the month, 02:41 UTC.
   schedule:
-    - cron: '23 1 * * 5'
+    - cron: '23 1 * * *'
+    - cron: '41 2 1 * *'
 
 permissions:
   contents: read
@@ -73,10 +75,10 @@ env:
   # Every Payload command here reaches the server's database and runs without NODE_ENV: unset,
   # DB_PUSH would push the dev schema into it (src/payload/db.ts) and block the next migrate.
   DB_PUSH: 'false'
-  # A push runs the smoke test only; the schedule runs the off-site copy only.
-  ACTION: ${{ github.event_name == 'push' && 'smoke' || github.event_name == 'schedule' && 'offsite-backup' || inputs.action }}
+  # A push runs the smoke test only; the schedules run the off-site copy and the restore drill.
+  ACTION: ${{ github.event_name == 'push' && 'smoke' || github.event.schedule == '41 2 1 * *' && 'restore-check' || github.event_name == 'schedule' && 'offsite-backup' || inputs.action }}
   # ssh lines of a connection that failed before the server ran anything: safe to try again.
-  SSH_RETRY: '^ssh: connect to host .*: Connection timed out|Connection timed out during banner exchange|^kex_exchange_identification: |^Connection closed by [^ ]+ port [0-9]+$'
+  SSH_RETRY: '^ssh: connect to host .*: (Connection timed out|No route to host|Network is unreachable)|Connection timed out during banner exchange|^kex_exchange_identification: |^Connection closed by [^ ]+ port [0-9]+$'
   # Waits up to 2 minutes for /api/health 200 on the server's loopback port 3000 (2.3) and
   # prints the answer. One group, so `a && $WAIT_HEALTH` waits only after `a` succeeded.
   WAIT_HEALTH: >-
@@ -100,7 +102,7 @@ env:
 
 jobs:
   server:
-    name: ${{ inputs.action || 'offsite-backup' }}
+    name: ${{ inputs.action || (github.event.schedule == '41 2 1 * *' && 'restore-check') || 'offsite-backup' }}
     if: github.event_name != 'push' && inputs.action != 'smoke'
     runs-on: ubuntu-24.04
     # The secrets live in this environment, whose branch rule admits main only (deploy.md 3.2).
@@ -117,7 +119,8 @@ jobs:
     env:
       # The seeder prints only its summary, and every query crosses the tunnel to Tehran:
       # scripts/payload.mjs waits this long for output before it calls the command stalled.
-      PAYLOAD_STALL_MS: '1800000'
+      # Empty elsewhere: the script's own short limit, so a stalled deploy tries again in time.
+      PAYLOAD_STALL_MS: ${{ contains(fromJSON('["seed","copy-sync"]'), inputs.action) && '1800000' || '' }}
     # One action at a time on the server. GitHub keeps one waiting run per group: a third run
     # queued while one waits cancels the waiting one.
     concurrency:
@@ -175,14 +178,14 @@ jobs:
             sha="$(jq -r '.head_sha // ""' <<<"$run")"
             same="$(gh api "repos/$GITHUB_REPOSITORY/compare/$sha...$GITHUB_SHA" --jq '
               if (.status == "ahead" or .status == "identical")
-                and all(.files[]; .filename | test("^(deploy/vps/|\\.github/workflows/server\\.yml$)"))
+                and all(.files[]; .filename | test("^(deploy/vps/|docs/|\\.github/workflows/server\\.yml$)"))
               then "ok" else "no" end')"
-            failed="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" --jq '[.jobs[].steps[] | select(.conclusion == "failure") | .name] | join(", ")')"
+            failed="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" --jq '[.jobs[].steps[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | .name] | join(", ")')"
             if [ "$same" = ok ] && [ "$failed" = "Lighthouse CI, light and dark" ]; then
               echo "::warning::Preview deploy with CI red only in Lighthouse (run $id on $sha)."
               exit 0
             fi
-            echo "::error::allow_red_ci needs the newest CI run on main ($sha) to fail only in Lighthouse, with only deploy/vps/ or server.yml changed since; failed steps: ${failed:-none}; same: $same."
+            echo "::error::allow_red_ci needs the newest CI run on main ($sha) to fail only in Lighthouse, with only deploy/vps/, docs/ or server.yml changed since; failed steps: ${failed:-none}; same: $same."
             exit 1
           fi
           runs="repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA"
@@ -191,15 +194,15 @@ jobs:
             exit 0
           fi
           # Server scripts are not part of the release: when every change since the newest green
-          # commit on main is under deploy/vps/ or in this workflow, that commit's CI counts.
+          # commit on main is under deploy/vps/ or docs/, or in this workflow, that commit's CI counts.
           base="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // ""')"
           if [ -n "$base" ]; then
             verdict="$(gh api "repos/$GITHUB_REPOSITORY/compare/$base...$GITHUB_SHA" --jq '
               if (.status == "ahead" or .status == "identical") and (.files | length) < 300
-                and all(.files[]; .filename | test("^(deploy/vps/|\\.github/workflows/server\\.yml$)"))
+                and all(.files[]; .filename | test("^(deploy/vps/|docs/|\\.github/workflows/server\\.yml$)"))
               then "ok" else "no" end')"
             if [ "$verdict" = ok ]; then
-              echo "CI passed for $base; the commits since then change only deploy/vps/ or server.yml"
+              echo "CI passed for $base; the commits since then change only deploy/vps/, docs/ or server.yml"
               exit 0
             fi
           fi
@@ -240,7 +243,7 @@ jobs:
           rel="$RUNNER_TEMP/release"
           rm -rf "$rel"
           mkdir -p "$rel/app/public" "$rel/app/.next/static" "$rel/node" "$RUNNER_TEMP/nodejs"
-          # As scripts/package-cpanel.mjs: never the local media folder or an env file that
+          # Never the local media folder or an env file that
           # tracing picked up.
           cp -a .next/standalone/. "$rel/app/"
           rm -rf "$rel/app/media" "$rel/app/.env" "$rel/app/.env.production" "$rel/app/.env.local"

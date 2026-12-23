@@ -2,7 +2,7 @@
 
 Date: 2026-10-26. Status: the site runs on the clinic's own VPS (1.2,
 section 3). Every section applies now. Section 4 is the client's checklist, in
-Persian. Section 7 keeps the former cPanel path for reference.
+Persian.
 
 Audience: engineers who build, release and operate the site (English), and the
 clinic (section 4, Persian).
@@ -15,7 +15,6 @@ Contents:
 4. کارهای شما (client checklist)
 5. Rollback
 6. Restore runbook
-7. Former path: shared cPanel host (kept for reference)
 
 ## 1. Status and decision record
 
@@ -23,7 +22,7 @@ Contents:
 
 - Hosting path: the clinic's own VPS, Ubuntu Server 26.04 LTS in Tehran at
   `2.144.23.111`, bought on 2026-10-26 (1.2). Release procedure: section 3.
-  It replaces the shared cPanel host (section 7).
+  It replaces the shared cPanel host (1.2).
 - Phase: preview at `https://new.sefiddental.ir`, not indexed.
   `sefiddental.ir` stays at the old host until the client approves the
   switch (3.7).
@@ -33,8 +32,7 @@ Contents:
 - Release: the workflow "Server" (`.github/workflows/server.yml`) runs every
   action on the server over SSH from GitHub Actions (3.4). Nobody needs a
   shell on the server.
-- Not verified yet: nothing has run on the server, and the smoke test
-  `vps-smoke` (3.8) has not run yet. Open items: 3.9.
+- The preview runs on the server. Open items: 3.9.
 
 ### 1.2 Decision record
 
@@ -44,8 +42,8 @@ Contents:
 | 2026-10-13 | The host answered: it does not support Node.js. | C2 at the current host is rejected. The client offered to buy a Node host. |
 | 2026-10-13 | Hosting evaluation: Liara, ArvanCloud, shared cPanel "Node.js hosts", C1 (sources: Liara docs and CLI repositories on GitHub, Payload and Next.js docs at the pinned tags). | Recommend path A on Liara (1.4). ArvanCloud is second. C1 only if the client's WHM gives root SSH (1.5). Do not buy a shared cPanel "Node.js host" (1.3). |
 | 2026-10-13 | Brief decision 21. | No deploy code until the client approves a priced path. |
-| 2026-10-18 | The client bought a shared cPanel or DirectAdmin "Node.js" host and asked to put the site on it. Node version, database and SSH access unknown. | Path C2 with a package built for the panel's loader (section 7): SQLite in a data folder outside the release, secrets generated on the host, a loopback listener for the internal calls, the zip uploaded by hand. The risks of 1.3 are accepted. |
-| 2026-10-26 | The client bought an Ubuntu Server 26.04 LTS VPS (a cloud VM in Tehran, public IPv4 `2.144.23.111`) as the production host. Outbound SSH from the studio is blocked. Several services block Iranian addresses. | Own VPS (section 3), replacing C2: GitHub Actions runs every action over SSH (workflow "Server"); PostgreSQL, nginx and certbot from the Ubuntu archive; each release carries its own Node runtime; preview at `new.sefiddental.ir` until the client approves the switch. The cPanel path stays documented in section 7. |
+| 2026-10-18 | The client bought a shared cPanel or DirectAdmin "Node.js" host and asked to put the site on it. Node version, database and SSH access unknown. | Path C2 with a package built for the panel's loader: SQLite in a data folder outside the release, secrets generated on the host, a loopback listener for the internal calls, the zip uploaded by hand. The risks of 1.3 are accepted. |
+| 2026-10-26 | The client bought an Ubuntu Server 26.04 LTS VPS (a cloud VM in Tehran, public IPv4 `2.144.23.111`) as the production host. Outbound SSH from the studio is blocked. Several services block Iranian addresses. | Own VPS (section 3), replacing C2: GitHub Actions runs every action over SSH (workflow "Server"); PostgreSQL, nginx and certbot from the Ubuntu archive; each release carries its own Node runtime; preview at `new.sefiddental.ir` until the client approves the switch. The cPanel package was removed on 2026-12-23; the git history has it. |
 
 ### 1.3 Why a shared cPanel "Node.js host" does not qualify
 
@@ -838,7 +836,7 @@ the cron tick answered 503, `/api/health` answered 200 with
 ## 3. Chosen path: own VPS
 
 On 2026-10-26 the client bought a VPS (decision record, 1.2). It replaces the
-shared cPanel host, which section 7 keeps for reference. This path meets the
+shared cPanel host. This path meets the
 runtime contract of section 2: PostgreSQL, one long-running process behind
 nginx, a release gated on `/api/health` with an automatic switch back, a
 cron timer and nightly backups.
@@ -981,7 +979,7 @@ secret reaches every workflow run in this repository, on any branch: whoever
 can push a workflow (a collaborator with write access, or a stolen token with
 the `workflow` scope) could print the key. The jobs that use the server's
 secrets therefore run in the environment `server`: the job `server` of
-`server.yml` (all actions, the weekly off-site copy included) and the job of
+`server.yml` (all actions, the daily off-site copy included) and the job of
 `watch.yml`. `vps-smoke` uses no secret and no environment. Environments,
 their secrets and deployment branch rules are free for public repositories.
 The owner, once:
@@ -1068,7 +1066,7 @@ Input `action`:
 | `maintenance-on`, `maintenance-off` | `sefid-maintenance on` or `off` (2.12) in a systemd unit. It restarts the app and waits until `/api/health` shows the mode. |
 | `run` | Runs the input `command` as `deploy` on the server, for diagnosis. `deploy` has sudo, so this input is as powerful as the SSH key. The command and everything it prints go into the run log, which every collaborator can read for 90 days. Never put a secret in the command, and never print `/etc/sefid/app.env`, `/etc/sefid/cron-auth.header` or a key: `sudo sefid-env` lists the names. |
 | `restore-check` | `sefid-restore-check` in a systemd unit: the restore drill of 3.6 on the scratch database `sefid_restore_check` only. It never touches `sefid`. |
-| `offsite-backup` | Also every Friday at 01:23 UTC by schedule. Stops unless the repository variable `BACKUP_AGE_RECIPIENT` holds an age public key. `sefid-offsite` encrypts the newest nightly dump with age on the server; the run keeps the ciphertext and its `.sha256` as an artifact for 14 days (3.6). |
+| `offsite-backup` | Also every night at 01:23 UTC by schedule. Stops unless the repository variable `BACKUP_AGE_RECIPIENT` holds an age public key. `sefid-offsite` encrypts the newest nightly dump with age on the server; the run keeps the ciphertext and its `.sha256` as an artifact for 14 days (3.6). |
 | `smoke` | The `vps-smoke` job (3.8). |
 
 Rules:
@@ -1131,10 +1129,11 @@ On the server:
 - Every `deploy` takes a `pre-deploy` backup of the database before the
   migrations. It skips the media folder: a release does not change media.
 - The action `backup` takes one now.
-- Before it writes, `sefid-backup` checks the free space. It stops with a
-  clear message when the disk has less than twice the newest dump plus the
-  media folder: a full disk would stop PostgreSQL. `status` prints the size
-  of all backups.
+- `sefid-backup` never fills the disk, which would stop PostgreSQL: the dump
+  needs twice the newest dump free, the media archive twice the media folder.
+  The dump comes first. When only the media archive does not fit, the dump is
+  kept, files older than 14 days are deleted, and the run ends as failed with a
+  clear message. `status` prints the size of all backups.
 - Each nightly media archive is a full copy, so 14 days keep 14 copies of the
   media folder. Read "all backups" in `status` every month (open item 3.9).
 - The reboot after an update (23:45 UTC) comes 15 minutes after the backup
@@ -1148,7 +1147,7 @@ Off the server (owner decision 2b, until a bucket exists):
 - The provider's daily VM snapshot. It is the first way back after a lost
   VM, media included. The client turns it on in the provider's panel
   (section 4, item 12).
-- The weekly off-site copy: every Friday at 01:23 UTC the workflow "Server"
+- The daily off-site copy: every night at 01:23 UTC the workflow "Server"
   runs the action `offsite-backup`. It also runs by hand.
   - `sefid-offsite` on the server encrypts the newest nightly dump with
     [age](https://age-encryption.org) to the owner's public key. Only that
@@ -1203,13 +1202,18 @@ the database `sefid`.
    after a failure.
 
 It needs about twice the database and the media archive in free space, and
-checks that first. Run it once a month and record it in 6.1.
+checks that first. The workflow "Server" runs it on the 1st of every month at
+02:41 UTC; a failure mails the owner as any failed run does.
 
 Alerts: the workflow "Watch" (`.github/workflows/watch.yml`, checks in
-`deploy/vps/watch-check.sh`) runs every hour at minute 17.
+`deploy/vps/watch-check.sh`) is scheduled three times an hour. GitHub drops
+most scheduled runs: hourly, the median gap was 7 hours. So it finds a backup
+or a certificate in trouble the same day, not an outage within minutes. For
+that the owner adds an uptime monitor outside GitHub on `<SITE_URL>/api/health`.
 
-- From GitHub, so also from outside Iran: `GET <SITE_URL>/api/health`. The
-  site follows `PHASE` in `server.env`.
+- From GitHub, so also from outside Iran: `GET <SITE_URL>/api/health` and
+  the home page: health stays 200 in a forgotten maintenance mode or when a
+  page is broken. The site follows `PHASE` in `server.env`.
 - Over SSH: `sudo sefid-status --check`. It prints one line per failure and
   exits 1:
   - the newest nightly dump is older than 26 h, or the last nightly run
@@ -1336,9 +1340,6 @@ packages: a red or slow `vps-smoke` can come from there (3.9).
 
 ### 3.9 Known limits and open items
 
-- Not run yet: the actions `restore-check` and `offsite-backup` and the
-  workflow "Watch" have not run on the server. `vps-smoke` runs the first two
-  on the runner.
 - One server, no staging. The preview phase serves as staging until the
   switch.
 - The release folder is read-only for the app. The data cache stays in
@@ -1690,178 +1691,3 @@ are for a VM without a snapshot.
    number.
 9. Media: without a snapshot, uploads are lost. Upload them again from the
    originals.
-
-
-Chosen on 2026-10-18 and replaced by the own VPS on 2026-10-26 (1.2). Nothing
-below is in use. The workflow "Package for cPanel", `scripts/package-cpanel.mjs`
-and `deploy/cpanel/` still build and test the package. The text is unchanged,
-except that its section numbers now start with 7.
-
-On 2026-10-18 the client bought a shared host with a Node.js selector
-(decision record, 1.2). This section is the release procedure for that host.
-It accepts the limits of 1.3: no staging, no health-gated release, no
-rollback beyond re-uploading the previous package, SQLite instead of
-PostgreSQL, and one memory limit for the whole account.
-
-### 7.1 How the package runs on the host
-
-`node scripts/package-cpanel.mjs` (after `npm run build`, or the workflow
-"Package for cPanel") writes `release/sefid-cpanel-<sha>.zip`. Its root is the
-panel's "Application root":
-
-| Path | What it is |
-|---|---|
-| `app.cjs`, `boot.cjs` | Startup file (`deploy/cpanel/`). CommonJS: the panel's loader (Phusion Passenger or LiteSpeed lsnode) `require()`s it. |
-| `server/` | Next's standalone server with `public/` and `.next/static/`. No `node_modules` sits in the root: the Node selector reserves that name for its own environment. |
-| `seed/` | A migrated and seeded SQLite database with its media, copied to the data folder on the first start only. |
-| `package.json`, `release.json` | A minimal manifest (no dependencies; never run "NPM Install") and the commit and build time. |
-
-At start `boot.cjs`:
-
-1. Stops with a clear line when Node is older than 22.23.4 (24.22.1 on Node 24).
-2. Uses the data folder `~/sefid-data` (`SEFID_DATA_DIR` overrides it), outside
-   the release, mode 0700. A new release never touches it.
-3. Takes each secret of 2.3 from the panel's environment, else from
-   `~/sefid-data/secrets.json` (0600), which the first start creates with
-   48 random bytes per value. It writes `~/sefid-data/cron-secret` (0600) for
-   the cron job. Values are never printed.
-4. Fills the defaults of this host type unless the panel sets them:
-   `DATABASE_URL=file:~/sefid-data/sefid.db`, `MEDIA_DIR=~/sefid-data/media`,
-   `DB_PUSH=false`, `TRUST_PROXY_HEADERS=true`, `TRUSTED_PROXY_HOPS=1`,
-   `TZ=UTC`, `NEXT_TELEMETRY_DISABLED=1`, `GIT_SHA` and `BUILD_TIME` from
-   `release.json`.
-5. On the first start only, copies `seed/sefid.db` and `seed/media/` into the
-   data folder (an existing database is never overwritten).
-6. Opens a second HTTP server on a free loopback port and sets
-   `INTERNAL_ORIGIN` to it. The panel's loader takes the app's first
-   `listen()` (public traffic arrives on its socket, not on a TCP port), so the
-   proxy's calls to `/api/internal/*` need their own listener. It serves those
-   paths only (404 for anything else) and listens through `net.Server`'s
-   `listen`, which the loaders leave alone.
-7. Gives Next's requests `X-Forwarded-Proto: https` when the panel's web
-   server sent none. Without the header Next fills in `http`, and the
-   canonical redirect would send every visitor to the same https URL again
-   and again. The panel forces HTTPS itself (7.3 step 3); a header the web
-   server does send is kept.
-8. Imports `server/server.js`. Pending migrations run when Payload first
-   starts (2.7, `prodMigrations` of the SQLite adapter).
-
-A failed start writes one JSON line to stderr and to `startup-error.log` in
-the application root (readable in File Manager).
-
-Unit tests: `deploy/cpanel/boot.test.ts` (CB1 to CB8, including a simulated
-loader that throws on a second `listen()` and `boot()` end to end).
-
-### 7.2 Panel settings
-
-| Setting | Value |
-|---|---|
-| Node.js version | 22.23.4 or a newer 22.x, or 24.22.1 or newer; 23.x does not start. If the list has no such version, ask the host to enable Node 22.23.4 or newer; the app does not start on older versions. |
-| Application mode | Production |
-| Application root | `sefid` |
-| Application URL | `sefiddental.ir` (the root, no path) |
-| Application startup file | `app.cjs` |
-| Environment variables | `SITE_URL=https://sefiddental.ir`, `ALLOW_INDEXING=false` until the client approves the content, `ALLOW_FIRST_USER=true` only until the first admin exists. Optional: SMTP values of 2.3. Nothing else is needed. |
-
-### 7.3 First release
-
-1. Create the application with the settings above, then stop it.
-2. File Manager: open `sefid`, upload the zip, "Extract", delete the zip.
-3. SSL/TLS Status: run AutoSSL for `sefiddental.ir` and `www`. Domains:
-   turn on "Force HTTPS Redirect". The form cookies are `__Host-` cookies and
-   work over HTTPS only.
-4. Start the application. Open `https://sefiddental.ir/api/health`: it
-   answers `{"status":"ok", ...}` with the release's `version`.
-5. Open `/giris` and create the first admin. Then remove `ALLOW_FIRST_USER`
-   and restart.
-6. Cron Jobs: every minute (`* * * * *`):
-
-   ```sh
-   curl -fsS -m 55 -H "Authorization: Bearer $(cat $HOME/sefid-data/cron-secret)" https://sefiddental.ir/api/cron/tick > /dev/null
-   ```
-
-7. In the admin, open «وضعیت سیستم». Every row of «پیکربندی» must be green.
-   A red proxy-trust row means the host's web server does not pass the
-   visitor's address in `X-Forwarded-For` (2.4): every visitor then shares
-   one rate-limit key (S2). Report it before going further.
-
-### 7.4 Later releases
-
-1. Download the new zip. Stop the application.
-2. File Manager, in `sefid`: delete the `server` folder (stale chunks of the
-   old release would stay otherwise), upload and extract the zip, delete it.
-3. Start the application and check `/api/health` shows the new `version`.
-
-Migrations run at the first request after the start. Rollback: the same steps
-with the previous zip, but only when that release has the same migrations
-(2.7: a down migration needs a backup and the client's confirmation).
-
-New seed content (phase 6, H43 with C8). A later release does not seed the
-live database again: `seed/` is copied on the first start only (7.1 step 5).
-New text in the seed files reaches a running site only by hand in the admin
-or through the seeder's fill mode, `npm run seed -- fill`. Fill creates
-missing records and fills empty fields. It never overwrites a filled field
-and leaves a document with a medical reviewer unchanged. Fill is off by
-default: nothing runs it at start or in the package. Before a fill, get the
-client's yes and back up `~/sefid-data` (7.5). Changed copy in a field that
-is already filled reaches the site through `npm run seed -- copy-sync`, a
-dry run, then `npm run seed -- copy-sync apply` (the action `copy-sync` of
-3.4 describes it). It runs the same two ways as a fill.
-
-The seeder reads `docs/content/*.yaml`, `content/data/*.yaml`, the media
-files under `content/` and `src/seed/data/*.yaml`. The package ships none of
-them: `scripts/package-cpanel.mjs` runs the seeder at build time from the
-repository root. A fill therefore runs in one of two ways:
-
-1. Ship those files with the release, then run the fill on the host.
-2. Run the fill on a downloaded copy of `~/sefid-data`, then upload it again:
-   stop the application, download the folder, run the fill on the copy from a
-   checkout of the released commit (`release.json`) with
-   `DATABASE_URL=file:<copy>/sefid.db`, `MEDIA_DIR=<copy>/media` and
-   `DB_PUSH=false`, upload `sefid.db` and `media/` again, then start the
-   application.
-
-### 7.5 Backups
-
-Everything that cannot be rebuilt is in `~/sefid-data`: `sefid.db`, `media/`
-and `secrets.json`. Include the folder in the host's account backup and
-download a copy every week. Copy `sefid.db` only while the application is
-stopped, or with its `-wal` file beside it. Losing `secrets.json` signs every
-admin out and voids pending form tokens; it does not lose data.
-
-### 7.6 Known limits on this host
-
-- One account memory limit (LVE) for Next.js, the Payload admin and sharp.
-  An out-of-memory kill shows as a restart in the panel.
-- The loader may stop an idle application; the minute cron keeps it warm
-  and runs the job queue.
-- sharp and libsql ship prebuilt Linux x64 glibc binaries. A host on an old
-  glibc (CloudLinux 7, glibc 2.17) cannot load them; the start fails with a
-  loader error in `stderr.log`.
-- Request body caps of 2.5 (nginx) do not exist here: Next's own 10 MB cap
-  applies (S11).
-
-### 7.7 کارهای مشتری روی هاست cPanel
-
-این فهرست، راه‌اندازی سایت روی هاست cPanel است. کارها را به همین ترتیب انجام دهید. هر سطر یک کار است.
-
-1. فایل `sefid-cpanel.zip` را بگیرید. استودیو آن را می‌فرستد.
-2. وارد cPanel شوید. بخش «Setup Node.js App» را باز کنید. «Create Application» را بزنید.
-3. «Node.js version» را روی یکی از این‌ها بگذارید: `22.23.4` یا یک نسخهٔ ۲۲ جدیدتر، یا `24.22.1` یا جدیدتر. سایت روی نسخه‌های دیگر (از جمله ۲۳) بالا نمی‌آید. اگر چنین نسخه‌ای در فهرست نیست، از پشتیبانی هاست `Node 22.23.4` یا جدیدتر را بخواهید.
-4. «Application mode» را روی Production بگذارید.
-5. در «Application root» بنویسید `sefid`.
-6. در «Application URL» دامنهٔ `sefiddental.ir` را انتخاب کنید. مسیر را خالی بگذارید.
-7. در «Application startup file» بنویسید `app.cjs`.
-8. سه متغیر محیطی اضافه کنید: `SITE_URL` با مقدار `https://sefiddental.ir`، `ALLOW_INDEXING` با مقدار `false` و `ALLOW_FIRST_USER` با مقدار `true`.
-9. «Create» را بزنید. بعد «Stop App» را بزنید.
-10. «File Manager» را باز کنید. وارد پوشهٔ `sefid` شوید. فایل zip را بارگذاری کنید. روی آن «Extract» را بزنید. بعد فایل zip را پاک کنید.
-11. در «SSL/TLS Status» برای `sefiddental.ir` و `www.sefiddental.ir` گزینهٔ «Run AutoSSL» را بزنید.
-12. در «Domains» گزینهٔ «Force HTTPS Redirect» را روشن کنید.
-13. به «Setup Node.js App» برگردید. «Start App» را بزنید.
-14. نشانی `https://sefiddental.ir/api/health` را باز کنید. باید عبارت `"status":"ok"` را ببینید.
-15. نشانی `https://sefiddental.ir/giris` را باز کنید. حساب مدیر را با ایمیل کلینیک و یک گذرواژهٔ قوی بسازید.
-16. در «Setup Node.js App» متغیر `ALLOW_FIRST_USER` را پاک کنید. «Save» و بعد «Restart» را بزنید.
-17. در «Cron Jobs» یک کار با زمان‌بندی «Once Per Minute» بسازید. دستور بخش 7.3 بند ۶ را در آن بگذارید.
-18. در پنل مدیریت سایت، «وضعیت سیستم» را باز کنید. از بخش «پیکربندی» عکس بگیرید و برای استودیو بفرستید.
-
-اگر سایت بالا نیامد، فایل‌های `stderr.log` و `startup-error.log` را از پوشهٔ `sefid` بفرستید. هیچ فایلی از پوشهٔ `sefid-data` را برای کسی نفرستید: رمزهای سایت در آن است.
