@@ -70,7 +70,7 @@ describe('chrome markup (nav spec 1, ia.md 3)', () => {
     expect(out).toContain('command="close" commandfor="site-drawer"');
     // showModal() focuses «بستن منو» natively, also before hydration (nav spec 1.4).
     expect(out).toMatch(/aria-label="بستن منو"[^>]*autofocus=""/);
-    for (const label of ['پزشکان', 'هزینه و پرداخت', 'آدرس و ساعات', 'سایر خدمات']) {
+    for (const label of ['پزشکان', 'هزینه و پرداخت', 'آدرس و ساعات']) {
       expect(out).toContain(`>${label}<`);
     }
     // No cases page exists before launch: neither the bar nor the drawer links one.
@@ -83,9 +83,9 @@ describe('chrome markup (nav spec 1, ia.md 3)', () => {
     // Call controls go through the closed-hours sheet.
     expect(out).toMatch(/<div data-call-sheet=""[^>]*>.*href="tel:\+982155101054"/);
     // A group with services is a disclosure; without them it links its category page.
-    expect(out).toMatch(/<details[^>]*><summary[^>]*>زیبایی/);
+    expect(out).toMatch(/<details[^>]*><summary[^>]*>(?:(?!<\/summary>).)*زیبایی/);
     expect(out).toMatch(
-      /<a href="\/خدمات\/درمان-دندان" class="[^"]*font-semibold[^"]*">درمان و نگهداری/,
+      /<a href="\/خدمات\/درمان-دندان" class="[^"]*font-bold[^"]*">(?:(?!<\/a>).)*درمان و نگهداری/,
     );
     // WhatsApp only once verified (F12).
     expect(out).not.toContain('wa.me');
@@ -120,25 +120,18 @@ describe('chrome markup (nav spec 1, ia.md 3)', () => {
     for (const hub of hubs) expect(footer).toContain(`href="${hub}"`);
   });
 
-  it('CM2 sticky bar: two cells, three once WhatsApp is verified, with the generic prefill', () => {
-    const two = html(<StickyBar phone="+982155101054" whatsapp={null} />);
+  it('CM2 sticky bar: two actions, the call beside a wide booking button', () => {
+    const two = html(<StickyBar phone="+982155101054" />);
     expect(two).toContain('data-sticky-bar=""');
-    expect(two).toContain('grid-cols-2');
+    expect(two).toContain('grid-cols-[auto_1fr]');
     expect(two.match(/<a /g)).toHaveLength(2);
     expect(two).not.toMatch(/\sstyle=/);
-    const three = html(<StickyBar phone="+982155101054" whatsapp="+989205451054" />);
-    expect(three).toContain('grid-cols-3');
-    expect(three).toContain(
-      `https://wa.me/989205451054?text=${encodeURIComponent('سلام، از سایت کلینیک سفید پیام می‌دهم. سؤالی دربارهٔ نوبت دارم.').replace(/'/g, '&#x27;')}`,
-    );
-    expect(three).toMatch(/>واتساپ</);
   });
 
-  it('CM2b open states reach CSS without :has(): the caret from aria-expanded, the bar from html data-modal and data-intro', () => {
+  it('CM2b open states reach CSS without :has(): the caret from aria-expanded, the bar from html data-modal', () => {
     const dom = document.createElement('div');
     dom.innerHTML =
-      html(<SiteHeader nav={NAV} contact={CONTACT} />) +
-      html(<StickyBar phone="+982155101054" whatsapp={null} />);
+      html(<SiteHeader nav={NAV} contact={CONTACT} />) + html(<StickyBar phone="+982155101054" />);
     const caret = dom.querySelector('[popovertarget="mega-menu"] > svg')!;
     expect(caret.getAttribute('class')?.split(' ')).toEqual(
       expect.arrayContaining([
@@ -149,7 +142,6 @@ describe('chrome markup (nav spec 1, ia.md 3)', () => {
     expect(dom.querySelector('[data-sticky-bar]')!.className.split(' ')).toEqual(
       expect.arrayContaining([
         'in-data-modal:translate-y-[120%]',
-        'in-data-[intro=playing]:translate-y-[120%]',
         'noscript:[body:has(dialog[open])_&]:translate-y-[120%]',
       ]),
     );
@@ -203,8 +195,7 @@ describe('chrome markup (nav spec 1, ia.md 3)', () => {
     expect(filled).toContain('شمارهٔ پروانه: <span dir="ltr">12345</span>');
     expect(filled).toContain('مسئول فنی: نام مسئول');
 
-    // ia.md 3: «راهنما» ends with «درد شدید دارید؟» then «حریم خصوصی»; the bottom row is
-    // socials, legal, © in fixed columns, so © stays at the end while the others are empty.
+    // ia.md 3: «راهنما» ends with «درد شدید دارید؟» then «حریم خصوصی».
     const order = [
       '/راهنمای-بیمار',
       '/راهنمای-بیمار/اولین-مراجعه',
@@ -214,7 +205,6 @@ describe('chrome markup (nav spec 1, ia.md 3)', () => {
     ];
     const at = order.map((path) => filled.indexOf(`href="${path}"`));
     expect(at.every((index, i) => index > (at[i - 1] ?? 0))).toBe(true);
-    expect(out).toMatch(/<p class="md:col-start-3">© /);
   });
 
   it('CM6 the «خدمات» button carries the active bar on the hub and every page under it', () => {
@@ -239,7 +229,7 @@ describe('chrome markup (nav spec 1, ia.md 3)', () => {
     const footer = html(<SiteFooter contact={FOOTER_FALLBACK} />);
     expect(footer).toContain('هر روز ۱۰ تا ۲۰، به‌جز تعطیلات رسمی.');
     expect(footer).toContain('href="/خدمات"');
-    expect(html(<StickyBar phone={FOOTER_FALLBACK.phones.landline} whatsapp={null} />)).toContain(
+    expect(html(<StickyBar phone={FOOTER_FALLBACK.phones.landline} />)).toContain(
       'tel:+982155101054',
     );
   });

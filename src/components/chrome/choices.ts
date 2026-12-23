@@ -2,7 +2,7 @@
  * Radio groups that CSS follows without `:has()` (Tiers, RestorationSection): on a `[data-choices]`
  * element, `data-choice` is the position of its checked radio (1-based; absent while none is) and
  * the checked radio's `[data-choice-item]` gets `data-checked`. A `:has()` rule anywhere in the
- * site CSS makes every DOM insertion restyle the whole page (phase 7 Lighthouse tier 1). Synced
+ * site CSS makes every DOM insertion restyle the whole page. Synced
  * at setup (a choice made before hydration, a restored form) and on every `change`; a script that
  * checks a radio dispatches `change` too.
  */

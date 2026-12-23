@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { pageLink, type ChromeLink } from '@/components/chrome/links';
 import { SocialLinks } from '@/components/chrome/social';
-import { BrandLogo, FOOTER_LOGO_CLASS, FooterEmblem } from '@/components/layout/BrandLogo';
+import { BrandLogo } from '@/components/layout/BrandLogo';
 import { DirectionsLinks, PhoneNumber } from '@/components/ui/Contact';
 import { Icon } from '@/components/ui/Icon';
 import { cx } from '@/components/ui/cx';
@@ -30,7 +30,7 @@ const MAP_FIELD = {
 } as const satisfies Record<MapProvider, string>;
 
 const LINK =
-  '-mx-2 inline-flex min-h-target items-center px-2 text-small text-ink transition-colors hover:text-brand-strong';
+  '-mx-2 inline-flex min-h-target items-center px-2 text-small text-ink-muted transition-colors hover:text-ink';
 
 function Group(props: { title: string; links: (ChromeLink & { urgent?: boolean })[] }) {
   return (
@@ -71,21 +71,20 @@ function Group(props: { title: string; links: (ChromeLink & { urgent?: boolean }
 
 function Line(props: { icon: 'map-pin' | 'phone' | 'clock'; children: ReactNode }) {
   return (
-    <p className="flex items-start gap-2 text-small text-ink">
-      <Icon name={props.icon} size="sm" className="mt-[.2rem] text-brand" />
+    <p className="flex items-start gap-2 text-small text-ink-muted">
+      <Icon name={props.icon} size="sm" className="mt-[.2rem] text-oak" />
       <span>{props.children}</span>
     </p>
   );
 }
 
 /**
- * The static footer (docs/ia.md 3, DESIGN.md 3.30, F25): the contact block (always open; its
- * entering view hides the sticky bar), then «خدمات پرطرفدار», «کلینیک» and «راهنما» as
- * disclosures on phones and open columns from 744 px, then socials, legal lines once provided
- * and the copyright. Every value comes from FooterData; with the database down it is the fallback.
- * The phones here are NAP: they dial without the closed-hours sheet (C13). Dark in both themes
- * (`data-theme="dark"` scopes the dark tokens). The large logo opens the brand column on every
- * page; on home the playground's parts lie over it (PlaygroundSection), so the two are one.
+ * The site footer: the same green ground as the booking block above it (`data-tone="deep"`), its
+ * rounded top laid over that block's foot (Section tone `deep`), so the two read as one base. The
+ * clinic block (always open; the sticky bar hides over it), then «خدمات پرطرفدار», «کلینیک» and
+ * «راهنما» as disclosures on phones and open columns from 744 px, then socials, legal lines once
+ * provided and the copyright. Every value comes from FooterData; with the database down it is the
+ * fallback. The phones here are NAP: they dial without the closed-hours sheet (C13).
  */
 export function SiteFooter(props: { contact: FooterData; now?: Date }) {
   const { contact } = props;
@@ -94,80 +93,73 @@ export function SiteFooter(props: { contact: FooterData; now?: Date }) {
   const maps = Object.fromEntries(contact.maps.map((m) => [MAP_FIELD[m.provider], m.url]));
   const { licenseNumber, technicalSupervisor } = contact.legal;
   return (
-    // One dark section in both themes (docs/experience/footer.md): the dark tokens apply inside it.
-    <footer
-      data-theme="dark"
-      className="relative isolate mt-auto overflow-clip bg-surface-sunken text-ink"
-    >
-      {/* The emblem (owner 2026-11-16: a background that shows the brand): the mark drawn as one
-          fine line, monumental, standing on the footer's floor at its inline-end corner and
-          fading out upward (globals.css .footer-emblem). Under the content: the footer isolates
-          its layers. */}
-      <FooterEmblem className="footer-emblem pointer-events-none absolute end-[2%] -bottom-12 -z-10 h-[18rem] w-auto md:-bottom-16 md:h-[28rem] lg:end-[1%]" />
-      {/* pb-16: a thrown mark (59 px) rests on the floor below the last link row, not over it. */}
-      <div className="mx-auto grid w-full max-w-content gap-6 px-gutter pt-12 pb-16 md:grid-cols-3 md:gap-8 lg:grid-cols-[2fr_1fr_1fr_1fr]">
-        <div data-sticky-hide="" className="grid content-start gap-3 md:col-span-3 lg:col-span-1">
-          {/* The footer's anchor on every page; on home the playground's parts lie over it. */}
-          <div data-footer-logo="" className="mb-3 justify-self-start">
-            <BrandLogo label={contact.name} className={cx('block text-ink', FOOTER_LOGO_CLASS)} />
+    <footer data-tone="deep" className="relative mt-auto rounded-t-base bg-deep text-ink">
+      <div className="mx-auto w-full max-w-content px-gutter pt-12 md:pt-16">
+        <div className="grid gap-8 pb-12 md:grid-cols-3 lg:grid-cols-[1.7fr_1fr_1fr_1fr] lg:gap-12">
+          <div data-sticky-hide="" className="grid content-start gap-3 md:col-span-3 lg:col-span-1">
+            {/* By width, never wider than its column: at a 200 % root font a height in rem widened
+                the phone page past the screen (T-PH6). */}
+            <BrandLogo
+              label={contact.name}
+              className="mb-3 block h-auto w-[14.5rem] max-w-full text-ink brightness-[1.7]"
+            />
+            {contact.line ? (
+              <p className="max-w-[34ch] text-small text-ink-muted">{contact.line}</p>
+            ) : null}
+            {contact.address ? <Line icon="map-pin">{contact.address}</Line> : null}
+            {contact.phones.landline || contact.phones.mobile ? (
+              <Line icon="phone">
+                <span className="-my-2 flex flex-wrap gap-x-4">
+                  {[contact.phones.landline, contact.phones.mobile].map((phone) =>
+                    phone ? (
+                      <PhoneNumber
+                        key={phone}
+                        e164={phone}
+                        link
+                        standalone
+                        track={{ event: 'call_click', location: 'footer' }}
+                        className="-mx-2 text-small"
+                      />
+                    ) : null,
+                  )}
+                </span>
+              </Line>
+            ) : null}
+            {hours ? <Line icon="clock">{hours}</Line> : null}
+            <DirectionsLinks maps={maps} location="footer" />
           </div>
-          {contact.line ? <p className="text-small text-ink-muted">{contact.line}</p> : null}
-          {contact.address ? <Line icon="map-pin">{contact.address}</Line> : null}
-          {contact.phones.landline || contact.phones.mobile ? (
-            <Line icon="phone">
-              <span className="flex flex-wrap gap-x-4">
-                {[contact.phones.landline, contact.phones.mobile].map((phone) =>
-                  phone ? (
-                    <PhoneNumber
-                      key={phone}
-                      e164={phone}
-                      link
-                      standalone
-                      track={{ event: 'call_click', location: 'footer' }}
-                      className="-mx-2 text-small"
-                    />
-                  ) : null,
-                )}
-              </span>
-            </Line>
-          ) : null}
-          {hours ? <Line icon="clock">{hours}</Line> : null}
-          <DirectionsLinks maps={maps} location="footer" />
+          <Group
+            title={t('nav.footerPopular')}
+            links={[
+              ...contact.popular.map((service) => ({ href: service.path, label: service.label })),
+              pageLink('services-hub'),
+            ]}
+          />
+          <Group
+            title={t('nav.footerClinic')}
+            links={[
+              pageLink('dentists-hub'),
+              pageLink('pricing'),
+              pageLink('about'),
+              pageLink('address'),
+            ]}
+          />
+          <Group
+            title={t('nav.footerGuide')}
+            links={[
+              pageLink('guide-hub'),
+              ...(firstVisit ? [pageLink('guide-first-visit', firstVisit.path)] : []),
+              pageLink('articles'),
+              { ...pageLink('emergency'), urgent: true },
+              pageLink('privacy'),
+            ]}
+          />
         </div>
-        <Group
-          title={t('nav.footerPopular')}
-          links={[
-            ...contact.popular.map((service) => ({ href: service.path, label: service.label })),
-            pageLink('services-hub'),
-          ]}
-        />
-        <Group
-          title={t('nav.footerClinic')}
-          links={[
-            pageLink('dentists-hub'),
-            pageLink('pricing'),
-            pageLink('about'),
-            pageLink('address'),
-          ]}
-        />
-        <Group
-          title={t('nav.footerGuide')}
-          links={[
-            pageLink('guide-hub'),
-            ...(firstVisit ? [pageLink('guide-first-visit', firstVisit.path)] : []),
-            pageLink('articles'),
-            { ...pageLink('emergency'), urgent: true },
-            pageLink('privacy'),
-          ]}
-        />
-      </div>
-      {/* The footer's floor (globals.css): a fine lit horizon; the playground's parts land on it. */}
-      <div data-footer-floor="" className="footer-floor relative">
-        <div className="mx-auto flex w-full max-w-content flex-col gap-3 px-gutter py-6 text-caption text-ink-muted md:grid md:grid-cols-[auto_1fr_auto] md:items-center md:gap-6">
-          <div className="flex flex-wrap items-center gap-1 empty:hidden">
-            <SocialLinks social={contact.social} whatsapp={contact.whatsapp} location="footer" />
-          </div>
-          <p className="flex flex-wrap gap-x-4 empty:hidden md:col-start-2">
+        <div className="flex flex-col gap-3 border-t border-line py-6 text-caption text-ink-muted md:flex-row md:items-center md:gap-8">
+          <p>
+            © {jalaliYear(props.now ?? new Date())} {contact.name}
+          </p>
+          <p className="flex flex-wrap gap-x-6 empty:hidden">
             {licenseNumber ? (
               <span>
                 {t('nav.footerLicense')} <span dir="ltr">{licenseNumber}</span>
@@ -179,9 +171,9 @@ export function SiteFooter(props: { contact: FooterData; now?: Date }) {
               </span>
             ) : null}
           </p>
-          <p className="md:col-start-3">
-            © {jalaliYear(props.now ?? new Date())} {contact.name}
-          </p>
+          <div className="flex flex-wrap items-center gap-1 empty:hidden md:ms-auto">
+            <SocialLinks social={contact.social} whatsapp={contact.whatsapp} location="footer" />
+          </div>
         </div>
       </div>
     </footer>

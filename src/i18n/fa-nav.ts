@@ -17,10 +17,9 @@ export const NAV_MESSAGES = {
   'nav.menuOpen': 'باز کردن منو',
   'nav.menuClose': 'بستن منو',
   'nav.drawer': 'منوی سایت',
-  // The sticky bar is the only place the short forms «تماس» and «واتساپ» may appear (conversion 2).
+  // The sticky bar is the only place the short form «تماس» may appear (conversion 2).
   'nav.quick': 'دسترسی سریع',
   'nav.quickCall': 'تماس',
-  'nav.quickWhatsapp': 'واتساپ',
   'nav.whatsapp': 'پیام در واتساپ',
   // Generic WhatsApp prefill (conversion 8): no personal data.
   'nav.whatsappText': 'سلام، از سایت کلینیک سفید پیام می‌دهم. سؤالی دربارهٔ نوبت دارم.',

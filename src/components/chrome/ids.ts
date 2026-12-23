@@ -10,7 +10,7 @@
  *   BOOKING_DIALOG_ID) it opens the dialog (freeze G7); otherwise the link navigates. A link's
  *   `?service=` and `?tier=` and its `data-booking-group` fill the form it routes to.
  * - `data-sticky-hide` on a block: the sticky bar hides while any part of it is in view (CV4 a).
- * - `data-sticky-bar` marks the bar; its height is 64 px plus the bottom safe area.
+ * - `data-sticky-bar` marks the bar; its height is `--sticky-bar-h` plus the bottom safe area.
  */
 export const DRAWER_ID = 'site-drawer';
 export const SHEET_ID = 'closed-sheet';

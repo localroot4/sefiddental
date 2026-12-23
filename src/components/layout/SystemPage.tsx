@@ -18,6 +18,8 @@ export function SystemPage(props: {
   linksHeading: string;
   linkIcon?: ReactNode;
   children?: ReactNode;
+  /** The 404's niche beside the text from 744 px. */
+  media?: ReactNode;
   urgent?: ReactNode;
 }) {
   return (
@@ -25,34 +27,43 @@ export function SystemPage(props: {
       aria-labelledby="system-heading"
       className="mx-auto w-full max-w-content px-gutter py-section"
     >
-      <div className="max-w-measure">
-        <h1 id="system-heading" className="font-display text-display-2 text-ink">
-          {props.heading}
-        </h1>
-        <p className="mt-4 text-body-lg text-ink-muted">{props.lead}</p>
-        {props.children ? (
-          <div className="mt-8 flex flex-col items-start gap-3">{props.children}</div>
-        ) : null}
-        <div className="mt-8">{props.call}</div>
-        <nav aria-labelledby="system-links" className="mt-12">
-          <h2 id="system-links" className="text-small text-ink-muted">
-            {props.linksHeading}
-          </h2>
-          <ul className="mt-2 border-t border-line">
-            {SYSTEM_LINKS.map((link) => (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  className="flex min-h-12 items-center justify-between gap-4 border-b border-line text-ink transition-colors hover:text-brand-strong"
-                >
-                  {link.label}
-                  {props.linkIcon}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        {props.urgent}
+      <div
+        className={
+          props.media
+            ? 'grid items-start gap-12 md:grid-cols-[minmax(0,1.2fr)_minmax(0,.8fr)] lg:gap-24'
+            : undefined
+        }
+      >
+        <div className="max-w-measure">
+          <h1 id="system-heading" className="font-display text-display-1 font-bold">
+            {props.heading}
+          </h1>
+          <p className="mt-4 text-body-lg text-ink-muted">{props.lead}</p>
+          {props.children ? (
+            <div className="mt-8 flex flex-col items-start gap-3">{props.children}</div>
+          ) : null}
+          <div className="mt-8">{props.call}</div>
+          <nav aria-labelledby="system-links" className="mt-12">
+            <h2 id="system-links" className="font-display text-heading font-bold">
+              {props.linksHeading}
+            </h2>
+            <ul className="mt-4">
+              {SYSTEM_LINKS.map((link) => (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    className="flex min-h-16 items-center justify-between gap-4 border-t border-line font-semibold transition-colors hover:text-brand-strong"
+                  >
+                    {link.label}
+                    {props.linkIcon}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          {props.urgent}
+        </div>
+        {props.media}
       </div>
     </section>
   );

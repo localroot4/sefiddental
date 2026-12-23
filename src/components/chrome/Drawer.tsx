@@ -1,6 +1,7 @@
 import { BrandLogo } from '@/components/layout/BrandLogo';
 import { ButtonLink, IconButton } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
+import { Niche, nicheOf } from '@/components/ui/Niche';
 import { cx } from '@/components/ui/cx';
 import { t } from '@/i18n/fa';
 import type { NavTree } from '@/lib/data/catalog';
@@ -12,21 +13,25 @@ import { DRAWER_ID } from './ids';
 import { pageLink, type ChromeLink } from './links';
 import { NavLink } from './NavLink';
 import { SocialLinks } from './social';
-import { ThemeButton } from './ThemeButton';
 
 // Invoker Commands: React 19.3 has no prop for them, so they pass as plain attributes.
 export const OPEN_DRAWER = { command: 'show-modal', commandfor: DRAWER_ID } as const;
 const CLOSE_DRAWER = { command: 'close', commandfor: DRAWER_ID } as const;
 
-// 48 px rows with a hairline (DESIGN.md 3.7); sub rows are indented, smaller, without one.
+// A group row carries its niche; the pages after them are plain 48 px rows.
 // The current page reads in weight and color, not only to screen readers (aria-current).
 const CURRENT = '[&[aria-current]]:font-semibold [&[aria-current]]:text-brand-strong';
-const ROW = `flex min-h-12 items-center gap-2 border-b border-line px-2 text-ink transition-colors hover:bg-brand-soft ${CURRENT}`;
-const SUB_ROW = `flex min-h-12 items-center ps-6 pe-2 text-small text-ink transition-colors hover:bg-brand-soft ${CURRENT}`;
+const ROW = `flex min-h-12 items-center gap-3 rounded-control px-2 text-ink transition-colors hover:bg-brand-soft ${CURRENT}`;
+const GROUP = `${ROW} py-2 font-display text-body-lg font-bold`;
+const SUB_ROW = `flex min-h-12 items-center rounded-control ps-[4.75rem] pe-2 text-body text-ink-muted transition-colors hover:bg-brand-soft hover:text-ink ${CURRENT}`;
+
+const Thumb = (props: { group: string }) => (
+  <Niche name={nicheOf(props.group)} sizes="3.5rem" className="w-[3.25rem] shrink-0" />
+);
 
 function Rows(props: { links: ChromeLink[] }) {
   return (
-    <ul className="mt-6">
+    <ul className="mt-3 border-t border-line pt-3">
       {props.links.map((link) => (
         <li key={link.href}>
           <NavLink href={link.href} className={ROW}>
@@ -42,7 +47,7 @@ function Rows(props: { links: ChromeLink[] }) {
  * The phone drawer (nav spec 1.4): a full-screen modal <dialog> the menu button opens with
  * Invoker Commands (ChromeScripts covers browsers without them, focus, Tab wrap and focus
  * return). Order: booking and call, the service groups as <details>, the decision pages, the
- * information pages, the emergency link, then the theme toggle and the socials.
+ * information pages, the emergency link, then the socials.
  */
 export function Drawer(props: { nav: NavTree; contact: FooterData }) {
   const { nav, contact } = props;
@@ -52,7 +57,7 @@ export function Drawer(props: { nav: NavTree; contact: FooterData }) {
       aria-label={t('nav.drawer')}
       className="m-0 h-[100dvh] max-h-none w-full max-w-none overflow-hidden bg-surface p-0 text-ink opacity-0 transition-[opacity,display,overlay] transition-discrete backdrop:bg-backdrop open:opacity-100 starting:open:opacity-0 lg:hidden"
     >
-      <div className="flex h-16 items-center justify-between gap-3 border-b border-line px-gutter">
+      <div className="flex h-(--header-h) items-center justify-between gap-3 px-gutter">
         {/* A plain link like every row: a next/link to the same path would leave the modal open. */}
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- see the line above */}
         <a href="/" className="inline-flex min-h-target items-center text-ink">
@@ -68,7 +73,7 @@ export function Drawer(props: { nav: NavTree; contact: FooterData }) {
       </div>
       <nav
         aria-label={t('nav.primary')}
-        className="h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain px-gutter pt-4 pb-12"
+        className="h-[calc(100dvh-var(--header-h))] overflow-y-auto overscroll-contain px-gutter pt-2 pb-12"
       >
         <div data-call-sheet="" className="grid grid-cols-2 gap-3">
           <ButtonLink
@@ -90,21 +95,23 @@ export function Drawer(props: { nav: NavTree; contact: FooterData }) {
             {t('call.label')}
           </ButtonLink>
         </div>
-        <ul className="mt-6">
-          {nav.groups.map((group) =>
-            group.items.length > 0 ? (
-              <li key={group.key}>
-                <details className="group border-b border-line">
+        <ul className="mt-6 grid gap-1">
+          {nav.groups.map((group) => (
+            <li key={group.key}>
+              {group.items.length > 0 ? (
+                <details className="group">
                   <summary
                     className={cx(
-                      ROW,
-                      'cursor-pointer list-none justify-between border-b-0 font-semibold [&::-webkit-details-marker]:hidden',
+                      GROUP,
+                      'cursor-pointer list-none [&::-webkit-details-marker]:hidden',
                     )}
                   >
+                    <Thumb group={group.key} />
                     {group.label}
                     <Icon
                       name="caret-down"
-                      className="text-brand transition-transform group-open:rotate-180"
+                      size="sm"
+                      className="ms-auto text-brand transition-transform group-open:rotate-180"
                     />
                   </summary>
                   <ul className="pb-2">
@@ -117,23 +124,20 @@ export function Drawer(props: { nav: NavTree; contact: FooterData }) {
                     ))}
                   </ul>
                 </details>
-              </li>
-            ) : (
-              // Database down: the category page itself (NAV_FALLBACK has no services).
-              <li key={group.key}>
-                <NavLink href={group.path} className={cx(ROW, 'font-semibold')}>
+              ) : (
+                // Database down: the category page itself (NAV_FALLBACK has no services).
+                <NavLink href={group.path} className={GROUP}>
+                  <Thumb group={group.key} />
                   {group.label}
                 </NavLink>
-              </li>
-            ),
-          )}
-          {[
-            ...nav.others.map((item) => ({ href: item.path, label: item.label })),
-            pageLink('services-hub'),
-          ].map((link) => (
-            <li key={link.href}>
-              <NavLink href={link.href} className={ROW}>
-                {link.label}
+              )}
+            </li>
+          ))}
+          {nav.others.map((item) => (
+            <li key={item.key}>
+              <NavLink href={item.path} className={GROUP}>
+                <Thumb group={item.key} />
+                {item.label}
               </NavLink>
             </li>
           ))}
@@ -141,6 +145,7 @@ export function Drawer(props: { nav: NavTree; contact: FooterData }) {
         {/* A hub with nothing published is no menu item (JURY 4); it returns with its content. */}
         <Rows
           links={[
+            pageLink('services-hub'),
             ...(contact.hubs.dentists ? [pageLink('dentists-hub')] : []),
             pageLink('pricing'),
           ]}
@@ -153,15 +158,11 @@ export function Drawer(props: { nav: NavTree; contact: FooterData }) {
             pageLink('address'),
           ]}
         />
-        <a
-          href={PAGE_PATHS.emergency}
-          className={cx(ROW, 'mt-6 border-b-0 font-semibold text-warning')}
-        >
+        <a href={PAGE_PATHS.emergency} className={cx(ROW, 'mt-3 font-semibold text-warning')}>
           <Icon name="warning" size="sm" />
           {t('urgent.label')}
         </a>
-        <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-line pt-4">
-          <ThemeButton location="drawer" />
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3 empty:hidden">
           <SocialLinks social={contact.social} whatsapp={contact.whatsapp} location="drawer" />
         </div>
       </nav>

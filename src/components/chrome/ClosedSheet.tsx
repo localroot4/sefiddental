@@ -20,7 +20,7 @@ export function ClosedSheet(props: { phone: string }) {
     <dialog
       id={SHEET_ID}
       aria-labelledby={`${SHEET_ID}-text`}
-      className="mx-0 mt-auto mb-0 w-full max-w-none translate-y-full rounded-t-sheet border border-b-0 border-line bg-surface-raised p-6 pt-3 pb-[calc(var(--space-6)+env(safe-area-inset-bottom))] text-ink shadow-floating transition-[translate,display,overlay] transition-discrete duration-(--dur-3) backdrop:bg-backdrop open:translate-y-0 starting:open:translate-y-full lg:m-auto lg:max-w-[28rem] lg:translate-y-0 lg:rounded-sheet lg:border-b lg:pb-6"
+      className="mx-0 mt-auto mb-0 w-full max-w-none translate-y-full rounded-t-card border border-b-0 border-line bg-surface-raised p-6 pt-3 pb-[calc(var(--space-6)+env(safe-area-inset-bottom))] text-ink shadow-floating transition-[translate,display,overlay] transition-discrete duration-(--dur-3) backdrop:bg-backdrop open:translate-y-0 starting:open:translate-y-full lg:m-auto lg:max-w-[28rem] lg:translate-y-0 lg:rounded-card lg:border-b lg:pb-6"
     >
       <div className="flex justify-end">
         <IconButton label={t('nav.sheetClose')} icon={<Icon name="close" />} {...CLOSE} />

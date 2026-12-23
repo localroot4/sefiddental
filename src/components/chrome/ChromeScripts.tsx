@@ -12,6 +12,7 @@ import { setupMegaMenu } from './megaMenu';
 import { setupSkipLink } from './skipLink';
 import { setupSnapFocus } from './snapFocus';
 import { setupStickyBar } from './stickyBar';
+import { setupToc } from './toc';
 
 /**
  * The one behavior island of the site chrome. Every element it drives is server HTML that works
@@ -34,6 +35,7 @@ export function ChromeScripts(): null {
       setupSkipLink(document),
       setupChoices(document),
       setupSnapFocus(document),
+      setupToc(document),
     ];
     return () => {
       // A client navigation closes what the old page had open (the header logo is a next/link).

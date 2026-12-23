@@ -1,11 +1,8 @@
 /**
- * A keyboard focus inside a mandatory snap row (the home services row, the tier cards, the voices
- * and card rows under 1024 px) centres the focused card in the row. The browser's own focus scroll
- * reveals only the focused element's box, and the mandatory snap then settles on the nearest snap
- * position, which can be a neighbour's: at 820 px a Tab to the third service left 11 % of its link
- * in view. The scroll engine did this for the services row only and never runs at tier 0 or under
- * reduced motion, so it lives here, for every row at every tier. Keyboard focus only: a tap's
- * focus must not move the card under the finger before the click completes.
+ * A keyboard focus inside a snap row (the service groups, the tier cards, the restoration levels)
+ * centres the focused card in the row. The browser's own focus scroll leaves a link that shows in
+ * part where it is, and a mandatory snap can settle on a neighbour's position. Keyboard focus only:
+ * a tap's focus must not move the card under the finger before the click completes.
  */
 export function setupSnapFocus(doc: Document): () => void {
   const onFocus = (event: FocusEvent) => {
@@ -16,7 +13,7 @@ export function setupSnapFocus(doc: Document): () => void {
     for (let card: HTMLElement = target; card.parentElement; card = card.parentElement) {
       const row = card.parentElement;
       if (
-        view.getComputedStyle(row).scrollSnapType.includes('mandatory') &&
+        !['', 'none'].includes(view.getComputedStyle(row).scrollSnapType) &&
         row.scrollWidth > row.clientWidth
       ) {
         card.scrollIntoView({ inline: 'center', block: 'nearest' });

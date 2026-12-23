@@ -3,6 +3,8 @@ import { CallBlock } from '@/components/layout/CallBlock';
 import { SystemPage } from '@/components/layout/SystemPage';
 import { ButtonLink } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
+import { HERO_NICHE, HERO_SIZES } from '@/components/ui/Media';
+import { Niche } from '@/components/ui/Niche';
 import { EMERGENCY_PATH, t } from '@/i18n/fa';
 import { getFooterData } from '@/lib/data/footer';
 import { PAGE_PATHS } from '@/lib/paths';
@@ -40,8 +42,9 @@ export async function NotFoundView() {
             </ButtonLink>
           </CallBlock>
         }
+        media={<Niche name="child" sizes={HERO_SIZES} sill priority className={HERO_NICHE} />}
         linksHeading={t('links.heading')}
-        linkIcon={<Icon name="caret-forward" className="text-ink-faint" />}
+        linkIcon={<Icon name="arrow-forward" size="sm" className="text-brand" />}
         urgent={
           <a
             href={EMERGENCY_PATH}

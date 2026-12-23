@@ -17,9 +17,8 @@ import { PAGE_PATHS } from '@/lib/paths';
 import { telHref } from '@/lib/phone';
 
 /**
- * The site header (nav spec 1.1, DESIGN.md 3.5): sticky, 64 px plus a hairline under 1024 px and
- * 72 px with it from 1024 px (the home hero's `100svh - 65px` depends on these numbers). Phones:
- * logo, call icon, menu button. From 1024 px: logo, the four items on one line, theme toggle, the
+ * The site header: opaque, sticky, `--header-h` tall (68 px, 76 px from 1024). Phones: logo, theme
+ * toggle, call icon, menu button. From 1024 px: logo, the four items on one line, theme toggle, the
  * call icon (the number from 1280 px), «رزرو نوبت». Every call control passes the closed-hours
  * sheet (`data-call-sheet`). The drawer dialog follows the header, outside the banner landmark.
  */
@@ -33,14 +32,14 @@ export function SiteHeader(props: { nav: NavTree; contact: FooterData }) {
   ];
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-line bg-surface-raised/88 backdrop-blur-[12px]">
-        <div className="mx-auto flex h-16 w-full max-w-content items-center gap-3 px-gutter lg:h-[calc(var(--nav-h)-1px)]">
+      <header className="site-header sticky top-0 z-30 bg-surface">
+        <div className="mx-auto flex h-(--header-h) w-full max-w-content items-center gap-3 px-gutter">
           <Link
             href="/"
             prefetch={false}
-            className="inline-flex min-h-target shrink-0 items-center text-ink lg:me-2"
+            className="inline-flex min-h-target shrink-0 items-center text-ink lg:me-4"
           >
-            <BrandLogo label={t('brand.homeLink')} className="h-8 w-auto" dock />
+            <BrandLogo label={t('brand.homeLink')} className="h-8 w-auto" />
           </Link>
           <nav aria-label={t('nav.primary')} className="max-lg:hidden">
             <ul className="flex items-center gap-1">
@@ -60,10 +59,8 @@ export function SiteHeader(props: { nav: NavTree; contact: FooterData }) {
               ))}
             </ul>
           </nav>
-          <div data-call-sheet="" className="ms-auto flex shrink-0 items-center gap-2">
-            <div className="max-lg:hidden">
-              <ThemeButton location="header" />
-            </div>
+          <div data-call-sheet="" className="ms-auto flex shrink-0 items-center gap-1 lg:gap-2">
+            <ThemeButton />
             <PhoneNumber
               e164={phone}
               link

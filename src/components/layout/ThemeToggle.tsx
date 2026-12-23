@@ -2,7 +2,6 @@
 
 import { useLayoutEffect, useSyncExternalStore, type ReactNode } from 'react';
 
-import type { EventLocation } from '@/lib/events/allowlist';
 import {
   applyStoredTheme,
   isDarkNow,
@@ -17,18 +16,14 @@ import { track } from '@/lib/track/track';
  * from the server parent (ThemeIcons), so the island ships no strings and no icon code; the icon
  * morph follows CSS (the `dark:` variant), so the server HTML is right before hydration.
  */
-export function ThemeToggle(props: {
-  label: string;
-  location: Extract<EventLocation, 'header' | 'drawer'>;
-  children: ReactNode;
-}) {
+export function ThemeToggle(props: { label: string; children: ReactNode }) {
   const dark = useSyncExternalStore(subscribeTheme, isDarkNow, isDarkOnServer);
   useLayoutEffect(applyStoredTheme, []);
 
   const toggle = () => {
     const next = isDarkNow() ? 'light' : 'dark';
     setTheme(next);
-    track('theme_toggle', { to: next, location: props.location });
+    track('theme_toggle', { to: next, location: 'header' });
   };
 
   return (
@@ -37,7 +32,7 @@ export function ThemeToggle(props: {
       onClick={toggle}
       aria-label={props.label}
       aria-pressed={dark}
-      className="relative inline-grid size-target place-items-center rounded-pill text-ink transition-[background-color,scale] hover:bg-brand-soft active:scale-[.98]"
+      className="relative inline-grid size-target place-items-center rounded-control text-ink transition-[background-color,scale] hover:bg-brand-soft active:scale-[.98]"
     >
       {props.children}
     </button>

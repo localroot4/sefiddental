@@ -8,10 +8,10 @@ import { t } from '@/i18n/fa';
 const MORPH =
   '[grid-area:1/1] transition-[opacity,rotate,scale] [transition-duration:var(--dur-2),var(--dur-3),var(--dur-3)]';
 
-/** The theme toggle with its label and icons (header from 1024 px, drawer foot under it). */
-export function ThemeButton(props: { location: 'header' | 'drawer' }) {
+/** The theme toggle with its label and icons (header, every width). */
+export function ThemeButton() {
   return (
-    <ThemeToggle label={t('theme.toggle')} location={props.location}>
+    <ThemeToggle label={t('theme.toggle')}>
       <Icon name="moon" className={`${MORPH} dark:scale-60 dark:-rotate-60 dark:opacity-0`} />
       <Icon
         name="sun"

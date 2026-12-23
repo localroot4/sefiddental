@@ -33,7 +33,7 @@ describe('ThemeToggle (spec 5.5)', () => {
 
   it('TT1 follows the system preference until the visitor chooses', () => {
     mockSystemDark(true);
-    render(<ThemeButton location="header" />);
+    render(<ThemeButton />);
     const button = screen.getByRole('button', { name: 'پوستهٔ تیره' });
     expect(button.getAttribute('aria-pressed')).toBe('true');
     expect(document.documentElement.dataset.theme).toBeUndefined();
@@ -41,7 +41,7 @@ describe('ThemeToggle (spec 5.5)', () => {
 
   it('TT2 click flips the theme, stores it, flips aria-pressed and sends theme_toggle', async () => {
     mockSystemDark(false);
-    render(<ThemeButton location="drawer" />);
+    render(<ThemeButton />);
     const button = screen.getByRole('button', { name: 'پوستهٔ تیره' });
     expect(button.getAttribute('aria-pressed')).toBe('false');
     act(() => button.click());
@@ -52,7 +52,7 @@ describe('ThemeToggle (spec 5.5)', () => {
       string,
       unknown
     >;
-    expect(body).toMatchObject({ event: 'theme_toggle', location: 'drawer' });
+    expect(body).toMatchObject({ event: 'theme_toggle', location: 'header' });
     act(() => button.click());
     expect(document.documentElement.dataset.theme).toBe('light');
     expect(button.getAttribute('aria-pressed')).toBe('false');
@@ -61,14 +61,14 @@ describe('ThemeToggle (spec 5.5)', () => {
   it('TT3 re-applies a stored choice the attribute lost (dev Strict Mode)', () => {
     mockSystemDark(false);
     localStorage.setItem(THEME_STORAGE_KEY, 'dark');
-    render(<ThemeButton location="header" />);
+    render(<ThemeButton />);
     expect(document.documentElement.dataset.theme).toBe('dark');
     expect(screen.getByRole('button').getAttribute('aria-pressed')).toBe('true');
   });
 
   it('TT4 a 44 px target with both icons hidden from assistive technology', () => {
     mockSystemDark(false);
-    const { container } = render(<ThemeButton location="header" />);
+    const { container } = render(<ThemeButton />);
     const button = container.querySelector('button');
     expect(button?.className).toContain('size-target');
     expect(button?.getAttribute('type')).toBe('button');
@@ -78,7 +78,7 @@ describe('ThemeToggle (spec 5.5)', () => {
   it('TT5 the island takes its label and icons from the parent (no strings or icon code inside)', () => {
     mockSystemDark(false);
     render(
-      <ThemeToggle label="label" location="header">
+      <ThemeToggle label="label">
         <span data-testid="icon" />
       </ThemeToggle>,
     );

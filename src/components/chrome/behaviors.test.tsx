@@ -598,37 +598,6 @@ describe('chrome behaviors (nav spec 1.4-1.7, 4)', () => {
     stop();
   });
 
-  it('CB20 with a tier latched the block route asks the engine first; without one it scrolls itself', () => {
-    document.body.innerHTML = `
-      <a id="cta" href="/رزرو-نوبت" data-booking-cta>b</a>
-      <section data-booking-form="block"><form novalidate><h2>t</h2><input type="tel"></form></section>`;
-    const block = document.querySelector<HTMLElement>('[data-booking-form="block"]')!;
-    block.scrollIntoView = vi.fn();
-    const seen: unknown[] = [];
-    const engine = (event: Event) => {
-      seen.push((event as CustomEvent<{ target: unknown }>).detail.target);
-      event.preventDefault();
-    };
-    document.addEventListener('sefid:scroll-to', engine);
-    const stop = setupBookingRoute(document);
-    const cta = document.getElementById('cta')!;
-    // Tier 0 (no attribute): native scroll, no event.
-    click(cta);
-    expect(seen).toEqual([]);
-    expect(block.scrollIntoView).toHaveBeenCalledTimes(1);
-    // A latched tier: the engine answers and the native scroll is skipped.
-    document.documentElement.dataset.tier = '1';
-    click(cta);
-    expect(seen).toEqual([block]);
-    expect(block.scrollIntoView).toHaveBeenCalledTimes(1);
-    // Nobody answers (a content page has no engine): native scroll again.
-    document.removeEventListener('sefid:scroll-to', engine);
-    click(cta);
-    expect(block.scrollIntoView).toHaveBeenCalledTimes(2);
-    delete document.documentElement.dataset.tier;
-    stop();
-  });
-
   it('CB18 a form in its success state takes the CTA focus on its success heading', () => {
     document.body.innerHTML = `
       <a id="cta" href="/رزرو-نوبت" data-booking-cta>b</a>
@@ -690,9 +659,9 @@ describe('chrome behaviors (nav spec 1.4-1.7, 4)', () => {
 });
 
 describe('snap rows', () => {
-  it('CB21 a keyboard focus in a mandatory snap row centres its card; a tap focus or a row without overflow moves nothing', () => {
+  it('CB21 a keyboard focus in a snap row centres its card; a tap focus or a row without overflow moves nothing', () => {
     document.body.innerHTML = `
-      <div id="row" style="scroll-snap-type: x mandatory"><article id="card"><h3><a id="link" href="/x">x</a></h3></article></div>
+      <div id="row" style="scroll-snap-type: x"><article id="card"><h3><a id="link" href="/x">x</a></h3></article></div>
       <div id="flat" style="scroll-snap-type: x mandatory"><article id="still"><a id="other" href="/y">y</a></article></div>`;
     const row = document.getElementById('row')!;
     // jsdom has no layout: the first row overflows, the second does not.
