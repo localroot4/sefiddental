@@ -259,6 +259,8 @@ describe('booking form island (conversion.md 5.1-5.4)', () => {
     fireEvent.submit(phone().form!);
     const heading = await screen.findByRole('heading', { name: 'درخواست شما ثبت شد' });
     await waitFor(() => expect(document.activeElement).toBe(heading));
+    // The heading comes into view: a card taller than the phone's screen counts as in view already.
+    expect(vi.mocked(Element.prototype.scrollIntoView).mock.contexts).toEqual([heading]);
     const root = container.querySelector('#bk-hero') as HTMLElement;
     expect(root.dataset.state).toBe('success');
     // The hero card leaves the chrome's booking route: «رزرو نوبت» now goes to the block.
@@ -574,7 +576,7 @@ describe('booking form island (conversion.md 5.1-5.4)', () => {
     );
     expect(html).toContain(PHONE_ERRORS.landline);
     expect(html).toMatch(/<details[^>]*open=""/);
-    expect(html).toMatch(/<div role="status"><div[^>]*>.*درخواست هنوز ثبت نشده است\./);
+    expect(html).toMatch(/<div role="status"[^>]*><div[^>]*>.*درخواست هنوز ثبت نشده است\./);
   });
 
   it('BF17 booking_submit once per press: instance, has_name, time_pref, tier; never the person', async () => {
@@ -601,7 +603,7 @@ describe('booking form island (conversion.md 5.1-5.4)', () => {
       renderToStaticMarkup(island('full', 'page', { initial: { notice } }));
     // The browser focuses it from the server HTML, before any script runs.
     expect(page('retry')).toMatch(
-      /<div role="status"><div tabindex="-1" autofocus=""[^>]*>.*درخواست هنوز ثبت نشده است\./,
+      /<div role="status"[^>]*><div tabindex="-1" autofocus=""[^>]*>.*درخواست هنوز ثبت نشده است\./,
     );
     expect(page('expired')).toMatch(/<p role="alert" tabindex="-1" autofocus=""/);
     // With JS the page still loads as HTML (the 303 after the post): hydration keeps the attribute.

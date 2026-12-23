@@ -184,7 +184,7 @@ export function BookingFormIsland(props: {
     void getFormSession().then((value) => {
       if (live) setCallsAllowed(value?.hours.callsAllowed ?? false);
     });
-    // As design/hero-directions/b.html: a press on the submit counts until that press's click or
+    // A press on the submit counts until that press's click or
     // the next press or key (a touch tap moves focus after pointerup), so a press dragged off the
     // button never leaves blur validation off.
     const release = () => (pressingSubmit.current = false);
@@ -200,7 +200,11 @@ export function BookingFormIsland(props: {
     if (!done) return;
     doneHeading.current?.focus({ preventScroll: true });
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    root.current?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+    // The heading, not the card: a card taller than the screen counts as in view already.
+    doneHeading.current?.scrollIntoView({
+      block: 'nearest',
+      behavior: reduce ? 'auto' : 'smooth',
+    });
   }, [done]);
 
   const report = (type: ErrorType) =>
@@ -376,14 +380,21 @@ export function BookingFormIsland(props: {
         inert={done !== null}
         className={cx(
           'col-start-1 row-start-1 grid content-start',
-          full ? 'gap-4' : 'gap-2 md:gap-3',
+          full
+            ? 'gap-6'
+            : // The button beside the field where both fit, under it in a narrow or enlarged column.
+              'gap-3 @min-[20rem]:grid-cols-[minmax(0,1fr)_auto] @min-[20rem]:gap-x-2',
           // The dialog is a modal: it fits the success, as nothing on the page moves under it.
           done && (instance === 'dialog' ? 'hidden' : 'invisible'),
         )}
       >
         {props.header}
-        <div className="grid content-start gap-2">
-          <label htmlFor={`${p}-phone`} className="text-small font-semibold">
+        {/* Compact: the parts are items of the form's own grid, the button beside the field. */}
+        <div className={full ? 'grid content-start gap-2' : 'contents'}>
+          <label
+            htmlFor={`${p}-phone`}
+            className={cx('text-small font-semibold', !full && 'col-span-full')}
+          >
             {labels.phone}
           </label>
           <input
@@ -420,13 +431,22 @@ export function BookingFormIsland(props: {
               if (passing(event) || !event.currentTarget.value.trim()) return;
               showErrors({ phone: phoneReason(event.currentTarget.value) });
             }}
-            className={cx(props.controlClass, 'min-h-target text-start')}
+            className={cx(props.controlClass, 'min-h-target-lg text-start', !full && 'row-start-2')}
           />
-          <p id={`${p}-phone-help`} className="text-caption text-ink-muted">
+          <p
+            id={`${p}-phone-help`}
+            className={cx('text-caption text-ink-muted', !full && 'col-span-full')}
+          >
             {labels.phoneHelp}
           </p>
           {phoneError ? (
-            <p id={`${p}-phone-error`} className="flex gap-1 text-small font-medium text-danger">
+            <p
+              id={`${p}-phone-error`}
+              className={cx(
+                'flex gap-1 text-small font-medium text-danger',
+                !full && 'col-span-full',
+              )}
+            >
               {props.icons.error}
               <span>{labels.errors[phoneError]}</span>
             </p>
@@ -499,14 +519,17 @@ export function BookingFormIsland(props: {
         <input type="hidden" name={F.utm} defaultValue="" />
         <input type="hidden" name={F.csrf} defaultValue={props.tokens?.csrf ?? ''} />
         <input type="hidden" name={F.ts} defaultValue={props.tokens?.ts ?? ''} />
-        {props.privacy}
-        <div className="grid">
+        {full ? props.privacy : null}
+        <div className={full ? 'grid' : 'contents'}>
           {/* Button's markup (src/components/ui/Button.tsx): the spinner replaces no icon. */}
           <button
             type="submit"
             aria-busy={loading || undefined}
             data-loading={loading || undefined}
-            className={loading ? props.submitClass.busy : props.submitClass.idle}
+            className={cx(
+              loading ? props.submitClass.busy : props.submitClass.idle,
+              !full && '@min-[20rem]:col-start-2 @min-[20rem]:row-start-2',
+            )}
             onPointerDown={() => (pressingSubmit.current = true)}
           >
             {loading ? props.icons.spinner : null}
@@ -517,14 +540,15 @@ export function BookingFormIsland(props: {
               role="alert"
               tabIndex={-1}
               autoFocus={fromFlash}
-              className="mt-3 flex gap-1 text-small font-medium text-danger focus:outline-none"
+              className="col-span-full mt-3 flex gap-1 text-small font-medium text-danger focus:outline-none"
             >
               {props.icons.error}
               <span>{labels.notices[notice]}</span>
             </p>
           ) : null}
-          {/* Present before it fills, so the info state is announced (Q3: not an error). */}
-          <div role="status">
+          {/* Present before it fills, so the info state is announced (Q3: not an error); empty, it
+              leaves the grid instead of hiding, which would take it from the readers too. */}
+          <div role="status" className="col-span-full empty:absolute">
             {notice && info ? (
               <div
                 tabIndex={-1}
@@ -537,6 +561,7 @@ export function BookingFormIsland(props: {
             ) : null}
           </div>
         </div>
+        {full ? null : props.privacy}
         {fallback ? (
           // The line box is reserved, so the hours answer never shifts the block (P4 AC).
           <p className="min-h-[1lh] text-small text-ink-muted">
@@ -564,8 +589,15 @@ export function BookingFormIsland(props: {
       <div
         inert={done === null}
         className={cx(
-          'col-start-1 row-start-1 grid content-start justify-items-start gap-2',
-          !done && 'invisible',
+          'col-start-1 row-start-1 grid justify-items-start gap-2',
+          // The full card keeps the form's height, so its shorter success stands in the middle.
+          full ? 'content-center' : 'content-start',
+          // Compact: the check stands beside the lines, so the success is no taller than the form.
+          !full &&
+            done?.kind === 'success' &&
+            'grid-cols-[auto_minmax(0,1fr)] gap-x-4 *:col-start-2 [&>span]:col-start-1 [&>span]:row-span-2',
+          // The full panel keeps the room of the longer state; the hero line has nothing under it.
+          !done && (full ? 'invisible' : 'hidden'),
         )}
       >
         {done?.kind === 'neutral' ? (
@@ -588,7 +620,7 @@ export function BookingFormIsland(props: {
               ref={doneHeading}
               id={`${p}-done`}
               tabIndex={-1}
-              className="text-heading font-semibold focus:outline-none"
+              className="scroll-mt-24 text-heading font-semibold focus:outline-none"
             >
               {labels.done}
             </h2>

@@ -1,28 +1,20 @@
 import { JsonLd } from '@/components/seo/JsonLd';
-import { ServiceCard } from '@/components/ui/Cards';
-import { heroTitleSize, PageHero } from '@/components/ui/Layout';
-import { MediaFrame, MediaPlaceholder } from '@/components/ui/Media';
+import { HeroMedia, PageBooking } from '@/components/pages/parts';
+import { IndexList } from '@/components/ui/Cards';
+import { Alternating, Band, heroTitleSize, PageHero } from '@/components/ui/Layout';
+import { ltr } from '@/components/ui/ltr';
 import { Breadcrumbs } from '@/components/ui/Navigation';
-import { Picture } from '@/components/ui/Picture';
+import { nicheOf } from '@/components/ui/Niche';
 import { TextLink } from '@/components/ui/TextLink';
 import { t } from '@/i18n/fa';
 import { getServiceTree } from '@/lib/data/catalog';
 import { getClinic } from '@/lib/data/globals';
-import { DEMO_CATEGORY_PHOTOS } from '@/lib/demoPhotos';
 import { buildPath, PAGE_PATHS } from '@/lib/paths';
 import { breadcrumbNode, faqPageNode, itemListNode, jsonLdGraph } from '@/lib/seo/jsonld';
 import type { ServiceCategory } from '@/payload-types';
 
 import { firstVisitGuidePath } from './data';
-import { ltr } from '@/components/ui/ltr';
-import {
-  Alternating,
-  BookingBlock,
-  FaqBlock,
-  FILL_GRID,
-  mediaOf,
-  ServiceSection,
-} from './sections';
+import { FaqBlock } from './sections';
 import { paragraphs, whatsappHref } from './view';
 
 /**
@@ -39,7 +31,6 @@ export async function CategoryTemplate({ category }: { category: ServiceCategory
   const services = tree.find((c) => c.id === category.id)?.services ?? [];
   const intro = paragraphs(category.intro);
   const faqs = (category.faqs ?? []).map(({ question, answer }) => ({ question, answer }));
-  const hero = mediaOf(category.heroMedia);
   const title = category.h1 || category.title;
   const whatsapp =
     clinic.phones.whatsappVerified && clinic.phones.whatsapp
@@ -57,58 +48,27 @@ export async function CategoryTemplate({ category }: { category: ServiceCategory
         breadcrumbs={<Breadcrumbs items={crumbs} />}
         title={ltr(title)}
         summary={category.summary ? ltr(category.summary) : undefined}
-        media={
-          <MediaFrame ratio="hero">
-            {hero ? (
-              <Picture
-                media={hero}
-                priority
-                sizes="(min-width: 1024px) 30rem, (min-width: 744px) 40vw, 100vw"
-              />
-            ) : (
-              <MediaPlaceholder
-                caption={t('services.photo.category')}
-                demo={DEMO_CATEGORY_PHOTOS[category.key]}
-              />
-            )}
-          </MediaFrame>
-        }
+        media={<HeroMedia media={category.heroMedia} niche={nicheOf(category.key)} />}
       />
       <Alternating
         sections={[
           services.length
             ? (tone) => (
-                <ServiceSection
-                  id="services"
-                  family="C"
-                  title={t('services.category.list')}
-                  tone={tone}
-                >
-                  <ul className={FILL_GRID}>
-                    {services.map((service) => (
-                      <li key={service.id}>
-                        <ServiceCard
-                          href={service.path}
-                          title={service.navLabel}
-                          line={service.summary ? ltr(service.summary) : undefined}
-                          accent={category.accent}
-                          icon={category.icon}
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                </ServiceSection>
+                <Band id="services" family="C" title={t('services.category.list')} tone={tone}>
+                  <IndexList
+                    items={services.map((service) => ({
+                      key: service.id,
+                      href: service.path,
+                      title: service.navLabel,
+                      line: service.summary ? ltr(service.summary) : undefined,
+                    }))}
+                  />
+                </Band>
               )
             : null,
           intro.length
             ? (tone) => (
-                <ServiceSection
-                  id="intro"
-                  family="K"
-                  title={t('services.category.intro')}
-                  tone={tone}
-                  split
-                >
+                <Band id="intro" family="K" title={t('services.category.intro')} tone={tone} split>
                   <div className="grid max-w-measure gap-4 text-body">
                     {intro.map((p, i) => (
                       <p key={i}>{ltr(p)}</p>
@@ -128,7 +88,7 @@ export async function CategoryTemplate({ category }: { category: ServiceCategory
                       ) : null}
                     </ul>
                   </div>
-                </ServiceSection>
+                </Band>
               )
             : null,
           faqs.length
@@ -144,7 +104,7 @@ export async function CategoryTemplate({ category }: { category: ServiceCategory
             : null,
         ]}
       />
-      <BookingBlock clinic={clinic} />
+      <PageBooking clinic={clinic} />
       <JsonLd
         data={jsonLdGraph(
           breadcrumbNode(crumbs.map((c) => ({ name: c.label, path: c.href }))),

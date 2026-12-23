@@ -8,7 +8,7 @@ import { Alert } from '@/components/ui/Alert';
 import { ButtonLink } from '@/components/ui/Button';
 import { FactsRow } from '@/components/ui/Content';
 import { cx } from '@/components/ui/cx';
-import { PageHero } from '@/components/ui/Layout';
+import { Alternating, Band, heroTitleSize, PageHero } from '@/components/ui/Layout';
 import { ltr } from '@/components/ui/ltr';
 import { Breadcrumbs } from '@/components/ui/Navigation';
 import { TextLink } from '@/components/ui/TextLink';
@@ -21,7 +21,7 @@ import { telHref } from '@/lib/phone';
 import { breadcrumbNode, faqPageNode, jsonLdGraph } from '@/lib/seo/jsonld';
 import type { Clinic, FinancingOption, Page } from '@/payload-types';
 
-import { Alternating, Band, PageBooking } from './parts';
+import { HeroMedia, PageBooking } from './parts';
 import {
   financingWhatsapp,
   fromPrices,
@@ -32,7 +32,7 @@ import {
 import { blocksOf, contentBodies, whatsappHref } from './view';
 
 /**
- * T-pricing (docs/ia.md, pricing-tiers-measure 1.2): compact hero (A), how pricing works (K),
+ * T-pricing (docs/ia.md, pricing-tiers-measure 1.2): hero (A), how pricing works (K),
  * the restoration tiers with the visitor's choice (D, freeze G13), insurers by name (B, G1),
  * financing options only while enabled (C, G14), FAQ (I), booking (J). Every section without
  * content stays hidden; no price, no «از … تومان» line (brief decision 4).
@@ -79,7 +79,7 @@ export async function Pricing({ page }: { page: Page }) {
   return (
     <div data-page-type="pricing">
       <PageHero
-        compact
+        titleSize={heroTitleSize(page.title)}
         breadcrumbs={<Breadcrumbs items={crumbs} />}
         title={page.title}
         summary={
@@ -124,12 +124,13 @@ export async function Pricing({ page }: { page: Page }) {
             )}
           </>
         }
+        media={<HeroMedia media={page.heroMedia} photo="reception" />}
       />
       <Alternating
         sections={[
           story.length || prices.length || links.length
             ? (tone) => (
-                <Band id="how" family="K" title={t('pages.pricing.how')} tone={tone}>
+                <Band id="how" family="K" title={t('pages.pricing.how')} tone={tone} split>
                   <div className="grid max-w-measure gap-8">
                     {story.map((block, i) =>
                       block.blockType === 'content' ? (

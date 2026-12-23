@@ -158,11 +158,11 @@ describe('/اورژانس page (conversion.md 7, emergency spec 4)', () => {
     expect(closed.querySelector('a')).toBeNull();
   });
 
-  it('T-EM5c the safety box keeps a warm warning surface in dark, and its heading wraps pretty', async () => {
+  it('T-EM5c the safety box keeps an amber warning surface in dark, and its heading wraps pretty', async () => {
     const box = (await render(OPEN)).querySelector('[data-section="safety"]')!;
-    // Orange mixed into the navy surface is grey: dark mixes it into the warm surface instead.
+    // Orange mixed into the navy surface is grey: dark mixes it into the oak tint instead.
     expect(box.className).toContain(
-      'dark:bg-[color-mix(in_srgb,var(--color-warning-fill)_22%,var(--color-warm-soft))]',
+      'dark:bg-[color-mix(in_srgb,var(--color-warning-fill)_22%,var(--color-oak-soft))]',
     );
     expect(box.querySelector('h2')!.className.split(' ')).toContain('text-pretty');
   });

@@ -3,9 +3,9 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { RichBody } from '@/components/services/RichBody';
 import { headingAnchors } from '@/components/services/view';
 import { Alert } from '@/components/ui/Alert';
-import { Toc } from '@/components/ui/Article';
+import { Reading } from '@/components/ui/Article';
 import { PhoneNumber } from '@/components/ui/Contact';
-import { PageHero } from '@/components/ui/Layout';
+import { PageHero, Section } from '@/components/ui/Layout';
 import { ltr } from '@/components/ui/ltr';
 import { Breadcrumbs } from '@/components/ui/Navigation';
 import { t } from '@/i18n/fa';
@@ -18,7 +18,7 @@ import { contentBodies } from './view';
 
 const ANALYTICS_ID = 'analytics';
 const CONTACT_ID = 'contact';
-const H2 = 'mb-3 text-heading font-semibold';
+const H2 = 'mb-3 font-display text-heading font-bold';
 
 /**
  * T-legal (docs/ia.md): the privacy draft (freeze G17) in the reading column (K) with its
@@ -43,21 +43,15 @@ export async function Privacy({ page }: { page: Page }) {
         title={page.title}
         summary={page.lead ? ltr(page.lead) : undefined}
       />
-      <div
-        data-section="reading"
-        data-family="K"
-        className="mx-auto w-full max-w-content px-gutter pb-section"
-      >
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,var(--measure))_16rem] lg:justify-start lg:gap-16">
-          <Toc
-            items={[
+      <div data-section="reading" data-family="K">
+        <Section>
+          <Reading
+            toc={[
               ...toc,
               ...(ga4 ? [{ id: ANALYTICS_ID, label: t('pages.privacy.ga4') }] : []),
               { id: CONTACT_ID, label: t('pages.privacy.contact') },
             ]}
-            className="lg:col-start-2 lg:row-start-1 lg:self-start"
-          />
-          <article className="grid max-w-measure content-start gap-8 lg:col-start-1 lg:row-start-1">
+          >
             {(page.blocks ?? []).map((block, i) =>
               block.blockType === 'content' ? (
                 <RichBody key={i} data={block.body} ids={ids} />
@@ -93,8 +87,8 @@ export async function Privacy({ page }: { page: Page }) {
                 </span>
               </p>
             </section>
-          </article>
-        </div>
+          </Reading>
+        </Section>
       </div>
       <JsonLd
         data={jsonLdGraph(breadcrumbNode(crumbs.map((c) => ({ name: c.label, path: c.href }))))}

@@ -1,5 +1,6 @@
 import { ButtonLink } from '@/components/ui/Button';
 import { ltr } from '@/components/ui/ltr';
+import { Niche, tierNiche } from '@/components/ui/Niche';
 import { TierComparison, type TierColumn } from '@/components/ui/Tiers';
 import { t } from '@/i18n/fa';
 import { PAGE_PATHS } from '@/lib/paths';
@@ -32,10 +33,12 @@ export function RestorationTiers(props: {
     <TierComparison
       label={t('services.tiers.rail')}
       className={props.className}
-      tiers={props.tiers.map((tier): TierColumn => {
+      tiers={props.tiers.map((tier, i): TierColumn => {
         const price = priceFromFa(tier.priceFrom);
+        const niche = tierNiche(i);
         return {
           key: tier.key,
+          media: niche ? <Niche name={niche} sizes="9rem" /> : null,
           name: ltr(tier.name),
           summary: ltr(tier.description),
           rows: [

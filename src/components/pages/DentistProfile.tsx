@@ -2,12 +2,12 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { ltr } from '@/components/ui/ltr';
 import { Badge } from '@/components/ui/Badge';
 import { ButtonLink } from '@/components/ui/Button';
-import { ServiceCard } from '@/components/ui/Cards';
+import { IndexList } from '@/components/ui/Cards';
 import { CompareSlider } from '@/components/ui/CompareSlider';
 import { FactsRow } from '@/components/ui/Content';
 import { Icon } from '@/components/ui/Icon';
-import { heroTitleSize, PageHero } from '@/components/ui/Layout';
-import { MediaFrame, MediaPlaceholder } from '@/components/ui/Media';
+import { Alternating, Band, heroTitleSize, PageHero } from '@/components/ui/Layout';
+import { HERO_SIZES, MediaPlaceholder, NicheFrame } from '@/components/ui/Media';
 import { Breadcrumbs } from '@/components/ui/Navigation';
 import { Picture } from '@/components/ui/Picture';
 import { TextLink } from '@/components/ui/TextLink';
@@ -21,7 +21,7 @@ import { telHref } from '@/lib/phone';
 import { breadcrumbNode, jsonLdGraph, physicianNode } from '@/lib/seo/jsonld';
 
 import { articlePath } from './articleParts';
-import { Alternating, Band, PageBooking } from './parts';
+import { PageBooking } from './parts';
 import { dentistFacts, dentistName, mediaOf, paragraphs, portraitImage, withName } from './view';
 
 type Doctor = NonNullable<Awaited<ReturnType<typeof getDoctorBySlug>>>;
@@ -49,7 +49,7 @@ export async function DentistProfile({ doctor }: { doctor: Doctor }) {
   ];
   const facts = dentistFacts(doctor);
   const bio = paragraphs(doctor.bio);
-  // The catalogue gives each service its path and category accent; drafts are already dropped.
+  // The catalogue gives each service its path; drafts are already dropped.
   const catalog = new Map(
     tree.flatMap((category) =>
       category.services.map((service) => [service.id, { ...service, category }] as const),
@@ -95,19 +95,13 @@ export async function DentistProfile({ doctor }: { doctor: Doctor }) {
           </p>
         }
         media={
-          <MediaFrame ratio="4:5">
+          <NicheFrame>
             {photo ? (
-              <Picture
-                media={photo}
-                crop="portrait"
-                priority
-                alt={name}
-                sizes="(min-width: 1024px) 30rem, (min-width: 744px) 40vw, 100vw"
-              />
+              <Picture media={photo} crop="portrait" priority alt={name} sizes={HERO_SIZES} />
             ) : (
               <MediaPlaceholder caption={t('pages.photo.dentist')} />
             )}
-          </MediaFrame>
+          </NicheFrame>
         }
       />
       <Alternating
@@ -138,19 +132,14 @@ export async function DentistProfile({ doctor }: { doctor: Doctor }) {
                   title={withName('pages.dentist.services', name)}
                   tone={tone}
                 >
-                  <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-                    {services.map((service) => (
-                      <li key={service.id} className="grid">
-                        <ServiceCard
-                          href={service.path}
-                          title={service.navLabel}
-                          line={service.summary ? ltr(service.summary) : undefined}
-                          accent={service.category.accent}
-                          icon={service.category.icon}
-                        />
-                      </li>
-                    ))}
-                  </ul>
+                  <IndexList
+                    items={services.map((service) => ({
+                      key: service.id,
+                      href: service.path,
+                      title: service.navLabel,
+                      line: service.summary ? ltr(service.summary) : undefined,
+                    }))}
+                  />
                 </Band>
               )
             : null,

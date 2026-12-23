@@ -1,16 +1,22 @@
 import type { ReactNode } from 'react';
 
 import { JsonLd } from '@/components/seo/JsonLd';
-import { Alert } from '@/components/ui/Alert';
-import { ArticleMeta, SourceList, Toc } from '@/components/ui/Article';
+import { ArticleMeta, Reading, SourceList } from '@/components/ui/Article';
 import { ButtonLink } from '@/components/ui/Button';
-import { CardRail, DentistCard, ServiceCard } from '@/components/ui/Cards';
+import { CardRail, DentistCard, IndexList } from '@/components/ui/Cards';
 import { CompareSlider } from '@/components/ui/CompareSlider';
-import { FactsRow, Steps } from '@/components/ui/Content';
+import { FactsRow, NumberedSteps } from '@/components/ui/Content';
 import { Icon } from '@/components/ui/Icon';
-import { heroTitleSize, PageHero, Section } from '@/components/ui/Layout';
-import { MediaFrame, MediaPlaceholder } from '@/components/ui/Media';
+import {
+  Alternating,
+  Band,
+  heroTitleSize,
+  PageHero,
+  Section,
+  type Tone,
+} from '@/components/ui/Layout';
 import { Breadcrumbs } from '@/components/ui/Navigation';
+import { nicheOf } from '@/components/ui/Niche';
 import { Picture } from '@/components/ui/Picture';
 import { TestimonialCard } from '@/components/ui/Testimonial';
 import { TextLink } from '@/components/ui/TextLink';
@@ -19,7 +25,6 @@ import { getServiceTree } from '@/lib/data/catalog';
 import { getArticlesForService, getCases, getDoctors, getTestimonials } from '@/lib/data/content';
 import { getClinic, getSeoDefaults } from '@/lib/data/globals';
 import { getPublished } from '@/lib/data/published';
-import { DEMO_CATEGORY_PHOTOS } from '@/lib/demoPhotos';
 import { buildPath, PAGE_PATHS } from '@/lib/paths';
 import { telHref } from '@/lib/phone';
 import { breadcrumbNode, faqPageNode, jsonLdGraph, serviceNode } from '@/lib/seo/jsonld';
@@ -28,18 +33,12 @@ import type { Doctor, Service } from '@/payload-types';
 import { ltr } from '@/components/ui/ltr';
 import { HomeBookingPrefill } from '@/components/home/HomeBookingPrefill';
 import { ArticleList } from '@/components/pages/articleParts';
+import { HeroMedia, PageBooking } from '@/components/pages/parts';
+import { mediaOf } from '@/components/pages/view';
 
 import { RestorationTiers, TIERS_ANCHOR } from './RestorationTiers';
 import { RichBody } from './RichBody';
-import {
-  Alternating,
-  BookingBlock,
-  FaqBlock,
-  FILL_GRID,
-  mediaOf,
-  ServiceSection,
-  type Tone,
-} from './sections';
+import { FaqBlock, Notes } from './sections';
 import {
   headingAnchors,
   relatedHeading,
@@ -92,9 +91,10 @@ export async function ServiceTemplate({ service }: { service: Service }) {
   ];
   const { reading, steps } = splitBody(service.body);
   const contents = reading.flatMap((b) => (b.blockType === 'content' ? [b.body] : []));
-  const { ids, toc } = headingAnchors(contents, [TIERS_ANCHOR]);
+  const { ids, toc } = headingAnchors(contents, [TIERS_ANCHOR, 'sources']);
+  const notes = reading.flatMap((b) => (b.blockType === 'callout' ? [b] : []));
+  const firstNote = reading.findIndex((b) => b.blockType === 'callout');
   const faqs = (service.faqs ?? []).map(({ question, answer }) => ({ question, answer }));
-  const hero = mediaOf(service.heroMedia);
   const reviewer = publishedDoctor(service.reviewedBy);
   const sources = (service.sources ?? []).map((s) => ({ label: s.title, href: s.url }));
   const team = doctors.filter((d) => d.services.some((s) => s.id === service.id));
@@ -118,7 +118,7 @@ export async function ServiceTemplate({ service }: { service: Service }) {
   const sections: Array<((tone: Tone) => ReactNode) | null> = [
     tiers.length
       ? (tone) => (
-          <ServiceSection
+          <Band
             id="tiers"
             anchor={TIERS_ANCHOR}
             family="D"
@@ -127,56 +127,46 @@ export async function ServiceTemplate({ service }: { service: Service }) {
           >
             {/* One primary CTA for the section; it carries the tier the visitor picks (G13). */}
             <RestorationTiers service={service} tiers={tiers} />
-          </ServiceSection>
+          </Band>
         )
       : null,
     reading.length
       ? (tone) => (
           <div data-section="about" data-family="K">
             <Section tone={tone}>
-              <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-16">
-                <div className="grid min-w-0 content-start gap-8">
-                  {reading.map((block, i) =>
-                    block.blockType === 'content' ? (
-                      <RichBody key={block.id ?? i} data={block.body} ids={ids} />
-                    ) : (
-                      <Alert
-                        key={block.id ?? i}
-                        tone={block.tone ?? 'info'}
-                        title={ltr(block.text)}
-                        className="max-w-measure"
-                      />
-                    ),
-                  )}
-                  {reviewer ? (
-                    <ArticleMeta reviewer={`${t('services.dentists.title')} ${reviewer.name}`} />
-                  ) : null}
-                  <SourceList id="sources" items={sources} />
-                </div>
-                <Toc items={toc} className="self-start" />
-              </div>
+              <Reading
+                toc={
+                  sources.length ? [...toc, { id: 'sources', label: t('ui.article.sources') }] : toc
+                }
+              >
+                {reading.map((block, i) =>
+                  block.blockType === 'content' ? (
+                    <RichBody key={block.id ?? i} data={block.body} ids={ids} />
+                  ) : i === firstNote ? (
+                    <Notes key="notes" items={notes} />
+                  ) : null,
+                )}
+                {reviewer ? (
+                  <ArticleMeta reviewer={`${t('services.dentists.title')} ${reviewer.name}`} />
+                ) : null}
+                <SourceList id="sources" items={sources} />
+              </Reading>
             </Section>
           </div>
         )
       : null,
     steps.length
       ? (tone) => (
-          <ServiceSection
-            id="steps"
-            family="G"
-            title={t('services.steps.heading')}
-            tone={tone}
-            split
-          >
-            <Steps
+          <Band id="steps" family="G" title={t('services.steps.heading')} tone={tone}>
+            <NumberedSteps
               items={steps.map((step) => ({ title: ltr(step.title), text: ltr(step.text) }))}
             />
-          </ServiceSection>
+          </Band>
         )
       : null,
     featured
       ? (tone) => (
-          <ServiceSection
+          <Band
             id="cases"
             family="E"
             title={t('services.cases.heading')}
@@ -224,12 +214,12 @@ export async function ServiceTemplate({ service }: { service: Service }) {
                 ) : null}
               </div>
             </div>
-          </ServiceSection>
+          </Band>
         )
       : null,
     team.length
       ? (tone) => (
-          <ServiceSection
+          <Band
             id="dentists"
             family="F"
             title={t('services.dentists.heading')}
@@ -264,7 +254,7 @@ export async function ServiceTemplate({ service }: { service: Service }) {
                 );
               })}
             </CardRail>
-          </ServiceSection>
+          </Band>
         )
       : null,
     voice
@@ -272,13 +262,7 @@ export async function ServiceTemplate({ service }: { service: Service }) {
           const poster = mediaOf(voice.poster);
           const summary = voice.transcriptSummary || voice.quote;
           return (
-            <ServiceSection
-              id="voice"
-              family="H"
-              title={t('services.voice.heading')}
-              tone={tone}
-              split
-            >
+            <Band id="voice" family="H" title={t('services.voice.heading')} tone={tone} split>
               {/* No captions file exists yet, so the poster and the written summary stand in for
                   the video (WCAG 1.2.2; the same rule as the home voices). */}
               <div className="grid max-w-[24rem] content-start gap-3">
@@ -299,7 +283,7 @@ export async function ServiceTemplate({ service }: { service: Service }) {
                 />
                 {summary ? <p className="text-small text-ink-muted">{ltr(summary)}</p> : null}
               </div>
-            </ServiceSection>
+            </Band>
           );
         }
       : null,
@@ -317,7 +301,7 @@ export async function ServiceTemplate({ service }: { service: Service }) {
       : null,
     // Section 10 always renders: the pricing link stays when nothing is related (H24).
     (tone) => (
-      <ServiceSection
+      <Band
         id="related"
         family="C"
         title={relatedHeading(related.length, articles.length)}
@@ -328,28 +312,23 @@ export async function ServiceTemplate({ service }: { service: Service }) {
           </TextLink>
         }
       >
-        <div className="grid gap-6">
+        <div className="grid gap-8">
           {related.length ? (
-            <ul className={FILL_GRID}>
-              {related.map((item) => (
-                <li key={item.id}>
-                  <ServiceCard
-                    href={item.path}
-                    title={item.navLabel}
-                    line={item.summary ? ltr(item.summary) : undefined}
-                    accent={item.accent}
-                    icon={item.icon}
-                  />
-                </li>
-              ))}
-            </ul>
+            <IndexList
+              items={related.map((item) => ({
+                key: item.id,
+                href: item.path,
+                title: item.navLabel,
+                line: item.summary ? ltr(item.summary) : undefined,
+              }))}
+            />
           ) : null}
           {articles.length ? <ArticleList articles={articles} headingLevel="h3" /> : null}
           <TextLink standalone href={PAGE_PATHS.pricing} className="-ms-2 justify-self-start">
             {t('services.pricing').replaceAll('{name}', service.navLabel)}
           </TextLink>
         </div>
-      </ServiceSection>
+      </Band>
     ),
   ];
 
@@ -403,37 +382,23 @@ export async function ServiceTemplate({ service }: { service: Service }) {
           ) : undefined
         }
         media={
-          <MediaFrame ratio="hero">
-            {hero ? (
-              <Picture
-                media={hero}
-                priority
-                sizes="(min-width: 1024px) 30rem, (min-width: 744px) 40vw, 100vw"
-              />
-            ) : (
-              <MediaPlaceholder
-                caption={t('services.photo.service')}
-                demo={category ? DEMO_CATEGORY_PHOTOS[category.key] : undefined}
-              />
-            )}
-          </MediaFrame>
+          <HeroMedia media={service.heroMedia} niche={nicheOf(category?.key ?? service.key)} />
         }
       />
       {facts.length ? (
         <div
           data-section="facts"
           data-family="B"
-          className="mx-auto w-full max-w-content px-gutter pb-12 md:pb-16"
+          className="mx-auto w-full max-w-content px-gutter pt-8 md:pt-12"
         >
           <FactsRow
             facts={facts.map((f) => ({ ...f, value: ltr(f.value) }))}
             label={t('services.facts.label')}
-            className="border-y border-line py-6"
           />
         </div>
       ) : null}
       <Alternating sections={sections} />
-      <BookingBlock clinic={clinic} service={service.slug} />
+      <PageBooking clinic={clinic} service={service.slug} />
       {tiers.length ? <HomeBookingPrefill /> : null}
       <JsonLd
         data={jsonLdGraph(

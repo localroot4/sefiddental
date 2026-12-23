@@ -5,9 +5,9 @@ import { ltr } from '@/components/ui/ltr';
 import { RichBody } from '@/components/services/RichBody';
 import { headingAnchors } from '@/components/services/view';
 import { Alert } from '@/components/ui/Alert';
-import { ArticleMeta, SourceList, Toc } from '@/components/ui/Article';
-import { FactsRow, FaqList, Steps } from '@/components/ui/Content';
-import { PageHero } from '@/components/ui/Layout';
+import { ArticleMeta, Reading, SourceList } from '@/components/ui/Article';
+import { FactsRow, FaqList, NumberedSteps } from '@/components/ui/Content';
+import { PageHero, Section } from '@/components/ui/Layout';
 import { Breadcrumbs } from '@/components/ui/Navigation';
 import { TextLink } from '@/components/ui/TextLink';
 import { t } from '@/i18n/fa';
@@ -67,8 +67,9 @@ export async function Guide({ guide }: { guide: GuideDoc }) {
         );
       case 'steps':
         return (
-          <Steps
+          <NumberedSteps
             key={i}
+            stacked
             items={(block.items ?? []).map((s) => ({ title: ltr(s.title), text: ltr(s.text) }))}
           />
         );
@@ -76,7 +77,7 @@ export async function Guide({ guide }: { guide: GuideDoc }) {
         if (i !== firstFaq || faqs.length === 0) return null;
         return (
           <section key={i} aria-labelledby={FAQ_ID} className="grid gap-4">
-            <h2 id={FAQ_ID} className="text-heading font-semibold">
+            <h2 id={FAQ_ID} className="font-display text-heading font-bold">
               {t('pages.guide.faq')}
             </h2>
             <FaqList
@@ -122,22 +123,15 @@ export async function Guide({ guide }: { guide: GuideDoc }) {
           />
         }
       />
-      <div
-        data-section="reading"
-        data-family="K"
-        className="mx-auto w-full max-w-content px-gutter pb-section"
-      >
-        {/* The contents list sits beside the reading column, not across the leftover width. */}
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,var(--measure))_16rem] lg:justify-start lg:gap-16">
-          <Toc
-            items={[
+      <div data-section="reading" data-family="K">
+        <Section>
+          <Reading
+            toc={[
               ...toc,
               ...(faqs.length ? [{ id: FAQ_ID, label: t('pages.guide.faq') }] : []),
               ...(sources.length ? [{ id: SOURCES_ID, label: t('ui.article.sources') }] : []),
             ]}
-            className="lg:col-start-2 lg:row-start-1 lg:self-start"
-          />
-          <article className="grid max-w-measure content-start gap-8 lg:col-start-1 lg:row-start-1">
+          >
             {body}
             <SourceList id={SOURCES_ID} items={sources} />
             {/* The CTA map's one service link (templates 5.11), whatever the body links to. */}
@@ -148,8 +142,8 @@ export async function Guide({ guide }: { guide: GuideDoc }) {
             >
               {t('pages.allServices')}
             </TextLink>
-          </article>
-        </div>
+          </Reading>
+        </Section>
       </div>
       <PageBooking clinic={clinic} />
       <JsonLd

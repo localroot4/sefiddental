@@ -1,7 +1,7 @@
 import { JsonLd } from '@/components/seo/JsonLd';
 import { RichBody } from '@/components/services/RichBody';
 import { headingAnchors } from '@/components/services/view';
-import { heroTitleSize, PageHero } from '@/components/ui/Layout';
+import { Alternating, Band, heroTitleSize, PageHero } from '@/components/ui/Layout';
 import { Breadcrumbs } from '@/components/ui/Navigation';
 import { t } from '@/i18n/fa';
 import { getDoctors } from '@/lib/data/content';
@@ -13,7 +13,7 @@ import { breadcrumbNode, itemListNode, jsonLdGraph } from '@/lib/seo/jsonld';
 import type { Page } from '@/payload-types';
 
 import { DentistList } from './lists';
-import { Alternating, Band, HeroMedia, PageBooking } from './parts';
+import { HeroMedia, PageBooking } from './parts';
 import { contentBodies, dentistName } from './view';
 
 /**
@@ -42,17 +42,7 @@ export async function DentistsHub({ page }: { page: Page }) {
         // The lead introduces the dentists by name and council number; until one is published
         // it would promise what the empty state or the demo cards below cannot show.
         summary={published.length ? (page.lead ?? undefined) : undefined}
-        // Text-only while the hub is empty (jury #9): a photo slot above the empty state reads as
-        // an unfinished page.
-        media={
-          doctors.length ? (
-            <HeroMedia
-              media={page.heroMedia}
-              caption={t('pages.photo.dentistsHub')}
-              demo="dentists-hub"
-            />
-          ) : undefined
-        }
+        media={<HeroMedia media={page.heroMedia} photo="room" />}
       />
       <Alternating
         sections={[

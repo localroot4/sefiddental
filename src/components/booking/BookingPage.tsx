@@ -19,7 +19,7 @@ const crumbs = (title: string) => [
 ];
 
 /**
- * T-booking (docs/ia.md): the one full form on the warm stage with a trust aside (address with
+ * T-booking (docs/ia.md): the one full form on the page's own ground with a trust aside (address with
  * «مسیریابی», hours, the insurers by name under «همکاری با بیمه‌ها», F31). Phones put the form
  * first, right under the H1, and the aside after it. No sticky bar here (SiteShell), and the
  * chrome's «رزرو نوبت» focuses this form (`data-booking-form="page"`). The HTML carries the form
@@ -38,7 +38,7 @@ export async function BookingPageView(props: {
   const { inputs } = props;
   const trail = crumbs(props.title);
   return (
-    <div data-page-type="booking" className="bg-warm-soft">
+    <div data-page-type="booking" className="bg-surface">
       <div className="mx-auto grid w-full max-w-content gap-6 px-gutter pt-4 pb-section md:pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-x-12 lg:gap-y-8">
         <div className="grid gap-4 lg:col-span-2">
           <Breadcrumbs items={trail} />
@@ -73,7 +73,7 @@ export async function BookingPageView(props: {
                 {insurers.map((insurer) => (
                   <li
                     key={insurer.id}
-                    className="rounded-pill border border-line bg-surface-raised px-3 py-1 text-small"
+                    className="rounded-control border border-line bg-surface-raised px-3 py-1 text-small"
                   >
                     {insurer.name}
                   </li>

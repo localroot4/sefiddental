@@ -20,7 +20,7 @@ import { BOOKING_FIELDS as F, BOOKING_GROUPS, TIME_PREFS } from './fields';
 import type { BookingRestore } from './restore';
 
 /**
- * The one booking form (docs/conversion.md 5.1): `compact` in the home hero card, `full` in the
+ * The one booking form (docs/conversion.md 5.1): `compact` in the home hero, `full` in the
  * home scene 10 block, the page blocks, the booking page and the booking dialog. Without
  * JavaScript it posts to /رزرو-نوبت; the proxy hands the post to /api/booking (freeze G2).
  */
@@ -62,7 +62,7 @@ const groupLabel = (group: string, free: boolean) =>
   t((group === 'exam' && free ? 'booking.group.examFree' : `booking.group.${group}`) as MessageKey);
 
 /**
- * Card (compact, home hero) or sheet (full) with the form and its success state in one cell. The
+ * Line (compact, home hero) or panel (full) with the form and its success state in one cell. The
  * island is the caller's: BookingForm passes the eager one, the booking dialog a deferred one.
  */
 export async function BookingFormBody({
@@ -164,9 +164,10 @@ export async function BookingFormBody({
     <div
       className={cx(
         'w-full',
-        !props.plain && 'border border-line bg-surface-raised p-6',
-        !props.plain &&
-          (full ? 'rounded-sheet shadow-raised' : 'max-w-[26rem] rounded-card shadow-floating'),
+        // Compact: a line of the hero itself, no card (the field and the button side by side).
+        full
+          ? !props.plain && 'rounded-card bg-surface-raised p-6 md:p-8'
+          : '@container max-w-[34rem]',
         props.className,
       )}
     >
@@ -177,7 +178,7 @@ export async function BookingFormBody({
         tokens={props.tokens}
         initial={props.restore?.initial}
         labels={{
-          phone: t('booking.phone'),
+          phone: t(full ? 'booking.phone' : 'booking.phoneCompact'),
           phoneHelp: (
             <>
               {t('booking.phoneHelp')} <bdi dir="ltr">{t('booking.phoneSample')}</bdi>
@@ -229,16 +230,19 @@ export async function BookingFormBody({
             : {}),
         }}
         header={
-          <div className="grid gap-1">
+          <div className={full ? 'grid gap-1' : 'contents'}>
             {/* The booking page's H1 already says «رزرو نوبت» right above the card: the form keeps
                 its name for assistive tech, but no second visible title (jury note 4). */}
             <h2
               id={`${p}-title`}
-              className={cx('text-heading font-semibold', props.instance === 'page' && 'sr-only')}
+              className={cx(
+                'font-display text-heading font-bold',
+                (props.instance === 'page' || !full) && 'sr-only',
+              )}
             >
               {t('booking.heading')}
             </h2>
-            <p className="text-small text-ink-muted">{t('booking.lead')}</p>
+            {full ? <p className="text-small text-ink-muted">{t('booking.lead')}</p> : null}
             {full && free ? (
               <p className="text-small text-ink-muted">{t('content.freeConsultation')}</p>
             ) : null}
@@ -252,7 +256,7 @@ export async function BookingFormBody({
         fields={fields}
         hidden={hidden}
         privacy={
-          <p className="text-caption text-ink-muted">
+          <p className={cx('text-caption text-ink-muted', !full && 'col-span-full')}>
             {t('booking.privacy')}{' '}
             <TextLink href={PAGE_PATHS.privacy} className="whitespace-nowrap">
               {t('booking.privacyLink')}

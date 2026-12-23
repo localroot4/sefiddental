@@ -1,5 +1,5 @@
 import { ButtonLink } from '@/components/ui/Button';
-import { CardRail, DentistCard, ServiceCard } from '@/components/ui/Cards';
+import { CardRail, DentistCard, IndexList } from '@/components/ui/Cards';
 import { EmptyState } from '@/components/ui/Feedback';
 import { MediaPlaceholder } from '@/components/ui/Media';
 import { Picture } from '@/components/ui/Picture';
@@ -56,7 +56,6 @@ export function DentistList(props: { doctors: DentistItem[] }) {
               ) : (
                 <MediaPlaceholder
                   caption={t('pages.photo.dentist')}
-                  variant="card"
                   // Demo dentists only (negative ids): a real dentist never gets a stock face.
                   demo={doctor.id < 0 ? DEMO_DOCTOR_PHOTOS[-doctor.id - 1] : undefined}
                 />
@@ -77,12 +76,13 @@ export function GuideList(props: {
     return <EmptyState action={<BookAction />}>{t('pages.guides.empty')}</EmptyState>;
   }
   return (
-    <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-      {props.guides.map((guide) => (
-        <li key={guide.id} className="grid">
-          <ServiceCard href={guide.path} title={guide.title} line={guide.lead ?? undefined} />
-        </li>
-      ))}
-    </ul>
+    <IndexList
+      items={props.guides.map((guide) => ({
+        key: guide.id,
+        href: guide.path,
+        title: guide.title,
+        line: guide.lead ?? undefined,
+      }))}
+    />
   );
 }

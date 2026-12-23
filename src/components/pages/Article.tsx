@@ -1,10 +1,10 @@
 import { JsonLd } from '@/components/seo/JsonLd';
 import { RichBody } from '@/components/services/RichBody';
 import { headingAnchors } from '@/components/services/view';
-import { ArticleMeta, PersonBox, SourceList, Toc } from '@/components/ui/Article';
+import { ArticleMeta, PersonBox, Reading, SourceList } from '@/components/ui/Article';
 import { Tag } from '@/components/ui/Badge';
 import { FaqList } from '@/components/ui/Content';
-import { heroTitleSize, PageHero } from '@/components/ui/Layout';
+import { Band, heroTitleSize, PageHero, Section } from '@/components/ui/Layout';
 import { ltr } from '@/components/ui/ltr';
 import { MediaFrame } from '@/components/ui/Media';
 import { Breadcrumbs } from '@/components/ui/Navigation';
@@ -20,7 +20,6 @@ import { ogImageOf } from '@/lib/seo/siteInputs';
 import { absoluteUrl } from '@/lib/seo/url';
 
 import { ArticleCta, ArticleList, articlePath, ShareLinks } from './articleParts';
-import { Band } from './parts';
 import { dentistName, mediaOf, sourceItems } from './view';
 
 const FAQ_ID = 'faq';
@@ -106,7 +105,7 @@ export async function Article({ article }: { article: PublishedArticle }) {
         }
         media={
           cover ? (
-            <MediaFrame ratio="16:9">
+            <MediaFrame>
               <Picture
                 media={cover}
                 priority
@@ -116,26 +115,19 @@ export async function Article({ article }: { article: PublishedArticle }) {
           ) : undefined
         }
       />
-      <div
-        data-section="reading"
-        data-family="K"
-        className="mx-auto w-full max-w-content px-gutter pb-section"
-      >
-        {/* The contents list sits beside the reading column, as on the guides. */}
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,var(--measure))_16rem] lg:justify-start lg:gap-16">
-          <Toc
-            items={[
+      <div data-section="reading" data-family="K">
+        <Section>
+          <Reading
+            toc={[
               ...toc,
               ...(faqs.length ? [{ id: FAQ_ID, label: t('pages.guide.faq') }] : []),
               ...(sources.length ? [{ id: SOURCES_ID, label: t('ui.article.sources') }] : []),
             ]}
-            className="lg:col-start-2 lg:row-start-1 lg:self-start"
-          />
-          <article className="grid max-w-measure content-start gap-8 lg:col-start-1 lg:row-start-1">
+          >
             <RichBody data={article.body} ids={ids} />
             {faqs.length ? (
               <section aria-labelledby={FAQ_ID} className="grid gap-4">
-                <h2 id={FAQ_ID} className="text-heading font-semibold">
+                <h2 id={FAQ_ID} className="font-display text-heading font-bold">
                   {t('pages.guide.faq')}
                 </h2>
                 <FaqList
@@ -188,8 +180,8 @@ export async function Article({ article }: { article: PublishedArticle }) {
               ) : null}
             </div>
             <ShareLinks url={absoluteUrl(path)} title={article.title} />
-          </article>
-        </div>
+          </Reading>
+        </Section>
       </div>
       <section
         data-section="cta"
@@ -199,7 +191,7 @@ export async function Article({ article }: { article: PublishedArticle }) {
         <ArticleCta service={article.primaryService} />
       </section>
       {related.length ? (
-        <Band id="related" family="C" title={A['articles.related']} tone="sunken">
+        <Band id="related" family="C" title={A['articles.related']} tone="soft">
           <ArticleList articles={related} headingLevel="h3" />
         </Band>
       ) : null}

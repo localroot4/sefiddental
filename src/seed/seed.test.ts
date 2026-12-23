@@ -12,7 +12,6 @@ import { ServiceCategories } from '@/collections/ServiceCategories';
 import { Services } from '@/collections/Services';
 import { ServiceTiers } from '@/collections/ServiceTiers';
 import { ArticleCategories, Tags } from '@/collections/Taxonomies';
-import { ICONS } from '@/components/ui/icons';
 import { sourcesArray } from '@/fields/factories';
 import {
   ARTICLE_RESERVED_SLUGS,
@@ -334,14 +333,10 @@ describe('phase 4 seed copy (freeze F6, F7, F15, F17, F28)', () => {
     }
   });
 
-  it('SC5 every service has a summary; categories have an icon; category pages have intro, faqs and a title topic', () => {
+  it('SC5 every service has a summary; category pages have intro, faqs and a title topic', () => {
     for (const service of services.services) {
       expect(serviceData(service, 1, 10).summary, service.key).toBeTruthy();
       expect([...(service.summary ?? '')].length, service.key).toBeLessThanOrEqual(220);
-    }
-    for (const category of services.categories) {
-      // CategoryIcon takes the Phosphor name; the sprite holds it as `duo-<name>`.
-      expect(Object.keys(ICONS), category.key).toContain(`duo-${categoryData(category).icon}`);
     }
     for (const category of services.categories.filter((c) => !c.standalone)) {
       const data = categoryData(category);

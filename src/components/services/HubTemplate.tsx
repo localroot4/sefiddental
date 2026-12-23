@@ -1,9 +1,10 @@
 import { JsonLd } from '@/components/seo/JsonLd';
-import { CategoryIcon, CategoryTile, TileGrid } from '@/components/ui/Cards';
-import { heroTitleSize, PageHero } from '@/components/ui/Layout';
-import { MediaFrame, MediaPlaceholder } from '@/components/ui/Media';
+import { PageBooking } from '@/components/pages/parts';
+import { STRETCHED } from '@/components/ui/Cards';
+import { Alternating, Band, PageHero } from '@/components/ui/Layout';
+import { ltr } from '@/components/ui/ltr';
 import { Breadcrumbs } from '@/components/ui/Navigation';
-import { Picture } from '@/components/ui/Picture';
+import { Niche, nicheOf } from '@/components/ui/Niche';
 import { TextLink } from '@/components/ui/TextLink';
 import { t } from '@/i18n/fa';
 import { getServiceTree } from '@/lib/data/catalog';
@@ -13,18 +14,16 @@ import { formatNumberFa } from '@/lib/persianText';
 import { breadcrumbNode, faqPageNode, itemListNode, jsonLdGraph } from '@/lib/seo/jsonld';
 import type { Page } from '@/payload-types';
 
-import { ltr } from '@/components/ui/ltr';
-import { Alternating, BookingBlock, FaqBlock, mediaOf, ServiceSection } from './sections';
+import { FaqBlock } from './sections';
 import { whatsappHref } from './view';
 
 /**
- * T-services-hub (docs/ia.md): hero (A, no CTA), the five groups as a bento (C), every service by
- * group (K), FAQ when the page has one (I), booking without a service (J).
+ * T-services-hub (docs/ia.md): compact hero (A, no CTA; the niches right under it are its picture), the groups' niches on one shelf (C), every
+ * service by group (K), FAQ when the page has one (I), booking without a service (J).
  */
 export async function HubTemplate({ page }: { page: Page }) {
   const [tree, clinic] = await Promise.all([getServiceTree(), getClinic()]);
   const groups = tree.filter((category) => category.path);
-  const hero = mediaOf(page.heroMedia);
   const faqs = (page.blocks ?? []).flatMap((block) =>
     block.blockType === 'faq'
       ? (block.items ?? []).map(({ question, answer }) => ({ question, answer }))
@@ -42,89 +41,77 @@ export async function HubTemplate({ page }: { page: Page }) {
   return (
     <div data-page-type="services_hub">
       <PageHero
-        titleSize={heroTitleSize(page.title)}
         breadcrumbs={<Breadcrumbs items={crumbs} />}
         title={ltr(page.title)}
         summary={page.lead ? ltr(page.lead) : undefined}
-        media={
-          <MediaFrame ratio="hero">
-            {hero ? (
-              <Picture
-                media={hero}
-                priority
-                sizes="(min-width: 1024px) 30rem, (min-width: 744px) 40vw, 100vw"
-              />
-            ) : (
-              <MediaPlaceholder caption={t('services.photo.hub')} demo="services-hub" />
-            )}
-          </MediaFrame>
-        }
+        compact
       />
       <Alternating
         sections={[
           groups.length
             ? (tone) => (
-                <ServiceSection id="groups" family="C" title={t('services.hub.groups')} tone={tone}>
-                  <TileGrid>
-                    {groups.map((group, i) => (
-                      <CategoryTile
+                <Band id="groups" family="C" title={t('services.hub.groups')} tone={tone}>
+                  <ul
+                    tabIndex={0}
+                    aria-labelledby="groups-title"
+                    className="snap-row grid auto-cols-[44%] grid-flow-col gap-6 pb-2 max-lg:-mx-gutter max-lg:snap-x max-lg:scroll-px-gutter max-lg:overflow-x-auto max-lg:px-gutter max-md:auto-cols-[64%] lg:auto-cols-fr lg:gap-8"
+                  >
+                    {groups.map((group) => (
+                      <li
                         key={group.key}
-                        href={group.path as string}
-                        title={group.title}
-                        accent={group.accent}
-                        icon={group.icon}
-                        headingLevel="h3"
-                        list={
-                          group.standalone
-                            ? (group.summary ?? group.services[0]?.summary ?? undefined)
-                            : group.services.map((s) => s.navLabel).join('، ')
-                        }
-                        count={
-                          group.standalone
-                            ? undefined
-                            : `${formatNumberFa(group.services.length)} ${t('services.hub.unit')}`
-                        }
-                        featured={i === 0}
-                        media={
-                          i === 0 ? (
-                            <MediaPlaceholder
-                              caption={t('services.photo.tile')}
-                              demo="shade-guide"
-                            />
-                          ) : undefined
-                        }
-                      />
+                        className="group/tile relative grid content-start gap-1 max-lg:snap-start"
+                      >
+                        <Niche
+                          name={nicheOf(group.key)}
+                          sizes="(min-width: 1024px) 16rem, (min-width: 744px) 44vw, 64vw"
+                          sill
+                          className="mb-8 transition-transform duration-(--dur-3) group-hover/tile:-translate-y-1"
+                        />
+                        <h3 className="font-display text-heading font-bold transition-colors group-hover/tile:text-brand-strong">
+                          <a href={group.path as string} className={STRETCHED}>
+                            {group.title}
+                          </a>
+                        </h3>
+                        {group.standalone ? null : (
+                          <p className="text-small text-ink-muted">
+                            {formatNumberFa(group.services.length)} {t('services.hub.unit')}
+                          </p>
+                        )}
+                      </li>
                     ))}
-                  </TileGrid>
-                </ServiceSection>
+                  </ul>
+                </Band>
               )
             : null,
           services.length
             ? (tone) => (
-                <ServiceSection id="list" family="K" title={t('services.hub.list')} tone={tone}>
-                  <div className="grid gap-x-16 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+                <Band id="list" family="K" title={t('services.hub.list')} tone={tone}>
+                  <div className="grid gap-12 lg:gap-16">
                     {groups.map((group) =>
                       group.services.length ? (
                         <section
                           key={group.key}
                           aria-labelledby={`hub-group-${group.key}`}
-                          className="grid content-start gap-3"
+                          className="grid gap-4 border-t border-line pt-6 lg:grid-cols-[minmax(0,.7fr)_minmax(0,1.3fr)] lg:gap-16 xl:gap-24"
                         >
                           <h3
                             id={`hub-group-${group.key}`}
-                            className="flex items-center gap-2 text-heading font-semibold"
+                            className="font-display text-heading font-bold"
                           >
-                            <CategoryIcon accent={group.accent} icon={group.icon} />
                             {group.title}
                           </h3>
-                          <ul className="grid gap-1">
+                          <ul className="grid gap-x-12 gap-y-4 md:grid-cols-2">
                             {group.services.map((service) => (
-                              <li key={service.id} className="grid">
-                                <TextLink standalone href={service.path} className="-ms-2">
+                              <li key={service.id} className="grid content-start">
+                                <TextLink
+                                  standalone
+                                  href={service.path}
+                                  className="-ms-2 justify-self-start"
+                                >
                                   {service.navLabel}
                                 </TextLink>
                                 {service.summary ? (
-                                  <p className="max-w-measure text-small text-ink-muted">
+                                  <p className="text-small text-ink-muted">
                                     {ltr(service.summary)}
                                   </p>
                                 ) : null}
@@ -135,7 +122,7 @@ export async function HubTemplate({ page }: { page: Page }) {
                       ) : null,
                     )}
                   </div>
-                </ServiceSection>
+                </Band>
               )
             : null,
           faqs.length
@@ -151,7 +138,7 @@ export async function HubTemplate({ page }: { page: Page }) {
             : null,
         ]}
       />
-      <BookingBlock clinic={clinic} />
+      <PageBooking clinic={clinic} />
       <JsonLd
         data={jsonLdGraph(
           breadcrumbNode(crumbs.map((c) => ({ name: c.label, path: c.href }))),

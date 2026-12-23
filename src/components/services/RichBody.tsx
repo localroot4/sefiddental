@@ -12,7 +12,7 @@ const ITALIC = 2;
 
 // Body links look like TextLink: brand-strong, underlined on the line-strong hairline.
 const PROSE =
-  'max-w-measure text-body text-ink [&_a]:font-medium [&_a]:text-brand-strong [&_a]:underline [&_a]:decoration-line-strong [&_a]:decoration-1 [&_a]:underline-offset-[.22em] [&_a:hover]:decoration-current [&_em]:not-italic [&_em]:font-semibold [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:text-heading [&_h2]:font-semibold [&_h2:first-child]:mt-0 [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:text-body-lg [&_h3]:font-semibold [&_h4]:mt-4 [&_h4]:mb-2 [&_h4]:font-semibold [&_li]:mb-1 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:ps-6 [&_p]:mb-4 [&_p:last-child]:mb-0 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:ps-6';
+  'max-w-measure text-body text-ink [&_a]:font-medium [&_a]:text-brand-strong [&_a]:underline [&_a]:decoration-line-strong [&_a]:decoration-1 [&_a]:underline-offset-[.22em] [&_a:hover]:decoration-current [&_em]:not-italic [&_em]:font-semibold [&_h2]:mt-12 [&_h2]:mb-4 [&_h2]:font-display [&_h2]:text-[clamp(1.5rem,1.2rem+1.2vw,2.15rem)] [&_h2]:leading-(--leading-heading) [&_h2]:font-bold [&_h2:first-child]:mt-0 [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:text-body-lg [&_h3]:font-semibold [&_h4]:mt-4 [&_h4]:mb-2 [&_h4]:font-semibold [&_li]:mb-1 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:ps-6 [&_p]:mb-4 [&_p:last-child]:mb-0 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:ps-6';
 
 /**
  * A rich-text body block as server HTML: Payload's JSX converters without the inline styles the

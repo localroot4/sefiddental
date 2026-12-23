@@ -8,7 +8,7 @@ import { Alert } from '@/components/ui/Alert';
 import { ArticleMeta, SourceList } from '@/components/ui/Article';
 import { ButtonLink } from '@/components/ui/Button';
 import { DirectionsLinks } from '@/components/ui/Contact';
-import { Steps } from '@/components/ui/Content';
+import { NumberedSteps } from '@/components/ui/Content';
 import { HoursTable } from '@/components/ui/Hours';
 import { Icon } from '@/components/ui/Icon';
 import { heroTitleSize } from '@/components/ui/Layout';
@@ -30,7 +30,7 @@ import { EmergencyForm, NoneLine } from './EmergencyForm';
 import { SafetyBox } from './SafetyBox';
 import { emergencyView, initialFromFlash } from './view';
 
-const SHEET = 'rounded-sheet border border-line bg-surface-raised p-4 shadow-raised md:p-8';
+const SHEET = 'rounded-card border border-line bg-surface-raised p-4 shadow-raised md:p-8';
 
 /**
  * The self-care block (7.4): Payload content of the `emergency` page, written and reviewed in
@@ -55,8 +55,9 @@ function SelfCare({ page }: { page: Page }) {
         );
       case 'steps':
         return (
-          <Steps
+          <NumberedSteps
             key={i}
+            stacked
             items={(block.items ?? []).map((s) => ({ title: ltr(s.title), text: ltr(s.text) }))}
           />
         );
@@ -116,7 +117,9 @@ export async function Emergency(props: {
             <h1
               className={cx(
                 'font-display font-bold',
-                heroTitleSize(props.page.title) === 'hero' ? 'text-hero' : 'text-display-1',
+                heroTitleSize(props.page.title) === 'display-2'
+                  ? 'text-display-2'
+                  : 'text-display-1',
               )}
             >
               {props.page.title}

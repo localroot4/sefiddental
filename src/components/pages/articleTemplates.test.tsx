@@ -116,7 +116,7 @@ describe('article templates (T-articles, T-article)', () => {
     expect(markup.match(/<h1/g)).toHaveLength(1);
     expect(markup).toContain('data-page-type="articles"');
     expect(markup.match(/data-featured=""/g)).toHaveLength(1);
-    expect(markup.match(/<article/g)).toHaveLength(12);
+    expect(new Set(markup.match(/href="\/مقالات\/مقاله-\d+"/g)).size).toBe(12);
     // Only the featured cover loads eagerly (the hub's LCP).
     expect(markup.match(/loading="eager"/g)).toHaveLength(1);
     expect(markup).toContain('href="/مقالات?page=2"');

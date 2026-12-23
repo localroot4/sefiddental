@@ -62,19 +62,19 @@ export const LOCKUP_SPRITE =
 // Token values from design/tokens.css (light, then dark under the system preference).
 const STYLE = [
   '@font-face{font-family:"Vazirmatn";src:url("/fonts/Vazirmatn-wght.woff2") format("woff2");font-weight:400 700;font-display:swap}',
-  '@font-face{font-family:"Estedad";src:url("/fonts/Estedad-Bold.woff2") format("woff2");font-weight:700;font-display:swap}',
-  ':root{color-scheme:light dark;--surface:#F7F8F7;--ink:#0A243F;--muted:#4A5C70;--line:#D9E0E0;--brand:#007A72;--brand-strong:#00655F;--on-brand:#FFFFFF;--warning:#A85012;--focus:#007A72}',
-  '@media (prefers-color-scheme:dark){:root{--surface:#071A2B;--ink:#EAF1F4;--muted:#A9B8C6;--line:#1E3A52;--brand:#2BB5AA;--brand-strong:#5FD0C6;--on-brand:#071A2B;--warning:#F0A05A;--focus:#5FD0C6}}',
+  '@font-face{font-family:"Estedad";src:url("/fonts/Estedad-wght.woff2") format("woff2");font-weight:100 900;font-display:swap}',
+  ':root{color-scheme:light dark;--surface:#F5F8F7;--ink:#0A243F;--muted:#4A5C70;--line:#D7E0DE;--brand:#007A72;--brand-strong:#00655F;--on-brand:#FFFFFF;--warning:#A85012;--focus:#007A72}',
+  '@media (prefers-color-scheme:dark){:root{--surface:#071A22;--ink:#EAF1F4;--muted:#A9BCC6;--line:#1D3A44;--brand:#2BB5AA;--brand-strong:#5FD0C6;--on-brand:#06201F;--warning:#F0A05A;--focus:#5FD0C6}}',
   '*{box-sizing:border-box}',
   'html{background:var(--surface);color:var(--ink);-webkit-text-size-adjust:100%}',
-  'body{margin:0;min-height:100dvh;display:flex;align-items:center;background:var(--surface);color:var(--ink);font:400 1rem/1.85 "Vazirmatn",system-ui,sans-serif}',
+  'body{margin:0;min-height:100dvh;display:flex;align-items:center;background:var(--surface);color:var(--ink);font:400 1rem/1.9 "Vazirmatn",system-ui,sans-serif}',
   'main{width:100%;max-width:36rem;margin:0 auto;padding:3rem 1rem}',
   '.logo{display:block;width:11rem;height:auto;margin-block-end:2.5rem;color:var(--ink)}',
-  'h1{margin:0 0 1rem;font:700 clamp(1.75rem,1.2rem + 2.2vw,3rem)/1.2 "Estedad","Vazirmatn",system-ui,sans-serif;text-wrap:balance}',
+  'h1{margin:0 0 1rem;font:750 clamp(1.75rem,1.2rem + 2.2vw,3rem)/1.4 "Estedad","Vazirmatn",system-ui,sans-serif;text-wrap:balance}',
   'p{margin:0}',
   '.lead{max-width:62ch;color:var(--muted);font-size:1.125rem;line-height:1.9;text-wrap:pretty}',
   '.call{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem;margin-block-start:2rem}',
-  '.btn{display:inline-flex;align-items:center;min-height:44px;padding-inline:1.25rem;border-radius:999px;background:var(--brand);color:var(--on-brand);font-weight:700;text-decoration:none;transition:background-color .2s cubic-bezier(.16,1,.3,1)}',
+  '.btn{display:inline-flex;align-items:center;min-height:52px;padding-inline:1.625rem;border-radius:14px;background:var(--brand);color:var(--on-brand);font-weight:700;text-decoration:none;transition:background-color .2s cubic-bezier(.16,1,.3,1)}',
   '.btn:hover{background:var(--brand-strong)}',
   '.num{font-weight:700}',
   '.hours{flex-basis:100%;color:var(--muted);font-size:.875rem;line-height:1.7}',
@@ -86,7 +86,11 @@ const STYLE = [
   '.urgent{display:inline-flex;align-items:center;min-height:44px;margin-block-start:1.5rem;color:var(--warning);font-weight:700}',
   '[dir=ltr]{unicode-bidi:isolate}',
   'a:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}',
-  '@media (min-width:744px){main{padding:4rem 1.5rem}}',
+  // The site's niche beside the text, as on the 404 page (Niche.tsx); under it on phones.
+  '.niche{position:relative;max-width:20rem;margin:3rem auto 1rem}',
+  '.niche img{display:block;width:100%;height:auto;border-radius:30% 30% 0 0/24% 24% 0 0}',
+  '.niche::after{content:"";position:absolute;inset-inline:-4%;inset-block-start:100%;block-size:clamp(16px,1.9vw,28px);border-radius:0 0 8px 8px;background:url("/niche/sill.webp") center/100% 100%}',
+  '@media (min-width:744px){main{display:grid;grid-template-columns:1fr minmax(0,24rem);gap:clamp(2rem,6vw,6rem);align-items:center;max-width:72rem;padding:4rem 1.5rem}.niche{width:100%;max-width:none;margin:0 0 1rem}}',
   '@media (prefers-reduced-motion:reduce){.btn{transition:none}}',
 ].join('');
 
@@ -116,6 +120,11 @@ const call = () =>
   `<p class="hours">${STATIC_PAGE_COPY.hoursLine}</p>` +
   '</div>';
 
+// Decorative, so without it (the files are gone) the page only loses a picture.
+const niche = () =>
+  '<div class="niche"><img src="/niche/child-960.webp" srcset="/niche/child-480.webp 480w, /niche/child-960.webp 960w" ' +
+  'sizes="(min-width:744px) 22rem, 20rem" width="960" height="1200" alt=""></div>';
+
 const links = () =>
   `<nav aria-labelledby="links-heading"><h2 id="links-heading">${STATIC_PAGE_COPY.linksHeading}</h2><ul>` +
   STATIC_PAGE_COPY.links.map((l) => `<li><a href="${l.href}">${l.label}</a></li>`).join('') +
@@ -133,11 +142,13 @@ export function renderStaticSystemPage(kind: StaticPageKind): string {
     '<meta name="color-scheme" content="light dark">' +
     `<title>${copy.title} | ${STATIC_PAGE_COPY.siteName}</title>` +
     '<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">' +
-    `<style>${STYLE}</style></head><body><main>` +
+    `<style>${STYLE}</style></head><body><main><div>` +
     logo() +
     `<h1>${copy.heading}</h1><p class="lead">${copy.lead}</p>` +
     call() +
     (kind === 'gone' ? links() : '') +
+    '</div>' +
+    niche() +
     '</main></body></html>'
   );
 }

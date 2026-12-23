@@ -4,8 +4,8 @@ import { RichBody } from '@/components/services/RichBody';
 import { headingAnchors } from '@/components/services/view';
 import { Alert } from '@/components/ui/Alert';
 import { ButtonLink } from '@/components/ui/Button';
-import { FactsRow, Steps } from '@/components/ui/Content';
-import { heroTitleSize, PageHero } from '@/components/ui/Layout';
+import { FactsRow, NumberedSteps } from '@/components/ui/Content';
+import { Alternating, Band, heroTitleSize, PageHero } from '@/components/ui/Layout';
 import { Breadcrumbs } from '@/components/ui/Navigation';
 import { Picture } from '@/components/ui/Picture';
 import { TestimonialCard } from '@/components/ui/Testimonial';
@@ -18,7 +18,7 @@ import { breadcrumbNode, jsonLdGraph } from '@/lib/seo/jsonld';
 import type { Page } from '@/payload-types';
 
 import { DentistList } from './lists';
-import { Alternating, Band, HeroMedia, PageBooking } from './parts';
+import { HeroMedia, PageBooking } from './parts';
 import { aboutFacts, blocksOf, contentBodies, mediaOf } from './view';
 
 /**
@@ -60,7 +60,7 @@ export async function About({ page }: { page: Page }) {
             {t('pages.book')}
           </ButtonLink>
         }
-        media={<HeroMedia media={page.heroMedia} caption={t('pages.photo.about')} demo="about" />}
+        media={<HeroMedia media={page.heroMedia} photo="lounge" />}
       />
       <Alternating
         sections={[
@@ -110,7 +110,9 @@ export async function About({ page }: { page: Page }) {
           steps.length
             ? (tone) => (
                 <Band id="work" family="G" title={t('pages.about.work')} tone={tone}>
-                  <Steps items={steps.map((s) => ({ title: ltr(s.title), text: ltr(s.text) }))} />
+                  <NumberedSteps
+                    items={steps.map((s) => ({ title: ltr(s.title), text: ltr(s.text) }))}
+                  />
                 </Band>
               )
             : null,
@@ -151,7 +153,7 @@ export async function About({ page }: { page: Page }) {
             : null,
         ]}
       />
-      <PageBooking clinic={clinic} />
+      <PageBooking clinic={clinic} photo="reception" />
       <JsonLd
         data={jsonLdGraph(breadcrumbNode(crumbs.map((c) => ({ name: c.label, path: c.href }))))}
       />

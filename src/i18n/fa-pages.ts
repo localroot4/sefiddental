@@ -7,7 +7,6 @@ export const PAGES_MESSAGES = {
   'pages.whatsappText': 'سلام، از سایت کلینیک سفید پیام می‌دهم. سؤالی دربارهٔ نوبت دارم.',
   'pages.telegram': 'پیام در تلگرام',
   'pages.allServices': 'همهٔ خدمات',
-  'pages.textPlaceholder': 'جای متن:',
 
   // Dentists hub and profile. The name field stores no «دکتر»; the site adds it.
   'pages.dentist.title': 'دکتر',
@@ -52,7 +51,6 @@ export const PAGES_MESSAGES = {
   'pages.address.mobile': 'موبایل',
   'pages.address.hours': 'ساعات کاری',
   'pages.address.access': 'راه رسیدن به کلینیک',
-  'pages.address.accessPending': 'پارکینگ، مترو و اتوبوس نزدیک کلینیک، پس از تأیید کلینیک',
 
   // Patient guides.
   'pages.guides.crumb': 'راهنمای بیمار',
@@ -100,14 +98,5 @@ export const PAGES_MESSAGES = {
   'pages.tiers.chosen': 'انتخاب شما',
 
   // Photo placeholders (freeze F3; gaps 45, 46, 47, 49 and the shot list numbers).
-  'pages.photo.dentistsHub': 'عکس گروهی تیم در فضای کلینیک، افقی ۳:۲ و برش ۴:۵',
   'pages.photo.dentist': 'پرترهٔ ۴:۵ پزشک با روپوش، پس‌زمینهٔ ساده و روشن',
-  'pages.photo.about': 'فضای انتظار خالی و مرتب با نور خوب، افقی ۳:۲ و برش ۴:۵',
-  'pages.photo.guideHub':
-    'میز پذیرش کلینیک، یا پزشک در حال توضیح طرح درمان به بیمار؛ افقی ۳:۲ و برش ۴:۵',
-  'pages.photo.map': 'تصویر ثابت نقشهٔ محل کلینیک، ۴:۳، با نشانی ورودی',
-  'pages.photo.building': 'نمای ساختمان و تابلو، ۴:۳',
-  'pages.photo.entrance': 'در ورودی و پلاک، ۴:۳',
-  'pages.photo.alley': 'کوچه و نشانهٔ نزدیک، ۴:۳',
-  'pages.photo.parking': 'محل پارک یا ایستگاه، ۴:۳',
 } as const;

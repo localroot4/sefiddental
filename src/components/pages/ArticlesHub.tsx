@@ -13,6 +13,7 @@ import { breadcrumbNode, itemListNode, jsonLdGraph } from '@/lib/seo/jsonld';
 import { parsePageParam } from '@/lib/seo/robots';
 
 import { ArticleList, articlePath, CategoryChips, FeaturedArticle } from './articleParts';
+import { HeroMedia } from './parts';
 
 type ListFilter = { category?: number; tag?: number };
 
@@ -72,16 +73,18 @@ export async function ArticlesHub(props: {
   return (
     <div data-page-type="articles">
       <PageHero
-        compact
+        compact={docs.length > 0}
         breadcrumbs={<Breadcrumbs items={crumbs} />}
         label={props.label}
         title={ltr(props.title)}
         summary={props.lead ? ltr(props.lead) : undefined}
+        // The featured cover is the page's image; an empty list has none, so a room photo stands in.
+        media={docs.length ? undefined : <HeroMedia photo="tray" />}
       />
       <div
         data-section="list"
         data-family="C"
-        className="mx-auto grid w-full max-w-content gap-8 px-gutter pb-section md:gap-12"
+        className="mx-auto grid w-full max-w-content gap-8 px-gutter pt-8 pb-section md:gap-12 md:pt-12"
       >
         {categories.length > 0 ? (
           <CategoryChips categories={categories} current={props.current} />

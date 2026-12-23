@@ -36,6 +36,7 @@ export const SERVICES_MESSAGES = {
   'services.voice.consent': 'با رضایت کتبی بیمار منتشر شده است.',
   'services.faq.heading': 'پرسش‌های پرتکرار',
   'services.faq.aside': 'سؤال دیگری دارید؟',
+  'services.notes': 'پیش از درمان بدانید',
   'services.related.heading': 'خدمات مرتبط',
   'services.related.both': 'خدمات و مقاله‌های مرتبط',
   'services.related.articles': 'مقاله‌های مرتبط',
@@ -49,11 +50,4 @@ export const SERVICES_MESSAGES = {
   'services.hub.groups': 'گروه‌های خدمات',
   'services.hub.list': 'فهرست همهٔ خدمات',
   'services.hub.unit': 'خدمت',
-  'services.photo.service':
-    'عکس واقعی همین درمان در کلینیک، افقی ۳:۲ برای دسکتاپ و برش ۴:۵ برای موبایل',
-  'services.photo.category':
-    'عکس واقعی اتاق درمان کلینیک، افقی ۳:۲ برای دسکتاپ و برش ۴:۵ برای موبایل',
-  'services.photo.hub': 'عکس واقعی پذیرش یا اتاق درمان کلینیک، افقی ۳:۲ و برش ۴:۵',
-  'services.photo.tile': 'عکس ۴:۳ از نتیجهٔ یک درمان زیبایی، با رضایت کتبی بیمار',
-  'services.photo.map': 'تصویر ثابت نقشهٔ محل کلینیک، ۴:۳، با نشانی ورودی',
 } as const;

@@ -1,6 +1,6 @@
 import { ArticleMeta } from '@/components/ui/Article';
 import { ButtonLink } from '@/components/ui/Button';
-import { ServiceCard, STRETCHED } from '@/components/ui/Cards';
+import { STRETCHED } from '@/components/ui/Cards';
 import { cx } from '@/components/ui/cx';
 import { EmptyState } from '@/components/ui/Feedback';
 import { Icon } from '@/components/ui/Icon';
@@ -24,11 +24,6 @@ import { mediaOf } from './view';
 export const articlePath = (article: { slug: string }): string =>
   buildPath('articles', article) as string;
 
-// Family C with exactly as many cells as cards (templates 1.7, FILL_GRID of the services
-// sections): a short last row grows to fill it. Kept here so the parts load without that module.
-const FILL_GRID =
-  'flex flex-wrap gap-3 [&>li]:grid [&>li]:grow [&>li]:basis-full md:[&>li]:basis-[calc(50%-var(--space-3))] lg:[&>li]:basis-[calc(33.333%-var(--space-3))]';
-
 /** Article cards (family C), newest first, or the empty state while none is published. */
 export function ArticleList(props: { articles: ArticleCard[]; headingLevel?: 'h2' | 'h3' }) {
   if (props.articles.length === 0) {
@@ -45,25 +40,27 @@ export function ArticleList(props: { articles: ArticleCard[]; headingLevel?: 'h2
     );
   }
   return (
-    <ul className={FILL_GRID}>
+    <ul className="grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
       {props.articles.map((article) => {
         const cover = mediaOf(article.cover);
+        const Heading = props.headingLevel ?? 'h3';
         return (
-          <li key={article.id}>
-            <ServiceCard
-              href={articlePath(article)}
-              title={ltr(article.title)}
-              line={ltr(article.excerpt)}
-              headingLevel={props.headingLevel}
-              media={
-                cover ? (
-                  <Picture
-                    media={cover}
-                    sizes="(min-width: 1024px) 26rem, (min-width: 744px) 50vw, 100vw"
-                  />
-                ) : undefined
-              }
-            />
+          <li key={article.id} className="group/post relative grid content-start gap-2">
+            {cover ? (
+              <MediaFrame className="mb-2">
+                <Picture
+                  media={cover}
+                  alt=""
+                  sizes="(min-width: 1024px) 26rem, (min-width: 744px) 50vw, 100vw"
+                />
+              </MediaFrame>
+            ) : null}
+            <Heading className="font-display text-heading font-bold transition-colors group-hover/post:text-brand-strong">
+              <a href={articlePath(article)} className={STRETCHED}>
+                {ltr(article.title)}
+              </a>
+            </Heading>
+            <p className="line-clamp-3 text-small text-ink-muted">{ltr(article.excerpt)}</p>
           </li>
         );
       })}
@@ -81,10 +78,10 @@ export function FeaturedArticle(props: { article: ArticleCard }) {
   return (
     <article
       data-featured=""
-      className="relative grid gap-6 rounded-card border border-line bg-surface-raised p-4 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:items-center md:gap-8 md:p-6"
+      className="relative grid gap-6 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:items-center md:gap-12"
     >
       {cover ? (
-        <MediaFrame ratio="16:9">
+        <MediaFrame>
           <Picture
             media={cover}
             priority
@@ -93,7 +90,6 @@ export function FeaturedArticle(props: { article: ArticleCard }) {
         </MediaFrame>
       ) : null}
       <div className="grid content-start gap-3">
-        <p className="text-small font-semibold text-brand-strong">{A['articles.featured']}</p>
         <h2 className="font-display text-display-2 font-bold">
           <a href={articlePath(article)} className={STRETCHED}>
             {ltr(article.title)}
@@ -110,7 +106,7 @@ export function FeaturedArticle(props: { article: ArticleCard }) {
 }
 
 const CHIP =
-  'inline-flex min-h-target items-center rounded-pill border px-4 text-small font-medium transition-colors';
+  'inline-flex min-h-target items-center rounded-control border px-4 text-small font-medium transition-colors';
 
 /**
  * The category chips of the article lists: «همه» (the hub) and every category with a published

@@ -1,5 +1,5 @@
 import { JsonLd } from '@/components/seo/JsonLd';
-import { heroTitleSize, PageHero } from '@/components/ui/Layout';
+import { Band, heroTitleSize, PageHero } from '@/components/ui/Layout';
 import { Breadcrumbs } from '@/components/ui/Navigation';
 import { TextLink } from '@/components/ui/TextLink';
 import { t } from '@/i18n/fa';
@@ -10,7 +10,7 @@ import { breadcrumbNode, itemListNode, jsonLdGraph } from '@/lib/seo/jsonld';
 import type { Page } from '@/payload-types';
 
 import { GuideList } from './lists';
-import { Band, HeroMedia, PageBooking } from './parts';
+import { HeroMedia, PageBooking } from './parts';
 
 /**
  * T-guide-hub (docs/ia.md): hero (A), the published guides (C) or, while every guide waits for
@@ -33,18 +33,9 @@ export async function GuideHub({ page }: { page: Page }) {
         breadcrumbs={<Breadcrumbs items={crumbs} />}
         title={page.title}
         summary={page.lead ?? undefined}
-        // Text-only while no guide is published (jury #9), as the articles hub.
-        media={
-          items.length ? (
-            <HeroMedia
-              media={page.heroMedia}
-              caption={t('pages.photo.guideHub')}
-              demo="guide-hub"
-            />
-          ) : undefined
-        }
+        media={<HeroMedia media={page.heroMedia} photo="desk" />}
       />
-      <Band id="guides" family="C" title={t('pages.guides.list')} tone="sunken">
+      <Band id="guides" family="C" title={t('pages.guides.list')}>
         <GuideList guides={items} />
         {/* After the list, not as the band's action: that slot reads as «all guides». */}
         <p className="mt-6">

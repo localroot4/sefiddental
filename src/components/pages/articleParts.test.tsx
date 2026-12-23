@@ -31,19 +31,19 @@ describe('article parts (T-articles, T-article)', () => {
     const { container } = render(<ArticleList articles={[]} />);
     expect(screen.getByText(/هنوز مقاله‌ای منتشر نشده است/)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'همهٔ خدمات' }).getAttribute('href')).toBe('/خدمات');
-    expect(container.querySelectorAll('article')).toHaveLength(0);
+    expect(container.querySelector('li')).toBeNull();
   });
 
-  it('AP2 one card per article: title links the post, the cover keeps its alt and loads lazily', () => {
+  it('AP2 one card per article: the title links the post, its cover is lazy and silent beside the title', () => {
     const { container } = render(
       <ArticleList articles={[card(1, 'مقاله-اول'), card(2, 'مقاله-دوم')]} />,
     );
-    expect(container.querySelectorAll('article')).toHaveLength(2);
+    expect(container.querySelectorAll('ul > li')).toHaveLength(2);
     expect(screen.getByRole('link', { name: 'مقاله اول' }).getAttribute('href')).toBe(
       '/مقالات/مقاله-اول',
     );
     const img = container.querySelector('img:not([aria-hidden])');
-    expect(img?.getAttribute('alt')).toBe(COVER.alt);
+    expect(img?.getAttribute('alt')).toBe('');
     expect(img?.getAttribute('loading')).toBe('lazy');
   });
 

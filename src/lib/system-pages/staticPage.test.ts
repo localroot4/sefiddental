@@ -59,11 +59,11 @@ describe('static system pages (spec 7.4, 14.3, 14.4)', () => {
 
   it('SP4 light and dark token values from design/tokens.css', () => {
     const css = styleOf(renderStaticSystemPage('maintenance'));
-    expect(css).toContain('--surface:#F7F8F7');
-    expect(css).toContain('@media (prefers-color-scheme:dark){:root{--surface:#071A2B');
+    expect(css).toContain('--surface:#F5F8F7');
+    expect(css).toContain('@media (prefers-color-scheme:dark){:root{--surface:#071A22');
     const tokens = readFileSync(path.join(ROOT, 'design/tokens.css'), 'utf8');
-    expect(tokens).toContain('--color-surface: #F7F8F7;');
-    expect(tokens).toContain('--color-surface: #071A2B;');
+    expect(tokens).toContain('--color-surface: #F5F8F7;');
+    expect(tokens).toContain('--color-surface: #071A22;');
   });
 
   it('SP5 the embedded logo is the design source, path for path', () => {
