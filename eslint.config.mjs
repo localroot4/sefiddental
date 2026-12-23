@@ -10,7 +10,7 @@ const bannedSyntax = [
   {
     selector: "CallExpression[callee.property.name='addEventListener'][arguments.0.value='scroll']",
     message:
-      'No scroll listeners: use GSAP ScrollTrigger, IntersectionObserver or CSS scroll-driven animation (00-master.md section 4).',
+      'No scroll listeners: use IntersectionObserver or CSS scroll-driven animation (00-master.md section 4).',
   },
   {
     selector: "JSXAttribute[name.name='onScroll']",
@@ -48,14 +48,6 @@ const restrictedPaths = [
   { name: 'next/font/google', message: 'Use next/font/local (brief.md decision 13).' },
 ];
 
-const experienceOnlyPatterns = [
-  {
-    group: ['three', 'three/*', '@react-three/*', 'detect-gpu', 'lenis', 'lenis/*'],
-    message:
-      'WebGL and scroll-engine code lives in src/experience only (00-master.md section 4: no WebGL on content pages).',
-  },
-];
-
 // D-P6 (freeze decision 51): no `style` attribute in server-rendered public HTML, because the
 // public CSP has no 'unsafe-inline' for styles. react/forbid-dom-props 7.37.5 has no allow list,
 // only `disallowedFor`, so the rule names every HTML element (the HTML element names of the
@@ -91,15 +83,6 @@ export default defineConfig([
         },
       ],
       'no-restricted-syntax': ['error', ...bannedSyntax],
-      'no-restricted-imports': [
-        'error',
-        { paths: restrictedPaths, patterns: experienceOnlyPatterns },
-      ],
-    },
-  },
-  {
-    files: ['src/experience/**', 'tests/**', 'scripts/**'],
-    rules: {
       'no-restricted-imports': ['error', { paths: restrictedPaths }],
     },
   },

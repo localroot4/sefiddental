@@ -14,34 +14,20 @@ import vm from 'node:vm';
 /** The classes allowed to carry `:has()`, and only under `@media (scripting: none)`. */
 export const ALLOW = new Set([
   // SiteShell: an open modal locks the page scroll under 1024 px.
-  'noscript:max-lg:has-[dialog:modal:not(#intro)]:overflow-hidden',
+  'noscript:max-lg:has-[dialog:modal]:overflow-hidden',
   // StickyBar: hidden while a dialog is open.
   'noscript:[body:has(dialog[open])_&]:translate-y-[120%]',
   // MegaMenu: the caret turns while the panel is open.
   'noscript:group-has-[:popover-open]/mega:rotate-180',
   // Tiers: the checked card, its badge and the section CTA.
-  'noscript:has-[input:checked]:border-warm',
-  'noscript:has-[input:checked]:bg-warm-soft',
+  'noscript:has-[input:checked]:border-oak',
+  'noscript:has-[input:checked]:bg-surface',
   'noscript:group-has-[input:checked]/card:block',
   'noscript:group-has-[input:checked]/tiers:hidden',
   'noscript:group-has-[article:nth-of-type(1)_input:checked]/tiers:block',
   'noscript:group-has-[article:nth-of-type(2)_input:checked]/tiers:block',
   'noscript:group-has-[article:nth-of-type(3)_input:checked]/tiers:block',
   'noscript:group-has-[article:nth-of-type(4)_input:checked]/tiers:block',
-  // RestorationSection: the panel of the checked step.
-  'noscript:group-has-[label:nth-of-type(1)>input:checked]/tiers:grid',
-  'noscript:group-has-[label:nth-of-type(2)>input:checked]/tiers:grid',
-  'noscript:group-has-[label:nth-of-type(3)>input:checked]/tiers:grid',
-  'noscript:group-has-[label:nth-of-type(4)>input:checked]/tiers:grid',
-  // MolarStepper: the layer of the checked step.
-  'noscript:group-has-[label:nth-of-type(2)>input:checked]/tiers:opacity-0',
-  'noscript:group-has-[label:nth-of-type(2)>input:checked]/tiers:transform-[scale(.94)]',
-  'noscript:group-has-[label:nth-of-type(2)>input:checked]/tiers:opacity-100',
-  'noscript:group-has-[label:nth-of-type(2)>input:checked]/tiers:transform-none',
-  'noscript:group-has-[label:nth-of-type(3)>input:checked]/tiers:opacity-0',
-  'noscript:group-has-[label:nth-of-type(3)>input:checked]/tiers:transform-[scale(.94)]',
-  'noscript:group-has-[label:nth-of-type(3)>input:checked]/tiers:opacity-100',
-  'noscript:group-has-[label:nth-of-type(3)>input:checked]/tiers:transform-none',
 ]);
 
 /** `@media (scripting: none)`, alone or joined by `and`: matches only without JavaScript. */

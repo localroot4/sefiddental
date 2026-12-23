@@ -68,13 +68,7 @@ export default defineConfig({
     ],
     coverage: {
       provider: 'v8',
-      include: [
-        'src/lib',
-        'src/experience/core',
-        'src/experience/tier',
-        'src/experience/engine/timelineMath.ts',
-        'src/experience/scenes',
-      ],
+      include: ['src/lib', 'src/components/home/behaviors'],
       exclude: [
         '**/*.test.{ts,tsx}',
         // Server-only readers and the event counter run against a database: tests/int covers them.
@@ -83,7 +77,7 @@ export default defineConfig({
       ],
       thresholds: {
         'src/lib/**': { lines: 90, branches: 85, functions: 90 },
-        'src/experience/**': { lines: 80, branches: 75, functions: 80 },
+        'src/components/home/behaviors/**': { lines: 80, branches: 75, functions: 80 },
       },
     },
   },

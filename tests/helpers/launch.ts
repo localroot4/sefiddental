@@ -16,22 +16,3 @@ export function chromiumExecutable(): string | undefined {
 export function defaultLaunch(): LaunchOptions {
   return { executablePath: chromiumExecutable() };
 }
-
-/**
- * Software GPU (00-master.md section 6): WebGL on SwiftShader, as on a device whose GPU
- * is blocklisted. The two extra flags keep Chromium from refusing SwiftShader for WebGL.
- */
-export const SWIFTSHADER_ARGS: readonly string[] = [
-  '--use-angle=swiftshader',
-  '--enable-unsafe-swiftshader',
-  '--ignore-gpu-blocklist',
-];
-
-export function swiftShaderLaunch(): LaunchOptions {
-  return { ...defaultLaunch(), args: [...SWIFTSHADER_ARGS] };
-}
-
-/** No WebGL 2 context: the tier 0 path (no-webgl2 project). */
-export function noWebgl2Launch(): LaunchOptions {
-  return { ...defaultLaunch(), args: ['--disable-webgl2'] };
-}

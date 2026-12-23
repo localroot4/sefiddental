@@ -4,7 +4,7 @@
 //   zero violations of any impact, stricter than the phase's "zero serious or critical"; a
 //   disabled rule needs a reason here and in the audit. Every «incomplete» axe leaves (text over
 //   the hero photo) is judged on the screenshot's pixels. Plus the outline a screen reader reads,
-//   44 px targets at 390 px, no sideways scroll at 200 % zoom, and reduced motion as tier 0.
+//   44 px targets at 390 px, no sideways scroll at 200 % zoom, and reduced motion.
 // - T-KB: keyboard walkthroughs. Every Tab stop is in view, not under the sticky header or bar
 //   (2.4.11), and shows a focus indicator (2.4.7).
 import AxeBuilder from '@axe-core/playwright';
@@ -15,10 +15,8 @@ import { t } from '@/i18n/fa';
 
 import { WCAG22AA } from '../helpers/axe';
 import { formsHydrated } from '../helpers/booking';
-import { skipIntro } from '../helpers/intro';
 import { requireRoutes, type PendingRoute } from '../helpers/pending';
 import { MAINTENANCE_ORIGIN } from '../helpers/servers';
-import { needsWebgl2 } from '../helpers/webgl';
 
 const TEMPLATES: ReadonlyArray<{
   name: string;
@@ -59,17 +57,6 @@ const TEMPLATES: ReadonlyArray<{
   { name: 'emergency', url: encodeURI('/اورژانس'), status: 200 },
 ];
 
-/** The home page at each quality tier: tier 2 pins the scenes from 1024 px (data-pins). */
-const HOME_TIERS = [0, 1, 2] as const;
-/** axe scans tier 3 too: the forced tier mounts the canvas layer (phase 8 draws in it). */
-const HOME_SCAN_TIERS = [...HOME_TIERS, 3] as const;
-
-// Every test opens the page without the intro, except the one that walks through it.
-const INTRO_RUNNING = 'with the intro running';
-test.beforeEach(({ page }, testInfo) =>
-  testInfo.title.includes(INTRO_RUNNING) ? undefined : skipIntro(page),
-);
-
 const size = (testInfo: TestInfo) => testInfo.project.name.split('-')[0];
 
 async function openTemplate(page: Page, template: (typeof TEMPLATES)[number]): Promise<void> {
@@ -83,15 +70,9 @@ async function openTemplate(page: Page, template: (typeof TEMPLATES)[number]): P
   await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
 }
 
-/** Loads `/?tier=n` and waits for the engine where the tier runs one. */
-async function openHome(page: Page, tier: number): Promise<void> {
-  if (tier > 0) await needsWebgl2(page);
-  await page.goto(`/?tier=${tier}`);
+async function openHome(page: Page): Promise<void> {
+  await page.goto('/');
   await page.waitForLoadState('load');
-  await expect(page.locator('html')).toHaveAttribute('data-tier', String(tier));
-  if (tier > 0) {
-    await page.waitForFunction(() => performance.getEntriesByName('sefid:engine-init').length > 0);
-  }
   await hydrated(page);
 }
 
@@ -127,19 +108,12 @@ const luminance = (r: number, g: number, b: number) => {
 };
 
 async function pixelContrast(page: Page, target: Locator): Promise<Contrast> {
-  await target.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  // The journey's courier paints above the sections' boxes but never over a glyph or a control
-  // (its lanes): it is switched off for the capture, which reads the text element's whole box.
-  // The guard against occlusion is tests/e2e/home-courier-audit.spec.ts (T-CA1 to T-CA3). Only
-  // the courier: every other WebGL scene still draws (`html[data-courier-off]`, its DOM layer at
-  // opacity 0 and the WebGL courier's passes skipped).
-  const hidden = await page.evaluate(async () => {
-    document.documentElement.setAttribute('data-courier-off', '');
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const layer = document.querySelector('[data-courier-layer]');
-    return layer === null || getComputedStyle(layer).opacity === '0';
+  await target.evaluate((el) => {
+    // In a snap row the whole card comes in, as a swipe brings it: the row would snap back from a
+    // position that shows a part of it.
+    el.closest('.snap-row > *')?.scrollIntoView({ inline: 'center', behavior: 'instant' });
+    el.scrollIntoView({ block: 'center', behavior: 'instant' });
   });
-  expect(hidden, 'the courier is out of the capture').toBe(true);
   // The loaded images are decoded before the capture (an undecoded image paints nothing); a lazy
   // image that never loads would never settle its decode.
   await page.evaluate(() =>
@@ -186,6 +160,11 @@ async function pixelContrast(page: Page, target: Locator): Promise<Contrast> {
       node.style.setProperty('-webkit-text-fill-color', 'transparent', 'important');
       node.style.setProperty('text-decoration-color', 'transparent', 'important');
     }
+    // An ancestor's underline runs under this text too; it is not its background.
+    for (let up = el.parentElement; up; up = up.parentElement) {
+      up.dataset.kbStyle = up.style.cssText;
+      up.style.setProperty('text-decoration-color', 'transparent', 'important');
+    }
     return {
       color,
       clip: { x: left, y: top, width: right - left, height: bottom - top },
@@ -193,9 +172,10 @@ async function pixelContrast(page: Page, target: Locator): Promise<Contrast> {
       label: `${el.tagName.toLowerCase()} «${(el.textContent ?? '').trim().slice(0, 30)}»`,
     };
   });
+  expect(info.clip.width, `${info.label} is on the screen`).toBeGreaterThan(0);
   const shot = await page.screenshot({ clip: info.clip, animations: 'disabled' });
-  await target.evaluate((el) => {
-    for (const node of [el as HTMLElement, ...el.querySelectorAll<HTMLElement>('*')]) {
+  await page.evaluate(() => {
+    for (const node of document.querySelectorAll<HTMLElement>('[data-kb-style]')) {
       node.style.cssText = node.dataset.kbStyle ?? '';
       delete node.dataset.kbStyle;
     }
@@ -213,7 +193,6 @@ async function pixelContrast(page: Page, target: Locator): Promise<Contrast> {
     const back = luminance(br, bg, bb);
     worst = Math.min(worst, (Math.max(text, back) + 0.05) / (Math.min(text, back) + 0.05));
   }
-  await page.evaluate(() => document.documentElement.removeAttribute('data-courier-off'));
   return { label: info.label, ratio: worst, required: info.large ? 3 : 4.5 };
 }
 
@@ -224,12 +203,6 @@ async function pixelContrast(page: Page, target: Locator): Promise<Contrast> {
 async function expectAccessible(
   page: Page,
   options: {
-    /**
-     * Home at tiers 1 to 3: a block below or above the viewport may wait in its reveal's start
-     * state (faded); it is never seen so and reaches full opacity as it enters. Contrast on such a
-     * block is not judged; a faded block inside the viewport still fails.
-     */
-    offscreenReveals?: boolean;
     /** The QA gallery's photo-slot samples sit on placeholder art: their incomplete is not judged. */
     skipIncomplete?: boolean;
   } = {},
@@ -238,25 +211,6 @@ async function expectAccessible(
     .withTags([...WCAG22AA])
     .exclude('[data-dev-overlay]')
     .analyze();
-  if (options.offscreenReveals) {
-    for (const v of violations.filter((x) => x.id === 'color-contrast')) {
-      const hidden = await page.evaluate(
-        (selectors) =>
-          selectors.map((selector) => {
-            const el = document.querySelector(selector);
-            if (!el) return false;
-            const r = el.getBoundingClientRect();
-            let opacity = 1;
-            for (let e: Element | null = el; e; e = e.parentElement) {
-              opacity *= Number(getComputedStyle(e).opacity);
-            }
-            return (r.bottom <= 0 || r.top >= window.innerHeight) && opacity < 1;
-          }),
-        v.nodes.map((n) => n.target.join(' ')),
-      );
-      v.nodes = v.nodes.filter((_, i) => !hidden[i]);
-    }
-  }
   const summary = violations
     .filter((v) => v.nodes.length > 0)
     .map(
@@ -270,18 +224,6 @@ async function expectAccessible(
       if (rule.id !== 'color-contrast' || node.target.length !== 1) {
         unjudged.push(`${rule.id}: ${selector}`);
         continue;
-      }
-      // As for the violations above: a block outside the viewport waiting in its reveal's start
-      // state (a heading's rise clips it, reveal.ts) is never seen so; it is judged once in view.
-      if (options.offscreenReveals) {
-        const outside = await page
-          .locator(selector)
-          .evaluate((el) => {
-            const r = el.getBoundingClientRect();
-            return r.bottom <= 0 || r.top >= window.innerHeight;
-          })
-          .catch(() => false);
-        if (outside) continue;
       }
       const result = await pixelContrast(page, page.locator(selector));
       if (result.ratio < result.required) {
@@ -299,7 +241,7 @@ for (const template of TEMPLATES) {
   });
 }
 
-// The chosen state of the restoration tiers (freeze G13): one card warm, its CTA swapped in.
+// The chosen state of the restoration tiers (freeze G13): one card marked, its CTA swapped in.
 test('T-A11Y restoration with a tier chosen', async ({ page }) => {
   await page.goto(encodeURI('/خدمات/ترمیم-دندان'));
   await page.waitForLoadState('load');
@@ -307,64 +249,32 @@ test('T-A11Y restoration with a tier chosen', async ({ page }) => {
   await expectAccessible(page);
 });
 
-/**
- * Waits until the scroll reveals hold still: their tweens write inline opacity and transform on
- * GSAP's clock, which drops time when a frame runs long (lag smoothing). In CI run 100 mobile
- * WebKit still showed the booking card's 600 ms rise faded 800 ms after the scroll, so axe read
- * its submit button mid-fade. A reveal that never reaches rest in view still fails axe below.
- */
-async function revealsAtRest(page: Page): Promise<void> {
-  const styles = () =>
-    page.evaluate(() =>
-      [...document.querySelectorAll<HTMLElement>('main [style]')]
-        .map((el) => el.style.cssText)
-        .join('|'),
-    );
-  let last: string | null = null;
-  await expect
-    .poll(
-      async () => {
-        const now = await styles();
-        const still = now === last;
-        last = now;
-        return still;
-      },
-      { intervals: [600], timeout: 15_000 },
-    )
-    .toBe(true);
-}
+test('T-A11Y home at load and after a full scroll', async ({ page }) => {
+  test.setTimeout(90_000);
+  await openHome(page);
+  await expectAccessible(page);
+  // Down the page most of a viewport at a time, so every image and the sticky scene run.
+  const step = page.viewportSize()!.height * 0.8;
+  for (
+    let y = 0;
+    y < (await page.evaluate(() => document.documentElement.scrollHeight));
+    y += step
+  ) {
+    await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
+    await page.waitForTimeout(120);
+  }
+  await page.waitForTimeout(500);
+  await expectAccessible(page);
+});
 
-for (const tier of HOME_SCAN_TIERS) {
-  test(`T-A11Y home at ?tier=${tier}, at load and after a full scroll`, async ({ page }) => {
-    // Two scans of a page that the arch band (D5) made 1.2 screens longer. With the WebGL world
-    // (tiers 2 and 3) a tablet took 72 s and 90 s before the calmer reveals (560 ms, 2026-11-13;
-    // measured on 2 cores at 4d8d49d), then 90 s and 102 s after (CI run 151 timed out): its time, not
-    // its checks, grew.
-    test.setTimeout(tier >= 2 ? 150_000 : 90_000);
-    await openHome(page, tier);
-    await expectAccessible(page, { offscreenReveals: tier > 0 });
-    // Down the page most of a viewport at a time, so every reveal and pinned scene runs.
-    const height = await page.evaluate(() => document.documentElement.scrollHeight);
-    const step = page.viewportSize()!.height * 0.8;
-    for (let y = 0; y < height; y += step) {
-      await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
-      await page.waitForTimeout(120);
-    }
-    await page.waitForTimeout(800);
-    await revealsAtRest(page);
-    await expectAccessible(page, { offscreenReveals: tier > 0 });
-  });
-}
-
-// Phase 7 left the text over the hero photo checked by eye (axe «incomplete»). Measured here on
-// the pixels for the H1, the subtext and the call button, whatever axe decides about them.
-test('T-A11Y hero text contrast on the photo, measured on the pixels', async ({ page }) => {
-  await openHome(page, 0);
+// The hero's text and its button, measured on the pixels, whatever axe decides about them.
+test('T-A11Y hero text contrast, measured on the pixels', async ({ page }) => {
+  await openHome(page);
   const hero = page.locator('[data-scene="hero"]');
   const results = [
     await pixelContrast(page, hero.locator('#hero-h1')),
     await pixelContrast(page, hero.locator('#hero-sub')),
-    await pixelContrast(page, hero.getByRole('link', { name: t('call.label') })),
+    await pixelContrast(page, hero.getByRole('button', { name: t('booking.submit') })),
   ];
   test.info().annotations.push({
     type: 'hero contrast',
@@ -482,45 +392,40 @@ for (const template of TEMPLATES) {
   });
 }
 
-// Reduced motion equals tier 0: the same sections at the same heights, the same Tab order, no
-// intro, no pins, and nothing animating after a full scroll.
-test('T-A11Y reduced motion gives the tier-0 page', async ({ page }) => {
+// Reduced motion: the same sections and the same Tab order as with motion, and nothing animating
+// after a full scroll.
+test('T-A11Y reduced motion keeps every section and stop', async ({ page }) => {
   const shape = () =>
     page.evaluate(() => ({
       sections: [...document.querySelectorAll<HTMLElement>('[data-home-section]')].map(
-        (el) => `${el.dataset.homeSection} ${Math.round(el.getBoundingClientRect().height)}`,
+        (el) => el.dataset.homeSection,
       ),
       tabbable: [...document.querySelectorAll<HTMLElement>('a[href], button, input, summary')]
         .filter((el) => el.tabIndex >= 0 && el.checkVisibility({ visibilityProperty: true }))
         .map((el) => (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 20)),
     }));
-  await openHome(page, 0);
-  const tier0 = await shape();
+  await openHome(page);
+  const moving = await shape();
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await page.waitForLoadState('load');
-  const html = page.locator('html');
-  await expect(html).toHaveAttribute('data-tier', '0');
-  await expect(html).toHaveAttribute('data-tier-reason', 'reduced-motion');
-  expect(await html.getAttribute('data-pins')).toBeNull();
-  await expect(page.locator('#intro')).toHaveCount(0);
   await hydrated(page);
-  expect(await shape()).toEqual(tier0);
+  expect(await shape()).toEqual(moving);
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < height; y += 600) {
     await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
     await page.waitForTimeout(60);
   }
   await page.waitForTimeout(500);
-  const moving = await page.evaluate(() => ({
+  const active = await page.evaluate(() => ({
     running: document
       .getAnimations()
       .filter((a) => a.playState === 'running')
       .map((a) => String((a.effect as KeyframeEffect | null)?.target?.className ?? '?')),
     inline: document.querySelectorAll('main [style*="transform"], main [style*="opacity"]').length,
   }));
-  expect(moving).toEqual({ running: [], inline: 0 });
+  expect(active).toEqual({ running: [], inline: 0 });
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -717,89 +622,15 @@ for (const template of TEMPLATES.filter((tpl) => tpl.name !== 'home')) {
   });
 }
 
-// Home at each tier: the hero card, the services row or pinned track, the restoration chips and
-// their CTA, the slider, the FAQ and the booking block, each stop in view with its ring.
-for (const tier of HOME_TIERS) {
-  test(`T-KB walk home at ?tier=${tier} (tier 2 pins the scenes from 1024 px)`, async ({
-    page,
-  }) => {
-    // The same stops as tier 0, but each frame draws the courier: in WebKit on the CI runner
-    // (software rendering) a stop took about 0.6 s, the whole walk over 30 s (tier 0: 15-17 s;
-    // run 124).
-    test.slow(tier > 0);
-    await openHome(page, tier);
-    const labels = await tabWalk(page);
-    // The hero card's phone field comes before the first scene.
-    const phone = labels.findIndex((label) => label.startsWith('input[tel]'));
-    expect(phone).toBeGreaterThan(0);
-    expect(phone).toBeLessThan(15);
-  });
-}
-
-test(`T-KB home ${INTRO_RUNNING}: the Tab that ends it starts the walk at the skip link`, async ({
-  page,
-}) => {
-  await page.goto('/');
-  await expect(page.locator('html')).toHaveAttribute('data-intro', 'playing');
-  await page.keyboard.press('Tab');
-  await expect(page.locator('#intro')).toHaveCount(0);
-  await expect(page.locator('a.skip-link')).toBeFocused();
-  await seenBefore(page);
-  const labels = await tabWalk(page, { max: 20 });
-  expect(labels.some((label) => label.startsWith('input[tel]'))).toBe(true);
-});
-
-/** Tab from «همهٔ خدمات», the last stop of scene 3, three times into scene 4. */
-async function restorationStops(page: Page): Promise<string[]> {
-  await page.locator('[data-scene="services"] a').last().focus();
-  await settled(page);
-  const stops: string[] = [];
-  for (let i = 0; i < 3; i += 1) {
-    await page.keyboard.press('Tab');
-    await settled(page);
-    stops.push(
-      await page.evaluate(() => {
-        const el = document.activeElement;
-        if (el instanceof HTMLInputElement) return `chip ${el.name}`;
-        const href = decodeURI(el?.getAttribute('href') ?? '').replace(/^[^?#]*/, '');
-        return `${el?.textContent?.trim()} ${href}`;
-      }),
-    );
-  }
-  return stops;
-}
-
-test('T-KB restoration: the chips, the shown panel CTA with the chosen tier, then the comparison', async ({
-  page,
-}) => {
-  for (const tier of HOME_TIERS) {
-    await openHome(page, tier);
-    const stops = await restorationStops(page);
-    expect(stops[0], `tier ${tier}`).toBe('chip home-tier');
-    expect(stops[1], `tier ${tier}`).toMatch(new RegExp(`^${t('home.book')} \\?service=`));
-    expect(stops[2], `tier ${tier}`).toBe(`${t('home.restoration.compare')} #سطح-ترمیم`);
-    // Back to the chips; an arrow key chooses, and the next Tab is the chosen panel's CTA.
-    await page.keyboard.press('Shift+Tab');
-    await settled(page);
-    await page.keyboard.press('Shift+Tab');
-    await settled(page);
-    // An arrow key that points into the group: WebKit does not wrap at its ends, Chromium does
-    // (CI run 95: ArrowDown on the last chip chose nothing in WebKit).
-    const first = await page.evaluate(
-      () => document.activeElement === document.querySelector('input[name="home-tier"]'),
-    );
-    await page.keyboard.press(first ? 'ArrowDown' : 'ArrowUp');
-    await settled(page);
-    const chosen = await page.evaluate(
-      () => document.querySelector<HTMLInputElement>('input[name="home-tier"]:checked')?.value,
-    );
-    expect(chosen, `tier ${tier}`).toBeTruthy();
-    await page.keyboard.press('Tab');
-    await settled(page);
-    const cta = page.locator(':focus');
-    await expect(cta).toHaveAttribute('href', new RegExp(`tier=${chosen}`));
-    await expect(cta).toBeInViewport();
-  }
+// Home: the hero form, the service index, the levels, the photo row, the FAQ and the booking block,
+// each stop in view with its ring.
+test('T-KB walk home', async ({ page }) => {
+  await openHome(page);
+  const labels = await tabWalk(page);
+  // The hero form's phone field comes before the first section.
+  const phone = labels.findIndex((label) => label.startsWith('input[tel]'));
+  expect(phone).toBeGreaterThan(0);
+  expect(phone).toBeLessThan(15);
 });
 
 /** The chrome's «رزرو نوبت»: the header pill from 1024 px, the sticky bar under it. */
@@ -857,7 +688,8 @@ test('T-KB navigation: the drawer under 1024 px or the services menu, every item
 test('T-KB the before and after slider: Home, End, arrows that move the divider their way, the value read', async ({
   page,
 }) => {
-  await openHome(page, 0);
+  await page.goto('/qa/components');
+  await page.waitForLoadState('load');
   const slider = page.getByRole('slider', { name: 'مقایسهٔ قبل و بعد' });
   await slider.focus();
   await page.keyboard.press('Home');
@@ -881,7 +713,7 @@ test('T-KB the before and after slider: Home, End, arrows that move the divider 
 test('T-KB the FAQ: Enter and Space open and close a question; its link follows in the Tab order', async ({
   page,
 }) => {
-  await openHome(page, 0);
+  await openHome(page);
   const urgent = page
     .locator('[data-home-section="faq"] details')
     .filter({ hasText: t('urgent.label') });

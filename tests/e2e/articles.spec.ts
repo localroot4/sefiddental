@@ -81,7 +81,7 @@ test('T-AR1 hub: H1, featured on page 1, category chips, 12 cards, self-canonica
   await expect(featured).toHaveCount(1);
   await expect(featured.locator('img:not([aria-hidden])')).toHaveAttribute('loading', 'eager');
   // 12 a page (H3): the featured card and 11 more.
-  await expect(list.locator('article')).toHaveCount(12);
+  await expect(list.locator('[data-featured], li:has(h3)')).toHaveCount(12);
   await expect(list.locator('img[loading="eager"]')).toHaveCount(1);
   const chips = page.getByRole('navigation', { name: 'دسته‌های مقاله' });
   await expect(chips.getByRole('link', { name: 'همه' })).toHaveAttribute('aria-current', 'page');
@@ -174,7 +174,8 @@ test('T-AR3 post: breadcrumb, eager cover, Jalali dates, TOC, FAQ, sources, peop
   expect(article?.author).toMatchObject({ name: 'دکتر نمونهٔ آزمایشی' });
   const reading = page.locator('[data-section="reading"]');
   await expect(reading.getByRole('heading', { level: 2, name: 'پرسش‌های پرتکرار' })).toBeVisible();
-  await expect(reading.locator('details')).toHaveCount(2);
+  // Two questions and the closed list of sources.
+  await expect(reading.locator('details')).toHaveCount(3);
   await expect(reading.getByRole('heading', { level: 2, name: 'منابع' })).toBeVisible();
   // Author and reviewer boxes (H23): the sample dentist both times, the review date in Jalali.
   await expect(reading.getByRole('link', { name: 'دکتر نمونهٔ آزمایشی' })).toHaveCount(2);
@@ -197,7 +198,7 @@ test('T-AR3 post: breadcrumb, eager cover, Jalali dates, TOC, FAQ, sources, peop
     0,
   );
   // H24: two related posts, each a live page.
-  const related = page.locator('[data-section="related"] article a');
+  const related = page.locator('[data-section="related"] li a');
   await expect(related).toHaveCount(2);
   for (const href of await related.evaluateAll((links) =>
     links.map((a) => a.getAttribute('href') ?? ''),

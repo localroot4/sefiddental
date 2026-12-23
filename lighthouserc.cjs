@@ -3,7 +3,7 @@
 //
 // Content budgets run on /qa/not-found (the 404 template rendered with HTTP 200, because
 // Lighthouse aborts on a 404 document, freeze decision 3; the route exists only while the server
-// runs with QA_ROUTES=1), the restoration service page, pricing and home at tier 0 (phase 4
+// runs with QA_ROUTES=1), the restoration service page, pricing and home (phase 4
 // freeze F11). The dentist profile and the articles are not measured: none publishes at launch
 // (a published reviewer dentist is a prerequisite, docs/content/gaps.md 2 and 42); they join the
 // list with the first one. scripts/lhci.mjs runs this file twice: light, then LHCI_THEME=dark.
@@ -96,8 +96,7 @@ module.exports = {
         `${pageOrigin}${PRICING}`,
         `${pageOrigin}${BOOKING}`,
         `${pageOrigin}${EMERGENCY}`,
-        `${pageOrigin}/?tier=0`,
-        `${pageOrigin}/?tier=1`,
+        `${pageOrigin}/`,
       ],
       // 5 runs: simulated LCP on the 404 template spreads up to 0.8 s between runs on the
       // container (1359-2121 ms) and more on a shared CI runner. Lighthouse counts every script
@@ -148,31 +147,12 @@ module.exports = {
           },
         })),
         {
-          matchingUrlPattern: '/\\?tier=0',
+          // Anchored on the port: `/` alone would match every URL.
+          matchingUrlPattern: ':\\d+/$',
           assertions: {
             ...contentAssertions,
-            // Home ships the experience scaffold and two booking islands: the home interim limit.
-            'resource-summary:script:size': ['error', { maxNumericValue: scriptLimit('home') }],
-          },
-        },
-        {
-          matchingUrlPattern: '/\\?tier=1',
-          assertions: {
-            // The real home of phase 7 (docs/reports/phase-07.md section 5): the score on the
-            // median, LCP on the best of 5 like the content pages (the tier 1 spread is
-            // 2262 to 2653 ms on the measurement host, so a median gate flakes on CI), and the
-            // total JS with the engine chunk that loads after `load` (limits.json deferredKiB).
             'categories:performance': ['error', { minScore: 0.9, ...median }],
-            'largest-contentful-paint': [
-              'error',
-              { maxNumericValue: 2500, aggregationMethod: 'optimistic' },
-            ],
-            'resource-summary:script:size': [
-              'error',
-              { maxNumericValue: scriptLimit('home') + limits.classes.home.deferredKiB * KiB },
-            ],
-            'cumulative-layout-shift': ['error', { maxNumericValue: 0.05, ...median }],
-            'resource-summary:third-party:count': ['error', { maxNumericValue: 0 }],
+            'resource-summary:script:size': ['error', { maxNumericValue: scriptLimit('home') }],
           },
         },
       ],

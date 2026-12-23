@@ -63,16 +63,14 @@ const growMain = (page: Page) =>
 const insideDialog = (page: Page, id: string) =>
   page.evaluate((dialogId) => Boolean(document.activeElement?.closest(`#${dialogId}`)), id);
 
-test('T-NV1 the desktop bar is one line of at most 72 px from 1024 px', async ({
-  page,
-}, testInfo) => {
+test('T-NV1 the desktop bar is one line of 76 px from 1024 px', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-light', 'viewport rows run in desktop-light');
   for (const width of [1024, 1279, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(PAGE);
     const header = page.getByRole('banner');
     const bar = (await header.boundingBox())!;
-    expect(bar.height, `${width}`).toBe(72);
+    expect(bar.height, `${width}`).toBe(76);
     // Every visible control sits inside the bar, on one row (one vertical center).
     const centers = await header.locator('a:visible, button:visible').evaluateAll((els) =>
       els.map((el) => {
@@ -169,8 +167,6 @@ test('T-NV3 the drawer traps Tab, closes with Esc and returns focus to the menu 
   await expect(drawer.getByRole('button', { name: t('nav.menuClose') })).toBeFocused();
   await expect(open).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('[data-sticky-bar]')).not.toBeInViewport();
-  // Theme toggle in the drawer foot (none in the phone header).
-  await expect(drawer.getByRole('button', { name: t('theme.toggle') })).toBeVisible();
 
   for (let i = 0; i < 40; i++) {
     await page.keyboard.press('Tab');
@@ -224,7 +220,7 @@ test('T-NV4 the sticky bar never covers content at 390x844', async ({ page }, te
   await page.goto(PAGE);
   const bar = page.locator('[data-sticky-bar]');
   await expect(bar).toBeInViewport();
-  expect((await bar.boundingBox())!.height).toBe(64);
+  expect((await bar.boundingBox())!.height).toBe(72);
   // The last element of main, brought to the bottom edge, ends above the bar's top.
   const lastOfMain = await page.evaluate(() => {
     let el = document.querySelector('main') as Element;
@@ -232,7 +228,7 @@ test('T-NV4 the sticky bar never covers content at 390x844', async ({ page }, te
     el.scrollIntoView({ block: 'end' });
     return el.getBoundingClientRect().bottom;
   });
-  expect(lastOfMain).toBeLessThanOrEqual(844 - 64);
+  expect(lastOfMain).toBeLessThanOrEqual(844 - 72);
   // At the end of the page the last footer line also ends above it, hidden bar or not.
   const lastOfPage = await page.evaluate(() => {
     window.scrollTo(0, document.documentElement.scrollHeight);
@@ -240,7 +236,7 @@ test('T-NV4 the sticky bar never covers content at 390x844', async ({ page }, te
     while (el.lastElementChild) el = el.lastElementChild;
     return el.getBoundingClientRect().bottom;
   });
-  expect(lastOfPage).toBeLessThanOrEqual(844 - 64);
+  expect(lastOfPage).toBeLessThanOrEqual(844 - 72);
   // The footer contact block is in view down here: the bar has stepped aside and is inert.
   await expect(bar).toHaveAttribute('data-hidden', '');
   expect(await bar.evaluate((el) => (el as HTMLElement).inert)).toBe(true);

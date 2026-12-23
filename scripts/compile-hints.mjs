@@ -1,12 +1,10 @@
 // V8 explicit compile hints (Chromium 136+). With the magic comment first, V8 compiles every
 // function of the file on a background thread while the chunk streams in, instead of lazily on
 // the main thread when Turbopack instantiates the modules. Hinted:
-// - the bootstrap chunks, `rootMainFiles` of .next/build-manifest.json (Next's entry, react-dom,
+//   the bootstrap chunks, `rootMainFiles` of .next/build-manifest.json (Next's entry, react-dom,
 //   the router, the Turbopack runtime): every page instantiates them in its bootstrap long task.
 //   Not the pages' own entry chunks: on a 2-core machine the background compile of all initial
-//   chunks (650 KB) competed with the main thread and the tier 0 gain vanished;
-// - the scroll engine's gsap chunks (gsap core, ScrollTrigger: the engine evaluation after `load`,
-//   tier 1, 20 to 30 ms/run less), found by check:bundle B3's markers.
+//   chunks (650 KB) competed with the main thread and the gain vanished.
 // Runs as `postbuild`, after `next build` and before anything copies .next/static:
 //   node scripts/compile-hints.mjs
 // It edits build output after Next wrote it: Subresource Integrity (`experimental.sri`) would
@@ -18,12 +16,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const HINT = '//# allFunctionsCalledOnLoad\n';
 
-/** A gsap core or ScrollTrigger chunk (check:bundle B3's markers). */
-export const isGsap = (source) => source.includes('_gsap') || source.includes('ScrollTrigger');
-
 /** The chunk with the hint first; null for a chunk to leave as it is or one already hinted. */
 export function withHint(source, bootstrap) {
-  if (source.startsWith(HINT) || !(bootstrap || isGsap(source))) return null;
+  if (source.startsWith(HINT) || !bootstrap) return null;
   return HINT + source;
 }
 
@@ -49,13 +44,11 @@ export function hintChunks(next) {
   const dir = path.join(next, 'static', 'chunks');
   const hinted = [];
   let found = 0;
-  let gsap = 0;
   for (const name of readdirSync(dir, { recursive: true })) {
     if (!name.endsWith('.js')) continue;
     const file = path.join(dir, name);
     const source = readFileSync(file, 'utf8');
     if (bootstrap.has(file)) found += 1;
-    else if (isGsap(source)) gsap += 1;
     const hintedSource = withHint(source, bootstrap.has(file));
     if (hintedSource === null) continue;
     writeFileSync(file, hintedSource);
@@ -66,8 +59,6 @@ export function hintChunks(next) {
       `compile-hints: ${bootstrap.size - found} of the ${bootstrap.size} rootMainFiles chunks are not in ${dir}`,
     );
   }
-  // gsap renaming its markers would drop the engine hints (and check:bundle B3) without a word.
-  if (gsap === 0) throw new Error(`compile-hints: no gsap chunk (_gsap, ScrollTrigger) in ${dir}`);
   return hinted;
 }
 

@@ -4,11 +4,10 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { t } from '@/i18n/fa';
 
-import { skipIntro } from '../helpers/intro';
 import { effectiveTheme, projectTheme, setThemeChoice, type Theme } from '../helpers/theme';
 
 // --color-surface of design/tokens.css per theme (the layout's theme-color uses the same pair).
-const SURFACE: Record<Theme, string> = { light: '#f7f8f7', dark: '#071a2b' };
+const SURFACE: Record<Theme, string> = { light: '#f5f8f7', dark: '#071a22' };
 
 interface FirstFrame {
   dataTheme: string | null;
@@ -34,8 +33,6 @@ async function recordFirstFrame(page: Page): Promise<() => Promise<FirstFrame>> 
 }
 
 const opposite = (theme: Theme): Theme => (theme === 'dark' ? 'light' : 'dark');
-
-test.beforeEach(({ page }) => skipIntro(page));
 
 test('T-TH1 without a stored choice the first frame follows the system preference', async ({
   page,
@@ -65,9 +62,6 @@ test('T-TH3 the toggle switches the theme and the choice survives a reload witho
   const system = projectTheme(testInfo);
   const firstFrame = await recordFirstFrame(page);
   await page.goto('/qa/not-found');
-  // Below 1024 px the toggle lives in the drawer.
-  if ((page.viewportSize()?.width ?? 0) < 1024)
-    await page.getByRole('button', { name: t('nav.menuOpen') }).click();
   const toggle = page.getByRole('button', { name: t('theme.toggle') });
   await expect(toggle).toHaveAttribute('aria-pressed', String(system === 'dark'));
   await toggle.click();

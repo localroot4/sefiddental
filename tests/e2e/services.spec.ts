@@ -19,6 +19,7 @@ const SERVICE_ORDER = [
   'facts',
   'tiers',
   'about',
+  'notes',
   'steps',
   'cases',
   'dentists',
@@ -97,8 +98,8 @@ test('T-SV1 the hub lists every published category and service, with breadcrumbs
   await expectCanonical(page, HUB);
   const links = new Set(await linkPaths(page, 'main'));
   for (const path of published) expect(links, path).toContain(path);
-  // Five groups in the bento: the three category pages and the two standalone services.
-  await expect(page.locator('[data-section="groups"] article')).toHaveCount(5);
+  // Five groups in the row: the three category pages and the two standalone services.
+  await expect(page.locator('[data-section="groups"] li')).toHaveCount(5);
   expect(await crumbs(page)).toEqual(['خانه', 'خدمات']);
 
   const nodes = await jsonLd(page);
@@ -113,7 +114,7 @@ test('T-SV2 each category page lists its services as the hub groups them', async
 }, testInfo) => {
   only(testInfo, 'desktop-light');
   await open(page, HUB);
-  const categories = await page.locator('[data-section="groups"] article a').evaluateAll((links) =>
+  const categories = await page.locator('[data-section="groups"] li a').evaluateAll((links) =>
     links.map((a) => ({
       title: (a.textContent ?? '').trim(),
       path: decodeURI(new URL((a as HTMLAnchorElement).href).pathname),
@@ -169,8 +170,8 @@ test('T-SV3 the restoration page renders every T-service section in order, the t
   const tiers = page.locator(`[id="${TIERS_ANCHOR}"]`);
   await expect(tiers.locator('article')).toHaveCount(3);
   await expect(tiers.locator('article h3')).toHaveText(['معمولی', 'VIP', 'CIP']);
-  // Static comparison: no preselected (warm) tier, one «رزرو نوبت» for the section (freeze F24).
-  await expect(tiers.locator('article.bg-warm-soft')).toHaveCount(0);
+  // Static comparison: no preselected tier, one «رزرو نوبت» for the section (freeze F24).
+  await expect(tiers.locator('article.border-oak')).toHaveCount(0);
   const book = tiers.getByRole('link', { name: 'رزرو نوبت' });
   await expect(book).toHaveCount(1);
   await expect(book).toHaveAttribute('href', /\?service=restoration$/);

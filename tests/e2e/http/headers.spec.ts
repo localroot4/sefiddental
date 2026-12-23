@@ -6,7 +6,6 @@
 // docs/deploy.md has the reverse proxy set the static set on every response.
 import { expect, test, type APIResponse } from '@playwright/test';
 
-import { INTRO_SCRIPT, INTRO_SCRIPT_SHA256 } from '@/lib/intro/introScript';
 import { ADMIN_ROUTE, PAGE_PATHS } from '@/lib/paths';
 
 import { requireRoutes } from '../../helpers/pending';
@@ -71,13 +70,6 @@ test('T-HD1 public HTML (home, 404 template, unknown path): static set and a str
     const nonce = expectPublicCsp(response, path);
     const html = await response.text();
     expectScriptsCarryNonce(html, nonce, path);
-    if (path === '/') {
-      // The inline intro script (phase 7) rides on the nonce and on its hash in script-src.
-      expect(html).toContain(`>${INTRO_SCRIPT}</script>`);
-      expect(response.headers()['content-security-policy']).toContain(
-        `'sha256-${INTRO_SCRIPT_SHA256}'`,
-      );
-    }
   }
 });
 
@@ -100,11 +92,10 @@ test('T-HD3 public pages load without a single CSP violation', async ({ page }) 
       report(`${e.violatedDirective} ${e.blockedURI} ${e.sourceFile}:${e.lineNumber}`);
     });
   });
-  // The first home load plays the intro (fresh context); `/?tier=2` at 1440 px pins the scenes.
-  for (const path of ['/', '/qa/not-found', '/?debug=1&tier=1', '/?tier=2', '/qa/components']) {
+  for (const path of ['/', '/qa/not-found', '/qa/components']) {
     await page.goto(path);
     await page.waitForLoadState('load');
-    // The canvas chunk and the overlay load after `load`; give them time to run.
+    // The frame sequences load after `load`; give them time to run.
     await page.waitForTimeout(1500);
   }
   expect(violations).toEqual([]);

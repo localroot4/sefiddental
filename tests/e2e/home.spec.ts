@@ -1,12 +1,11 @@
-// Home (phase 4 deliverable 3 and its acceptance criteria): the ten T-home sections in order,
-// the layout-family rule, hero B fit and LCP per width, the single scoped image preload, no
+// Home (phase 4 deliverable 3 and its acceptance criteria): the T-home sections in order,
+// the layout-family rule, the hero's fit and LCP per width, the one image preload, no
 // layout shift when the form session arrives or the hero card shows success, and the booking
 // form's validation and send. Rows that do not depend on the theme run in one project only.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
-import { showHeroBand } from '../helpers/heroBand';
-import { skipIntro } from '../helpers/intro';
+import { recordBeacons } from '../helpers/booking';
 
 const SECTIONS = [
   'hero',
@@ -15,6 +14,7 @@ const SECTIONS = [
   'restoration',
   'workflow',
   'compare',
+  'clinic',
   'dentists',
   'voices',
   'journey',
@@ -77,26 +77,11 @@ const acceptBookings = (page: Page) => answerBookings(page, { status: 200, json:
 
 /** axe with every rule, best practices included (landmark-unique is not a WCAG-tagged rule). */
 async function expectNoAxeViolations(page: Page): Promise<void> {
-  // A jump to the booking block plays the journey's reveal (320 ms, staggered): axe must never
-  // read a step mid-fade. Settled = no inline style written for 300 ms.
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) => {
-        const done = (): void => {
-          observer.disconnect();
-          resolve();
-        };
-        let timer = setTimeout(done, 300);
-        const observer = new MutationObserver(() => {
-          clearTimeout(timer);
-          timer = setTimeout(done, 300);
-        });
-        observer.observe(document.documentElement, {
-          subtree: true,
-          attributes: true,
-          attributeFilter: ['style'],
-        });
-      }),
+  // The entrances are tied to the scroll: axe reads the page once every running one rests.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every((a) => a.playState !== 'running' || a.timeline !== document.timeline),
   );
   const { violations } = await new AxeBuilder({ page }).exclude('[data-dev-overlay]').analyze();
   const summary = violations.map(
@@ -133,9 +118,7 @@ async function recordShifts(page: Page): Promise<void> {
   });
 }
 
-test.beforeEach(({ page }) => skipIntro(page));
-
-test('T-HOME1 the ten T-home sections in reading order, at least five families, none twice', async ({
+test('T-HOME1 the T-home sections in reading order, at least five families, none twice', async ({
   page,
 }, testInfo) => {
   only(testInfo, 'desktop-light');
@@ -154,7 +137,7 @@ test('T-HOME1 the ten T-home sections in reading order, at least five families, 
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
 });
 
-test('T-HOME2 at 390x844 the header, the scrim and the whole card sit above the sticky bar', async ({
+test('T-HOME2 at 390x844 the header, the headline and the whole form sit above the sticky bar', async ({
   page,
 }, testInfo) => {
   only(testInfo, 'phone-light', 'phone-dark');
@@ -172,40 +155,38 @@ test('T-HOME2 at 390x844 the header, the scrim and the whole card sit above the 
   expect((await page.locator('#hero-h1').boundingBox())?.y ?? -1).toBeGreaterThan(0);
 });
 
-test('T-HOME3 the 4:5 photo band starts below the first screen on phones', async ({
+test('T-HOME3 the tooth stands under the form on phones and beside it from 744 px', async ({
   page,
 }, testInfo) => {
-  only(testInfo, 'phone-light');
-  await showHeroBand(page);
-  for (const [width, height] of [
-    [390, 844],
-    [430, 932],
-    [440, 956],
+  only(testInfo, 'desktop-light');
+  for (const [width, height, beside] of [
+    [390, 844, false],
+    [430, 932, false],
+    [744, 1133, true],
+    [1440, 900, true],
   ] as const) {
     await page.setViewportSize({ width, height });
     await page.goto('/');
     await ready(page);
-    const top = await page
-      .locator('[data-home-section="hero"] picture')
-      .evaluate((el) => el.parentElement!.getBoundingClientRect().top);
-    expect(top, `${width}x${height}`).toBeGreaterThanOrEqual(height - 1);
+    const tooth = (await page.locator('[data-niche-spin]').boundingBox())!;
+    const card = (await page.locator('#bk-hero').boundingBox())!;
+    if (beside) expect(tooth.x + tooth.width, `${width}`).toBeLessThanOrEqual(card.x);
+    else expect(tooth.y, `${width}`).toBeGreaterThanOrEqual(card.y + card.height);
   }
 });
 
-test('T-HOME4 LCP: a scrim text element under 744 px, the hero photo from 744 px', async ({
+test('T-HOME4 LCP: an element of the hero at every width, the tooth on desktop', async ({
   page,
 }, testInfo) => {
   only(testInfo, 'desktop-light');
-  const cases = [
-    [390, 844, 'text'],
-    [430, 932, 'text'],
-    [440, 956, 'text'],
-    [744, 1133, 'img'],
-    [820, 1180, 'img'],
-    [1024, 768, 'img'],
-    [1440, 900, 'img'],
-  ] as const;
-  for (const [width, height, kind] of cases) {
+  for (const [width, height] of [
+    [390, 844],
+    [430, 932],
+    [744, 1133],
+    [820, 1180],
+    [1024, 768],
+    [1440, 900],
+  ] as const) {
     await page.setViewportSize({ width, height });
     await page.goto('/');
     await ready(page);
@@ -213,12 +194,11 @@ test('T-HOME4 LCP: a scrim text element under 744 px, the hero photo from 744 px
     const element = await lcp(page);
     const at = `${width}x${height}: ${element.what}`;
     expect(element.hero, at).toBe(true);
-    if (kind === 'img') expect(element.tag, at).toBe('IMG');
-    else expect(['hero-h1', 'hero-sub'], at).toContain(element.id);
+    if (width >= 1440) expect(element.tag, at).toBe('IMG');
   }
 });
 
-test('T-HOME5 one image preload, scoped to 744 px with high priority; the img is eager and normal', async ({
+test('T-HOME5 one image preload, the hero still the page shows, at high priority', async ({
   request,
   page,
 }, testInfo) => {
@@ -227,19 +207,18 @@ test('T-HOME5 one image preload, scoped to 744 px with high priority; the img is
   const head = html.slice(0, html.indexOf('</head>'));
   const preloads = head.match(/<link[^>]*rel="preload"[^>]*as="image"[^>]*>/g) ?? [];
   expect(preloads).toHaveLength(1);
-  expect(preloads[0]).toContain('media="(min-width: 744px)"');
   expect(preloads[0]).toMatch(/fetchpriority="high"/i);
-  expect(html.match(/as="image"/g)).toHaveLength(1);
   await page.goto('/');
-  const img = page.locator('[data-home-section="hero"] picture img');
-  await expect(img).not.toHaveAttribute('loading', 'lazy');
-  await expect(img).not.toHaveAttribute('fetchpriority', 'high');
-  const wide = await page
-    .locator('[data-home-section="hero"] source[media="(min-width: 744px)"][type="image/avif"]')
-    .getAttribute('srcset');
-  expect(
-    await page.locator('head link[rel="preload"][as="image"]').getAttribute('imagesrcset'),
-  ).toBe(wide);
+  await ready(page);
+  await expect(page.locator('[data-niche-spin] img')).not.toHaveAttribute('loading', 'lazy');
+  // The preload and the picture ask for the same file, so it is fetched once.
+  const stills = await page.evaluate(() =>
+    performance
+      .getEntriesByType('resource')
+      .map((entry) => new URL(entry.name).pathname)
+      .filter((path) => path.startsWith('/niche/hero')),
+  );
+  expect(stills).toHaveLength(1);
 });
 
 test('T-HOME6 the home HTML holds no token, timestamp or hours sentence', async ({
@@ -315,16 +294,8 @@ test('T-HOME8 the booking form validates on submit and on blur with the conversi
   await expect(error).toHaveCount(0);
   // The full form in scene 10: the note's limit.
   const block = page.locator('#bk-block');
-  // A browser without WebGL 2 relatches from tier 1 to 0 when its probe answers, and the tier 1
-  // engine's teardown can move the page between press and release (CI runs 135 and 136: the
-  // summary took focus, the <details> stayed shut). Press again only while it is still shut; a
-  // <details> that never opens still fails here.
   const note = block.getByLabel('توضیح (اختیاری)');
-  await expect(async () => {
-    if (!(await block.locator('details').evaluate((d) => (d as HTMLDetailsElement).open)))
-      await block.getByText('توضیح بیشتر').click();
-    await expect(note).toBeVisible({ timeout: 1000 });
-  }).toPass({ timeout: 10_000 });
+  await block.getByText('توضیح بیشتر').click();
   await note.fill('ا'.repeat(501));
   await block.getByLabel('شمارهٔ موبایل').fill('09123456789');
   await block.getByRole('button', { name: 'ثبت درخواست' }).click();
@@ -394,7 +365,7 @@ test('T-HOME11 no horizontal scroll from 320 px', async ({ page }, testInfo) => 
   }
 });
 
-test('T-HOME12 a tier step carries its tier and service into the scene 10 form', async ({
+test('T-HOME12 a level link carries its tier and service into the booking form', async ({
   page,
 }, testInfo) => {
   only(testInfo, 'desktop-light', 'phone-light');
@@ -402,21 +373,13 @@ test('T-HOME12 a tier step carries its tier and service into the scene 10 form',
   await ready(page);
   const section = page.locator('[data-home-section="restoration"]');
   const form = page.locator('[data-booking-form="block"] form');
-  // No preselected tier (F24): the one visible «رزرو نوبت» carries the service only.
-  await expect(section.getByRole('radio', { checked: true })).toHaveCount(0);
-  const plain = section.getByRole('link', { name: 'رزرو نوبت', exact: true });
-  await expect(plain).toHaveCount(1);
-  expect(decodeURI((await plain.getAttribute('href')) ?? '')).toBe(
-    '/رزرو-نوبت?service=restoration',
-  );
-  await plain.click();
+  // No level is chosen for the visitor (F24).
   await expect(form.locator('input[name="tier"]')).toHaveValue('');
-  await expect(form.locator('input[name="service_key"]')).toHaveValue('restoration');
-  await section.getByRole('radio', { name: 'VIP' }).check();
-  const cta = section.locator('[data-tier-panel="vip"]').getByRole('link', { name: 'رزرو نوبت' });
-  await expect(cta).toBeVisible();
-  await expect(plain).toHaveCount(1);
-  await cta.click();
+  const vip = section.locator('a[data-tier="vip"]');
+  expect(decodeURI((await vip.getAttribute('href')) ?? '')).toBe(
+    '/رزرو-نوبت?service=restoration&tier=vip',
+  );
+  await vip.click();
   await expect(form.locator('input[name="tier"]')).toHaveValue('vip');
   await expect(form.locator('input[name="service_key"]')).toHaveValue('restoration');
   await expect(page).toHaveURL(/\/$/);
@@ -461,19 +424,17 @@ test('T-HOME14 a booking handler that answered is never posted twice; the failur
   await expectNoAxeViolations(page);
 });
 
-test('T-HOME15 without JavaScript: the tier step works with CSS and the form posts once', async ({
+test('T-HOME15 without JavaScript: a level link opens the booking page with its tier and the form posts once', async ({
   browser,
 }, testInfo) => {
   only(testInfo, 'desktop-light');
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto('/');
-  const section = page.locator('[data-home-section="restoration"]');
-  await expect(section.locator('[data-tier-panel=""]')).toBeVisible();
-  await expect(section.locator('[data-tier-panel="vip"]')).toBeHidden();
-  await section.getByRole('radio', { name: 'VIP' }).check();
-  await expect(section.locator('[data-tier-panel="vip"]')).toBeVisible();
-  await expect(section.locator('[data-tier-panel=""]')).toBeHidden();
+  await page.locator('[data-home-section="restoration"] a[data-tier="vip"]').click();
+  await page.waitForURL(/tier=vip/);
+  await expect(page.locator('#bk-page input[name="tier"]')).toHaveValue('vip');
+  await page.goto('/');
   const card = page.locator('#bk-hero');
   let posts = 0;
   page.on('request', (req) => {
@@ -490,4 +451,43 @@ test('T-HOME15 without JavaScript: the tier step works with CSS and the form pos
   expect(fields.get('location')).toBe('hero');
   expect(posts).toBe(1);
   await context.close();
+});
+
+test('T-HOME16 scene_view beacons: one per scene id, in order', async ({ page }, testInfo) => {
+  only(testInfo, 'desktop-light');
+  const beacons = await recordBeacons(page);
+  await page.goto('/');
+  await page.waitForLoadState('load');
+  await page.evaluate(() => document.fonts.ready);
+  // Expected: the scenes whose top can cross the viewport middle before the page ends.
+  await expect(page.locator('[data-niche-sequence]')).toHaveAttribute('data-live', '');
+  const expected = await page.evaluate(() => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    return [...document.querySelectorAll('[data-scene]')]
+      .filter((el) => el.getBoundingClientRect().top + scrollY <= max + innerHeight / 2)
+      .map((el) => el.getAttribute('data-scene'));
+  });
+  expect(expected.length).toBeGreaterThanOrEqual(6);
+  // Small steps, so no two scene tops cross the middle in one observer callback.
+  for (let y = 0, end = false; !end; y += 120) {
+    end = await page.evaluate((top) => {
+      window.scrollTo({ top, behavior: 'instant' });
+      return top >= document.documentElement.scrollHeight - innerHeight;
+    }, y);
+    await page.waitForTimeout(25);
+  }
+  const views = async () =>
+    (await beacons())
+      .map((body) => JSON.parse(body) as { event: string; location?: string })
+      .filter((b) => b.event === 'scene_view')
+      .map((b) => b.location);
+  await expect.poll(views).toEqual(expected);
+  // Back to the top and down again: nothing fires twice in one page view.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.waitForTimeout(100);
+  await page.evaluate(() =>
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }),
+  );
+  await page.waitForTimeout(200);
+  expect(await views()).toEqual(expected);
 });

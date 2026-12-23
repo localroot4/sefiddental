@@ -16,7 +16,7 @@ import {
   recordEvents,
   uniquePhone,
 } from '../helpers/booking';
-import { skipIntro } from '../helpers/intro';
+import { throttleCpu } from '../helpers/cpu';
 import { requireRoutes } from '../helpers/pending';
 import { captureTemplate } from '../helpers/screens';
 import { projectTheme } from '../helpers/theme';
@@ -48,8 +48,6 @@ async function submitDrawn(page: Page, form: ReturnType<Page['locator']>): Promi
   );
   await submitIn(form).click();
 }
-
-test.beforeEach(({ page }) => skipIntro(page));
 
 test('T-HB1 the hero card: compact success in place, items 1 to 4, the card does not move', async ({
   page,
@@ -217,8 +215,6 @@ test('T-HB5 two visitors of one cached home both book; the token comes after loa
     const context = await browser.newContext();
     await isolateClient(context);
     const page = await context.newPage();
-    // A fresh context plays the intro, and `main` is inert while it plays: the fill would be lost.
-    await skipIntro(page);
     // Serve the one captured document (its CSP nonce matches its own header).
     await page.route(
       (url) => url.pathname === '/',
@@ -309,6 +305,76 @@ test('T-HB7 booking_open: the hero field once, a chrome CTA once with its own lo
   await hero(page).getByLabel(t('booking.phone')).blur();
   await hero(page).getByLabel(t('booking.phone')).focus();
   await expect.poll(opens).toEqual(['hero']);
+});
+
+test('T-BF2 INP of the block submit at 4x CPU through the Event Timing API (gate 200 ms with PERF_GATE=1)', async ({
+  page,
+  browserName,
+}, testInfo) => {
+  only(testInfo, 'desktop-light', 'phone-light');
+  test.skip(browserName !== 'chromium', 'CPU throttling is a Chromium protocol');
+  const phone = testInfo.project.name === 'phone-light';
+  // The `{ ok: true }` answer of tests/e2e/home.spec.ts: the success state, no stored booking.
+  await page.route(
+    (url) => decodeURI(url.pathname) === BOOKING,
+    (route) =>
+      route.request().method() === 'POST'
+        ? route.fulfill({ status: 200, json: { ok: true } })
+        : route.continue(),
+  );
+  await page.addInitScript(() => {
+    type Timing = PerformanceEntry & {
+      interactionId: number;
+      processingStart: number;
+      processingEnd: number;
+    };
+    const w = window as unknown as { __eventTiming: Record<string, number | string>[] };
+    w.__eventTiming = [];
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries() as Timing[]) {
+        if (!e.interactionId) continue;
+        w.__eventTiming.push({
+          name: e.name,
+          start: e.startTime,
+          duration: e.duration,
+          processingStart: e.processingStart,
+          processingEnd: e.processingEnd,
+        });
+      }
+      // Event Timing: entries over 16 ms (the default is 104); not in the lib's init type.
+    }).observe({ type: 'event', durationThreshold: 16, buffered: true } as PerformanceObserverInit);
+  });
+  await page.goto('/');
+  await formsHydrated(page);
+  await page.evaluate(() => document.fonts.ready);
+  const block = page.locator('#bk-block');
+  await block.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1500);
+  const press = (locator: ReturnType<Page['locator']>) => (phone ? locator.tap() : locator.click());
+  const restore = await throttleCpu(page, 4);
+  const input = block.locator('input[name="phone"]');
+  await press(input);
+  await input.pressSequentially('09123456789', { delay: 60 });
+  const submitFrom = await page.evaluate(() => performance.now());
+  await press(block.locator('button[type="submit"]'));
+  await expect(block).toHaveAttribute('data-state', 'success', { timeout: 15_000 });
+  await page.waitForTimeout(1000);
+  await restore();
+  const worst = await page.evaluate((since) => {
+    const list = (
+      window as unknown as {
+        __eventTiming: { name: string; start: number; duration: number }[];
+      }
+    ).__eventTiming.filter((e) => e.start >= since);
+    return list.reduce<{ name: string; duration: number } | null>(
+      (w, e) => (w && w.duration >= e.duration ? w : e),
+      null,
+    );
+  }, submitFrom);
+  const note = worst ? `${worst.duration} ms (${worst.name})` : 'under 16 ms';
+  testInfo.annotations.push({ type: 'block submit INP 4x', description: note });
+  console.log(`T-BF2 ${testInfo.project.name} block submit INP at 4x: ${note}`);
+  if (process.env.PERF_GATE === '1') expect(worst?.duration ?? 0).toBeLessThanOrEqual(200);
 });
 
 test('T-HB8 screenshot: the home hero card in its success state', async ({

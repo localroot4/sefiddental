@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import { defineConfig, devices, type PlaywrightTestConfig } from '@playwright/test';
 
-import { defaultLaunch, noWebgl2Launch, swiftShaderLaunch } from './tests/helpers/launch';
+import { defaultLaunch } from './tests/helpers/launch';
 import { VIEWPORTS } from './tests/helpers/screens';
 import { APP_ORIGIN, TLS_FRONT, TLS_FRONT_PORT } from './tests/helpers/servers';
 import { e2eDatabaseUrl } from './tests/setup/e2eGlobal';
@@ -76,10 +76,6 @@ const tlsFront: WebServer[] = TLS_FRONT
     ]
   : [];
 
-// Firefox headless on the CI runner offers no WebGL 2 unless forced: every page then latches
-// tier 0 (no-webgl2, decision D-Q3), whatever ?tier says, and no scene runs (CI run 85).
-const FIREFOX_WEBGL = { 'webgl.force-enabled': true, 'webgl.forbid-software': false };
-
 const base = {
   locale: 'fa-IR',
   timezoneId: 'Asia/Tehran',
@@ -87,7 +83,7 @@ const base = {
 } as const;
 
 // E2E_ENGINE=webkit or firefox moves the six matrix projects into that engine and keeps their
-// names, which the specs gate rows on; the other projects stay on Chromium (CDP, GPU flags). The
+// names, which the specs gate rows on; the other projects stay on Chromium (CDP). The
 // CI cross-engine job sets it. Firefox has no isMobile: run only its desktop projects.
 const ENGINE = process.env.E2E_ENGINE?.trim() || undefined;
 if (ENGINE !== undefined && ENGINE !== 'webkit' && ENGINE !== 'firefox') {
@@ -110,7 +106,7 @@ const matrix = (['phone', 'tablet', 'desktop'] as const).flatMap((size) =>
       name: `${size}-${colorScheme}`,
       testDir: './tests/e2e',
       // Each of these files has its own project below.
-      testIgnore: [/[\\/]http[\\/]/, /admin(-guide)?\.spec\.ts/, /tier0\.spec\.ts/],
+      testIgnore: [/[\\/]http[\\/]/, /admin(-guide)?\.spec\.ts/],
       use: {
         ...devices['Desktop Chrome'],
         ...base,
@@ -120,7 +116,7 @@ const matrix = (['phone', 'tablet', 'desktop'] as const).flatMap((size) =>
         ...(engine && {
           browserName: engine.defaultBrowserType,
           userAgent: engine.userAgent,
-          launchOptions: ENGINE === 'firefox' ? { firefoxUserPrefs: FIREFOX_WEBGL } : {},
+          launchOptions: {},
         }),
       },
     };
@@ -179,23 +175,10 @@ export default defineConfig({
       retries: 0,
       use: { ...devices['Desktop Chrome'], ...base, ...VIEWPORTS.desktop, colorScheme: 'light' },
     },
+    // The recorder throttles the CPU: on CI's 2 cores a test beside it starves, so it starts once
+    // every other project is done, one test at a time; `--no-deps` runs it alone.
     {
-      name: 'no-webgl2',
-      testDir: './tests/e2e',
-      testMatch: /tier0\.spec\.ts/,
-      use: {
-        ...devices['Desktop Chrome'],
-        ...base,
-        ...VIEWPORTS.desktop,
-        colorScheme: 'light',
-        launchOptions: noWebgl2Launch(),
-      },
-    },
-    // The recorders render on the CPU (SwiftShader) under 4x and 6x throttling for minutes: on
-    // CI's 2 cores a test running beside them starves (T-AD32 timed out in run 53). They start
-    // once every other project is done, one test at a time; `--no-deps` runs them alone.
-    {
-      name: 'perf-swiftshader',
+      name: 'perf',
       testDir: './tests/perf',
       fullyParallel: false,
       workers: 1,
@@ -208,23 +191,7 @@ export default defineConfig({
         'desktop-dark',
         'http',
         'admin',
-        'no-webgl2',
       ],
-      use: {
-        ...devices['Desktop Chrome'],
-        ...base,
-        ...VIEWPORTS.desktop,
-        colorScheme: 'light',
-        launchOptions: swiftShaderLaunch(),
-      },
-    },
-    // The same recorders on the default GPU: the measurement host's frame numbers (phase 7
-    // report D19). `PERF_GATE=1 npx playwright test --project=perf-default` asserts the budgets.
-    {
-      name: 'perf-default',
-      testDir: './tests/perf',
-      fullyParallel: false,
-      workers: 1,
       use: { ...devices['Desktop Chrome'], ...base, ...VIEWPORTS.desktop, colorScheme: 'light' },
     },
   ],

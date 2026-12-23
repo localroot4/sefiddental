@@ -24,7 +24,7 @@ const matrix = [
     },
   },
   {
-    matchingUrlPattern: '/\\?tier=1',
+    matchingUrlPattern: ':\\d+/$',
     assertions: { 'largest-contentful-paint': ['warn', { maxNumericValue: 2500 }] },
   },
 ];
@@ -39,7 +39,7 @@ const lhr = (url: string, lcp: number, performance = 0.98, tbt = 150) => ({
 });
 
 const NOT_FOUND = 'http://localhost:3000/qa/not-found';
-const HOME = 'http://localhost:3000/?tier=1';
+const HOME = 'http://localhost:3000/';
 
 describe('lcpSpread (scripts/lhci.mjs)', () => {
   it('T-LH1 the best of five runs gates LCP; median, max and spread are reported beside it', () => {
@@ -101,8 +101,8 @@ describe('lcpSpread (scripts/lhci.mjs)', () => {
       '| /qa/not-found | 1 | 2000 | 2000 | 2000 | 0 | 0 | 2500 (error) | pass (min) | 150 (150 to 150) | 400 |',
     );
     // Home has no TBT gate in phase 3; its TBT is still reported.
-    expect(table).toContain('| /?tier=1 | 1 | 1900 |');
-    expect(table).toMatch(/\| \/\?tier=1 \|.*\| 150 \(150 to 150\) \| none \|/);
+    expect(table).toContain('| / | 1 | 1900 |');
+    expect(table).toMatch(/\| \/ \|.*\| 150 \(150 to 150\) \| none \|/);
   });
 });
 
@@ -183,12 +183,12 @@ describe('lighthouserc.cjs', () => {
       encodeURI('/هزینه-و-پرداخت'),
       encodeURI('/رزرو-نوبت'),
       encodeURI('/اورژانس'),
-      '/?tier=0',
-      '/?tier=1',
+      '/',
     ]);
     for (const url of ci.collect.url) expect(entries(url), url).toHaveLength(1);
-    const [floor, notFound, service, pricing, booking, emergency, tier0, tier1] =
-      ci.collect.url.map((url) => entries(url)[0]!);
+    const [floor, notFound, service, pricing, booking, emergency, home] = ci.collect.url.map(
+      (url) => entries(url)[0]!,
+    );
     // The floor is measured, never asserted; content TBT only warns in LHCI (tbtGate gates it).
     expect(floor!.assertions).toEqual({});
     expect(notFound!.assertions['total-blocking-time']).toEqual([
@@ -205,22 +205,21 @@ describe('lighthouserc.cjs', () => {
     }
     expect(service!.assertions).toEqual(notFound!.assertions);
     expect(pricing!.assertions).toEqual(notFound!.assertions);
-    const { 'resource-summary:script:size': homeScript, ...tier0Rest } = tier0!.assertions;
-    const { 'resource-summary:script:size': contentScript, ...contentRest } = notFound!.assertions;
-    expect(tier0Rest).toEqual(contentRest);
-    expect(homeScript).toEqual(['error', { maxNumericValue: (170 + 1) * 1024 }]);
+    // Home keeps every content gate, with a harder score and its own script limit.
+    const {
+      'resource-summary:script:size': homeScript,
+      'categories:performance': homeScore,
+      ...homeRest
+    } = home!.assertions;
+    const {
+      'resource-summary:script:size': contentScript,
+      'categories:performance': _score,
+      ...contentRest
+    } = notFound!.assertions;
+    expect(homeRest).toEqual(contentRest);
+    expect(homeScore).toEqual(['error', { minScore: 0.9, aggregationMethod: 'median' }]);
+    expect(homeScript).toEqual(['error', { maxNumericValue: (140 + 1) * 1024 }]);
     expect(contentScript).toEqual(['error', { maxNumericValue: (150 + 1) * 1024 }]);
-    // Phase 7 (report section 5): tier 1 gates its score on the median, LCP on the best of 5
-    // like tier 0, and the total JS with the deferred engine chunk (limits.json deferredKiB).
-    expect(tier1!.assertions).toMatchObject({
-      'categories:performance': ['error', { minScore: 0.9, aggregationMethod: 'median' }],
-      'largest-contentful-paint': [
-        'error',
-        { maxNumericValue: 2500, aggregationMethod: 'optimistic' },
-      ],
-      'resource-summary:script:size': ['error', { maxNumericValue: (170 + 67 + 1) * 1024 }],
-      'cumulative-layout-shift': ['error', { maxNumericValue: 0.05, aggregationMethod: 'median' }],
-    });
   });
   it('T-LH7 LHCI_FORM_FACTOR=desktop (Lighthouse desktop preset) writes its own report folders; mobile keeps the CPU multiplier', () => {
     type Rc = {
@@ -262,18 +261,18 @@ describe('shiftCulprits', () => {
       audits: { 'layout-shifts': { details: { items } } },
     });
     const lhrs = [
-      run('https://x/?tier=0', [{ node: { selector: 'section.hero > h1' }, score: 0.5771 }]),
-      run('https://x/?tier=0', []),
+      run('https://x/', [{ node: { selector: 'section.hero > h1' }, score: 0.5771 }]),
+      run('https://x/', []),
       run('https://x/other', [{ node: { selector: 'main' }, score: 0.2 }]),
     ];
-    expect(shiftCulprits(lhrs, 'https://x/?tier=0')).toEqual(['section.hero > h1 0.577']);
+    expect(shiftCulprits(lhrs, 'https://x/')).toEqual(['section.hero > h1 0.577']);
   });
 });
 
 describe('homeLcpLines (scripts/lhci.mjs)', () => {
-  it('names the LCP element, its phases, FCP, the paints, the intro marks and the requests before the LCP of every home run only', () => {
+  it('names the LCP element, its phases, FCP, the paints and the requests before the LCP of every home run only', () => {
     const home = {
-      requestedUrl: 'https://localhost:3443/?tier=0',
+      requestedUrl: 'https://localhost:3443/',
       categories: {},
       audits: {
         'largest-contentful-paint': { numericValue: 2728.4 },
@@ -314,20 +313,11 @@ describe('homeLcpLines (scripts/lhci.mjs)', () => {
             ],
           },
         },
-        'user-timings': {
-          details: {
-            items: [
-              { name: 'intro:start', startTime: 1100.6 },
-              { name: 'intro:end', startTime: 2420.1 },
-              { name: 'Next.js-hydration', startTime: 1500 },
-            ],
-          },
-        },
       },
     };
     const content = { ...home, requestedUrl: 'https://localhost:3443/qa/not-found' };
     expect(homeLcpLines([content, home])).toEqual([
-      'https://localhost:3443/?tier=0: LCP 2728 ms (h1#hero-h1; TTFB 600, Render Delay 2128), FCP 1100 ms, TBT 573 ms; observed FP 395, observed FCP 410, observed LCP 1580, intro:start 1101, intro:end 2420; approx. 2 requests (102 KiB) ended before the observed LCP',
+      'https://localhost:3443/: LCP 2728 ms (h1#hero-h1; TTFB 600, Render Delay 2128), FCP 1100 ms, TBT 573 ms; observed FP 395, observed FCP 410, observed LCP 1580; approx. 2 requests (102 KiB) ended before the observed LCP',
     ]);
   });
 });
@@ -353,11 +343,11 @@ describe('homeTbtLines (scripts/lhci.mjs)', () => {
         },
       },
     };
-    const quiet = { requestedUrl: 'https://localhost:3443/?tier=0', audits: {} };
+    const quiet = { requestedUrl: 'https://localhost:3443/', audits: {} };
     const content = { ...home, requestedUrl: 'https://localhost:3443/qa/not-found' };
     expect(homeTbtLines([content, home, quiet])).toEqual([
       'https://localhost:3443/?tier=1: TBT 443 ms; long tasks Unattributable@1065+161 /@1344+107 1p64.js@2893+159',
-      'https://localhost:3443/?tier=0: TBT -1 ms; long tasks none',
+      'https://localhost:3443/: TBT -1 ms; long tasks none',
     ]);
   });
 });

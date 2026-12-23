@@ -211,7 +211,7 @@ jobs:
           if-no-files-found: ignore
 
   # WebKit (Safari, iPhone) and Firefox on the two projects the specs gate most rows on. The
-  # matrix projects keep their names (E2E_ENGINE in playwright.config.ts); the CDP, GPU-flag,
+  # matrix projects keep their names (E2E_ENGINE in playwright.config.ts); the CDP,
   # admin and request-level projects stay on Chromium in the app job. One job per engine beside
   # the app job, so the run is no longer.
   engines:

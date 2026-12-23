@@ -1,5 +1,4 @@
 // CPU throttling and garbage collection through the Chrome DevTools Protocol (Chromium only).
-// Rates 4 and 6 are the slowdowns docs/experience-direction.md asks frame times for.
 import type { Page } from '@playwright/test';
 
 export type CpuRate = 1 | 4 | 6;

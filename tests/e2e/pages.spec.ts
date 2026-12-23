@@ -167,7 +167,8 @@ test('T-PG4 address: NAP with phones as LTR islands, hours table, WhatsApp hidde
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'آدرس و ساعات کاری کلینیک دندانپزشکی سفید',
   );
-  expect(await sections(page)).toEqual(['contact', 'access', 'booking']);
+  // No access notes are seeded, so their section is not there.
+  expect(await sections(page)).toEqual(['contact', 'booking']);
   const contact = page.locator('[data-section="contact"]');
   for (const [href, text] of [
     ['tel:+982155101054', '۰۲۱ ۵۵۱۰ ۱۰۵۴'],
@@ -186,7 +187,7 @@ test('T-PG4 address: NAP with phones as LTR islands, hours table, WhatsApp hidde
   await expect(page.locator('[data-section="booking"]').getByText(/جای عکس/)).toHaveCount(0);
   await expect(
     page.locator('[data-section="booking"]').getByText(HOURS_CAVEAT, { exact: true }),
-  ).toBeVisible();
+  ).toBeVisible({ visible: testInfo.project.name === 'desktop-light' });
   await expect(page.locator('[data-section="booking"]').getByText(HOURS_LINE)).toHaveCount(0);
   await expectCanonical(page, ADDRESS);
 });
@@ -250,7 +251,7 @@ test('T-PG7 guide: reviewer and sources shown, TOC on desktop only, MedicalWebPa
   const reviewer = page.locator('main header').getByRole('link', { name: 'دکتر نمونهٔ آزمایشی' });
   await expect(reviewer).toHaveAttribute('href', DENTIST);
   await expect(page.locator('main header time')).toHaveCount(2);
-  await expect(page.getByRole('heading', { level: 2, name: 'منابع' })).toBeVisible();
+  await page.getByRole('heading', { level: 2, name: 'منابع' }).click();
   await expect(page.getByRole('link', { name: 'نمونهٔ آزمایشی: منبع نمونه' })).toHaveAttribute(
     'href',
     'https://example.org/qa-fixture',

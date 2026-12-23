@@ -1,5 +1,5 @@
 // Restoration tiers finalized (phase 5 deliverable 6, freeze G13 and F24): swipeable cards on
-// phones and three columns from 1024 px; nothing chosen on load; choosing a tier warms only its card
+// phones and three columns from 1024 px; nothing chosen on load; choosing a tier marks only its card
 // (CSS from data-choice and data-checked, ChromeScripts; without JavaScript from :has() rules that
 // exist only then) and the one «رزرو نوبت» under the cards carries the tier;
 // with JavaScript the booking block gets the tier and tier_select is sent once. T-SV3 in
@@ -39,34 +39,25 @@ async function recordBeacons(page: Page): Promise<() => Promise<string[]>> {
   return () => page.evaluate(() => (window as unknown as { __beacons: string[] }).__beacons);
 }
 
-/** The computed background of the token, resolved by a probe element. */
-async function tokenColor(page: Page, token: string): Promise<string> {
-  return page.evaluate((name) => {
-    const probe = document.createElement('div');
-    probe.style.backgroundColor = `var(${name})`;
+/** The indexes of the cards with the oak border, the mark of the chosen level. */
+const chosenCards = (page: Page) =>
+  page.locator(`${TIERS} article`).evaluateAll((cards) => {
+    const probe = document.createElement('i');
+    probe.style.color = 'var(--color-oak)';
     document.body.append(probe);
-    const color = getComputedStyle(probe).backgroundColor;
+    const oak = getComputedStyle(probe).color;
     probe.remove();
-    return color;
-  }, token);
-}
+    return cards.flatMap((card, i) => (getComputedStyle(card).borderTopColor === oak ? [i] : []));
+  });
 
-const backgrounds = (page: Page) =>
-  page
-    .locator(`${TIERS} article`)
-    .evaluateAll((cards) => cards.map((card) => getComputedStyle(card).backgroundColor));
-
-test('T-TR1 phones: a snap scroller, nothing chosen and no warm card on load', async ({
-  page,
-}, testInfo) => {
+test('T-TR1 phones: a snap scroller, nothing chosen on load', async ({ page }, testInfo) => {
   only(testInfo, 'phone-light');
   await open(page);
   const scroller = page.locator(`${TIERS} [role="region"]`);
   await expect(scroller).toHaveCSS('scroll-snap-type', 'x mandatory');
   await expect(scroller).toHaveCSS('overflow-x', 'auto');
   await expect(page.locator(`${TIERS} input[type="radio"]:checked`)).toHaveCount(0);
-  const warm = await tokenColor(page, '--color-warm-soft');
-  expect(await backgrounds(page)).not.toContain(warm);
+  expect(await chosenCards(page)).toEqual([]);
 });
 
 test('T-TR2 desktop: three columns side by side', async ({ page }, testInfo) => {
@@ -79,7 +70,7 @@ test('T-TR2 desktop: three columns side by side', async ({ page }, testInfo) => 
   expect(new Set(tops).size).toBe(1);
 });
 
-test('T-TR3 choosing VIP warms its card, the CTA carries the tier, the block gets it', async ({
+test('T-TR3 choosing VIP marks its card, the CTA carries the tier, the block gets it', async ({
   page,
 }, testInfo) => {
   only(testInfo, 'phone-light', 'desktop-light');
@@ -87,11 +78,9 @@ test('T-TR3 choosing VIP warms its card, the CTA carries the tier, the block get
   await open(page);
   const tiers = page.locator(TIERS);
   await tiers.getByRole('radio', { name: 'VIP' }).check();
-  const warm = await tokenColor(page, '--color-warm-soft');
   const vip = tiers.locator('article').nth(1); // VIP is the second card
-  // Retried: the card fades to the warm token (transition-colors).
-  await expect(vip).toHaveCSS('background-color', warm);
-  expect((await backgrounds(page)).filter((c) => c === warm)).toHaveLength(1);
+  // Retried: the border fades to oak (transition-colors).
+  await expect.poll(() => chosenCards(page)).toEqual([1]);
   // Every card carries the badge, hidden until its radio is checked.
   await expect(vip.getByText(t('pages.tiers.chosen'))).toBeVisible();
   await expect(tiers.getByText(t('pages.tiers.chosen')).filter({ visible: true })).toHaveCount(1);
@@ -123,10 +112,8 @@ test('T-TR4 without JavaScript the choice still swaps the CTA, which opens the b
   // A tap on the card: the label's ::after covers it, so the label takes the click.
   await tiers.locator('article').nth(1).click();
   await expect(tiers.getByRole('radio', { name: 'VIP' })).toBeChecked();
-  // The card turns warm with its badge, through the no-JS :has() rules.
-  const warm = await tokenColor(page, '--color-warm-soft');
-  await expect(tiers.locator('article').nth(1)).toHaveCSS('background-color', warm);
-  expect((await backgrounds(page)).filter((c) => c === warm)).toHaveLength(1);
+  // The card takes its border and its badge through the no-JS :has() rules.
+  await expect.poll(() => chosenCards(page)).toEqual([1]);
   await expect(tiers.getByText(t('pages.tiers.chosen')).filter({ visible: true })).toHaveCount(1);
   await expect(book).toHaveCount(1);
   await expect(book).toHaveAttribute('href', /\?service=restoration&tier=vip$/);

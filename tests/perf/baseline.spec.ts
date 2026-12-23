@@ -1,29 +1,53 @@
-// Frame-time baseline of the home placeholder at tier 0 under 4x and 6x CPU throttling, on the
-// SwiftShader profile (00-master.md section 5). Phase 3 has no scenes: this records numbers for
-// the report and proves the throttling and sampling helpers work. Phases 7 and 8 add fps gates.
+// Frame rate of the home page through a wheel scroll under 4x and 6x CPU throttling: numbers for a
+// report (annotation and attachment), and a floor that a page which stops drawing would miss.
 import { expect, test } from '@playwright/test';
 
 import { collectGarbage, throttleCpu } from '../helpers/cpu';
-import { skipIntro } from '../helpers/intro';
-import { sampleFrames } from '../helpers/frames';
 
-test.beforeEach(({ page }) => skipIntro(page));
+const DURATION = 6000;
 
 for (const rate of [4, 6] as const) {
-  test(`T-PF${rate} home at tier 0 keeps rendering frames under ${rate}x CPU throttling`, async ({
+  test(`T-PF${rate} home keeps drawing through a scroll under ${rate}x CPU throttling`, async ({
     page,
   }, testInfo) => {
-    await page.goto('/?tier=0', { waitUntil: 'load' });
+    await page.goto('/', { waitUntil: 'load' });
+    await page.waitForTimeout(1500);
     await collectGarbage(page);
     const restore = await throttleCpu(page, rate);
-    const stats = await sampleFrames(page, { warmupMs: 1000, durationMs: 4000, drive: 'wheel' });
+    const sampling = page.evaluate(
+      (duration) =>
+        new Promise<number[]>((resolve) => {
+          const deltas: number[] = [];
+          const start = performance.now();
+          let last = start;
+          const tick = (now: number) => {
+            deltas.push(now - last);
+            last = now;
+            if (now - start < duration) requestAnimationFrame(tick);
+            else resolve(deltas.slice(1).sort((a, b) => a - b));
+          };
+          requestAnimationFrame(tick);
+        }),
+      DURATION,
+    );
+    for (const end = Date.now() + DURATION; Date.now() < end;) {
+      await page.mouse.wheel(0, 160);
+      await page.waitForTimeout(50);
+    }
+    const deltas = await sampling;
     await restore();
+    const at = (q: number) => deltas[Math.floor((deltas.length - 1) * q)]!;
+    const stats = {
+      frames: deltas.length,
+      medianFps: Math.round(1000 / at(0.5)),
+      p95Ms: Math.round(at(0.95)),
+      worstMs: Math.round(at(1)),
+    };
     testInfo.annotations.push({ type: `frames ${rate}x`, description: JSON.stringify(stats) });
     await testInfo.attach(`frames-${rate}x.json`, {
       body: JSON.stringify(stats, null, 2),
       contentType: 'application/json',
     });
-    expect(stats.frames).toBeGreaterThan(0);
-    expect(stats.medianFps).toBeGreaterThan(0);
+    expect(stats.medianFps).toBeGreaterThan(20);
   });
 }

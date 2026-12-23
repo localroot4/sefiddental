@@ -215,13 +215,12 @@ export function shiftCulprits(lhrs, url) {
 }
 
 /**
- * One line per home run (pure, unit-tested): the LCP element, its render delay, FCP and the
- * intro's user timings, so a home LCP miss on CI says what painted when (the report artifact
+ * One line per home run (pure, unit-tested): the LCP element, its render delay and FCP, so a home LCP miss on CI says what painted when (the report artifact
  * cannot always be downloaded).
  */
 export function homeLcpLines(lhrs) {
   return lhrs
-    .filter((lhr) => /\/\?tier=/.test(lhr.requestedUrl))
+    .filter((lhr) => new URL(lhr.requestedUrl).pathname === '/')
     .map((lhr) => {
       const a = lhr.audits;
       const items = a['largest-contentful-paint-element']?.details?.items ?? [];
@@ -229,13 +228,8 @@ export function homeLcpLines(lhrs) {
       const phases = (items[1]?.items ?? [])
         .map((p) => `${p.phase} ${Math.round(p.timing)}`)
         .join(', ');
-      const marks = (a['user-timings']?.details?.items ?? [])
-        .filter((m) => /^intro:/.test(m.name))
-        .map((m) => `${m.name} ${Math.round(m.startTime)}`)
-        .join(', ');
       const ms = (id) => Math.round(a[id]?.numericValue ?? -1);
-      // The simulated metrics come from lantern; the observed ones and the marks share the clock
-      // of the trace, so they say whether the paint waited for the intro's end.
+      // The simulated metrics come from lantern; the observed ones say what the trace saw.
       const observed = a.metrics?.details?.items?.[0] ?? {};
       const lcpAt = observed.observedLargestContentfulPaint ?? -1;
       const seen = `observed FP ${Math.round(observed.observedFirstPaint ?? -1)}, observed FCP ${Math.round(observed.observedFirstContentfulPaint ?? -1)}, observed LCP ${Math.round(lcpAt)}`;
@@ -246,13 +240,13 @@ export function homeLcpLines(lhrs) {
         (r) => r.resourceType !== 'Document' && r.networkEndTime <= lcpAt,
       );
       const kib = Math.round(early.reduce((sum, r) => sum + (r.transferSize ?? 0), 0) / 1024);
-      return `${lhr.requestedUrl}: LCP ${ms('largest-contentful-paint')} ms (${selector}; ${phases || 'no phases'}), FCP ${ms('first-contentful-paint')} ms, TBT ${ms('total-blocking-time')} ms; ${seen}${marks ? `, ${marks}` : ''}; approx. ${early.length} requests (${kib} KiB) ended before the observed LCP`;
+      return `${lhr.requestedUrl}: LCP ${ms('largest-contentful-paint')} ms (${selector}; ${phases || 'no phases'}), FCP ${ms('first-contentful-paint')} ms, TBT ${ms('total-blocking-time')} ms; ${seen}; approx. ${early.length} requests (${kib} KiB) ended before the observed LCP`;
     });
 }
 
 /**
  * One line per home run (pure, unit-tested): TBT and Lighthouse's long tasks (simulated start
- * and duration, by the script they ran in), so a tier 1 TBT miss on CI names its tasks.
+ * and duration, by the script they ran in), so a TBT miss on CI names its tasks.
  */
 export function homeTbtLines(lhrs) {
   const file = (url) => {
@@ -263,7 +257,7 @@ export function homeTbtLines(lhrs) {
     }
   };
   return lhrs
-    .filter((lhr) => /\/\?tier=/.test(lhr.requestedUrl))
+    .filter((lhr) => new URL(lhr.requestedUrl).pathname === '/')
     .map((lhr) => {
       const tasks = [...(lhr.audits['long-tasks']?.details?.items ?? [])]
         .sort((a, b) => a.startTime - b.startTime)

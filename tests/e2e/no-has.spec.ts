@@ -2,8 +2,8 @@
 // one active `:has()` rule makes every DOM insertion restyle the whole page, so with JavaScript
 // they follow attributes the chrome sets (html `data-modal`, `aria-expanded`, `data-choice`,
 // `data-checked`) or sibling and pseudo-element selectors; without JavaScript the `:has()` rules
-// exist only under `@media (scripting: none)`. Tiers, the home tier step and the avulsion first
-// aid: tiers.spec.ts (T-TR3, T-TR4), home.spec.ts (T-HOME15), emergency.spec.ts (T-EM4). With
+// exist only under `@media (scripting: none)`. Tiers and the avulsion first aid: tiers.spec.ts
+// (T-TR3, T-TR4), emergency.spec.ts (T-EM4). With
 // JavaScript on but the app chunks never running (a blocked or failed download), the
 // attribute-driven states stay in their server HTML state: T-NH8 to T-NH10 pin what that means.
 import { expect, test, type Browser, type Page, type TestInfo } from '@playwright/test';
@@ -80,7 +80,7 @@ async function abortAppChunks(page: Page): Promise<() => number> {
   return () => aborted;
 }
 
-const PAGES = ['/qa/not-found', '/?tier=0', '/qa/components', encodeURI('/اورژانس')];
+const PAGES = ['/qa/not-found', '/', '/qa/components', encodeURI('/اورژانس')];
 
 test('T-NH1 no :has() rule applies with JavaScript; without it the no-JS rules do', async ({
   page,
@@ -122,19 +122,6 @@ test('T-NH2 an open drawer locks the page scroll and hides the sticky bar, with 
     await expect(html).toHaveCSS('overflow-y', 'visible');
   }
   await plain.context().close();
-});
-
-test('T-NH3 the intro hides the sticky bar while it plays (html data-intro)', async ({
-  page,
-}, testInfo) => {
-  only(testInfo, 'phone-light');
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/', { waitUntil: 'commit' });
-  await expect(page.locator('html')).toHaveAttribute('data-intro', 'playing');
-  await expect(page.locator('[data-sticky-bar]')).toHaveCSS('translate', '0px 120%');
-  await expect(page.locator('html')).toHaveAttribute('data-intro', 'playing');
-  await expect(page.locator('html')).toHaveAttribute('data-intro', 'done');
-  await expect(page.locator('[data-sticky-bar]')).toHaveCSS('translate', 'none');
 });
 
 test('T-NH4 the services caret turns while the panel is open, with JavaScript and without', async ({
@@ -196,18 +183,19 @@ test('T-NH5 a chip turns brand when checked and rings on keyboard focus only, wi
   await plain.context().close();
 });
 
-test("T-NH6 a link card rings on the link's ::after at the card's box, on keyboard focus only", async ({
+test("T-NH6 an index row rings on the link's ::after at the row's box, on keyboard focus only", async ({
   page,
 }, testInfo) => {
   only(testInfo, 'phone-light', 'desktop-dark');
   await page.goto('/qa/components');
-  const link = 'article.isolate h3 > a';
+  const link = 'main li h3 > a';
   const card = await page
     .locator(link)
     .first()
     .evaluate((a) => {
-      const box = a.closest('article')!.getBoundingClientRect();
-      return { width: box.width, height: box.height };
+      // The ring's box runs 1 px past the row on each side (STRETCHED, Cards.tsx).
+      const box = a.closest('li')!.getBoundingClientRect();
+      return { width: box.width + 2, height: box.height + 1 };
     });
   expect(await style(page, link, 'outline-style', '::after')).toBe('none');
   await keyboardFocus(page, link);
@@ -218,23 +206,7 @@ test("T-NH6 a link card rings on the link's ::after at the card's box, on keyboa
     card.height,
     1,
   );
-  expect(await style(page, 'article.isolate', 'outline-style')).toBe('none');
-});
-
-test('T-NH7 the compare handle rings on keyboard focus of its range only', async ({
-  page,
-}, testInfo) => {
-  only(testInfo, 'desktop-light', 'phone-dark');
-  await page.goto('/?tier=0');
-  const range = page.locator('input[type="range"]').first();
-  const knob = range.locator('xpath=following-sibling::span[1]/span');
-  await range.scrollIntoViewIfNeeded();
-  await range.click();
-  await expect(knob).toHaveCSS('outline-style', 'none');
-  await range.blur();
-  await keyboardFocus(page, 'input[type="range"]');
-  await expect(knob).toHaveCSS('outline-width', '2px');
-  await expect(knob).toHaveCSS('outline-offset', '2px');
+  expect(await style(page, 'main li:has(h3 > a)', 'outline-style')).toBe('none');
 });
 
 test('T-NH8 the avulsion first aid follows its box when the app scripts never run', async ({
@@ -256,7 +228,7 @@ test('T-NH8 the avulsion first aid follows its box when the app scripts never ru
   expect(await form.evaluate((f) => (f as HTMLFormElement).noValidate)).toBe(false);
 });
 
-test('T-NH9 tiers when the app scripts never run: no warm card or badge, the plain CTA still books', async ({
+test('T-NH9 tiers when the app scripts never run: no marked card or badge, the plain CTA still books', async ({
   page,
 }, testInfo) => {
   only(testInfo, 'phone-light', 'desktop-light');
@@ -265,7 +237,7 @@ test('T-NH9 tiers when the app scripts never run: no warm card or badge, the pla
   expect(aborted()).toBeGreaterThan(0);
   const tiers = page.locator('[id="سطح-ترمیم"]');
   await tiers.getByRole('radio', { name: 'VIP' }).check();
-  // Neither data-choice nor data-checked without ChromeScripts, so the card stays cold and the
+  // Neither data-choice nor data-checked without ChromeScripts, so the card stays plain and the
   // badge hidden: the documented trade-off of no :has() with JavaScript.
   await expect(tiers.locator('[data-choices]')).not.toHaveAttribute('data-choice');
   await expect(tiers.locator('article').nth(1)).not.toHaveAttribute('data-checked');

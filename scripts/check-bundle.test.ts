@@ -27,8 +27,7 @@ function page(url: string, scripts: Record<string, number>, extra: object = {}) 
     cssBytes: 10 * KiB,
     fontBytes: 60 * KiB,
     foreignOrigins: [],
-    webglBeforeLoad: false,
-    webglAfterLoad: false,
+    engine: false,
     ...extra,
   };
 }
@@ -65,14 +64,14 @@ describe('check-bundle evaluate', () => {
     ]);
   });
 
-  it('T-BU3 three.js on a content page, heavy CSS or fonts and other origins fail (B3-B5)', () => {
+  it('T-BU3 three.js or gsap on any page, heavy CSS or fonts and other origins fail (B3-B5)', () => {
     const { failures } = evaluate(
       {
-        home: { pages: [page('/', framework, { webglAfterLoad: true })] },
+        home: { pages: [page('/', framework, { engine: true })] },
         content: {
           pages: [
             page('/qa/not-found', framework, {
-              webglAfterLoad: true,
+              engine: true,
               cssBytes: 51 * KiB,
               fontBytes: 121 * KiB,
               foreignOrigins: ['https://cdn.example.com'],
@@ -83,34 +82,12 @@ describe('check-bundle evaluate', () => {
       limits,
     );
     expect(failures).toEqual([
-      'B3 content /qa/not-found: three.js (WebGLRenderer) loaded on a content page',
+      'B3 home /: three.js or gsap loaded',
+      'B3 content /qa/not-found: three.js or gsap loaded',
       'B4 content /qa/not-found: CSS 51 KiB > 50 KiB',
       'B4 content /qa/not-found: fonts 121 KiB > 120 KiB',
       'B5 content /qa/not-found: request to another origin https://cdn.example.com',
     ]);
-  });
-
-  it('T-BU5 gsap before load on home, or at all on a content page, fails (B3, phase 7)', () => {
-    const { failures } = evaluate(
-      {
-        home: {
-          pages: [page('/', framework, { gsapBeforeLoad: true, gsapAfterLoad: true })],
-        },
-        content: {
-          pages: [page('/qa/not-found', framework, { gsapAfterLoad: true })],
-        },
-      },
-      limits,
-    );
-    expect(failures).toEqual([
-      'B3 home /: gsap (_gsap or ScrollTrigger) loaded before load',
-      'B3 content /qa/not-found: gsap (_gsap or ScrollTrigger) loaded on a content page',
-    ]);
-    // The engine chunk after load on home is the design, not a failure.
-    expect(
-      evaluate({ home: { pages: [page('/', framework, { gsapAfterLoad: true })] } }, limits)
-        .failures,
-    ).toEqual([]);
   });
 
   it('T-BU4 the report table shows the documented target beside each measurement', () => {

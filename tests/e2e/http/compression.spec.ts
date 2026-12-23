@@ -48,7 +48,7 @@ test.describe('compression', () => {
   });
 
   test('T-CZ1 the home: brotli for a browser, gzip or identity on request, the same page in each', async () => {
-    const url = new URL('/?tier=1', base).href;
+    const url = new URL('/', base).href;
     const br = await raw(url, BROWSER);
     expect(br.status).toBe(200);
     expect(br.headers['content-encoding']).toBe('br');
@@ -66,8 +66,10 @@ test.describe('compression', () => {
     const plain = await raw(url, {});
     expect(plain.headers['content-encoding']).toBeUndefined();
     expect(varies(plain)).toBe(true);
-    // brotli carries the page in well under two thirds of gzip's bytes.
-    expect(br.body.length).toBeLessThan(gz.body.length * 0.67);
+    // A cap on the bytes themselves (30.0 KiB here, 42.5 before the redesign): a share of gzip's
+    // size rises as the page shrinks, because brotli gains on repeats beyond gzip's 32 KB window.
+    expect(br.body.length).toBeLessThan(32 * 1024);
+    expect(br.body.length).toBeLessThan(gz.body.length * 0.75);
     // HEAD: no body to encode, the same Vary.
     const head = await raw(url, BROWSER, 'HEAD');
     expect(head.headers['content-encoding']).toBeUndefined();

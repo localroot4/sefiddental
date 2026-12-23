@@ -50,7 +50,10 @@ async function openBooking(page: Page, query = ''): Promise<void> {
 
 /** The success items of conversion.md 5.4 (1-6, WhatsApp hidden while unverified) in `root`. */
 async function expectFullSuccess(root: ReturnType<Page['locator']>, phone: string) {
-  await expect(root.getByRole('heading', { name: t('booking.done') })).toBeFocused();
+  const done = root.getByRole('heading', { name: t('booking.done') });
+  await expect(done).toBeFocused();
+  // The message is on the screen after the send, on a phone too, where the card is taller than it.
+  await expect(done).toBeInViewport({ ratio: 1 });
   await expect(root.locator('svg.text-success')).toBeVisible();
   await expect(root.getByText(/پذیرش .*تماس می‌گیرد\./).first()).toBeVisible();
   await expect(root.locator('bdi[dir="ltr"]', { hasText: maskedPhone(phone) })).toBeVisible();
