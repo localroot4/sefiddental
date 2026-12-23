@@ -5,18 +5,9 @@ import { TextLink } from '@/components/ui/TextLink';
 import { t } from '@/i18n/fa';
 import { getClinic } from '@/lib/data/globals';
 import { formatPhoneFa, telHref } from '@/lib/phone';
+import { whatsappHref } from '@/lib/whatsapp';
 
 import { clinicVcardHref } from './vcard';
-
-/** wa.me link with the success prefill (conversion.md 8), or null until the number is verified (F12). */
-export function successWhatsappHref(phones: {
-  whatsapp?: string | null;
-  whatsappVerified?: boolean | null;
-}) {
-  return phones.whatsappVerified && phones.whatsapp
-    ? `https://wa.me/${phones.whatsapp.replace(/^\+/, '')}?text=${encodeURIComponent(t('booking.whatsappText'))}`
-    : null;
-}
 
 /**
  * Success items after the callback line (conversion.md 5.4): 4, the caller line with the vCard;
@@ -28,7 +19,7 @@ export async function BookingSuccessExtras(props: { full: boolean }) {
   const clinic = await getClinic();
   const caller = clinic.reception.callerNumber;
   const landline = clinic.phones.landline;
-  const whatsapp = successWhatsappHref(clinic.phones);
+  const whatsapp = whatsappHref(clinic.phones, t('booking.whatsappText'));
   return (
     <>
       {caller ? (

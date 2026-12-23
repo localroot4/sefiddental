@@ -4,7 +4,6 @@ import { expect, test } from '@playwright/test';
 
 import { ADMIN_ROUTE } from '@/lib/paths';
 
-import { requireRoutes } from '../helpers/pending';
 import { MAINTENANCE_ORIGIN } from '../helpers/servers';
 
 test.use({ baseURL: MAINTENANCE_ORIGIN });
@@ -22,7 +21,6 @@ test.describe('maintenance mode', () => {
   });
 
   test('T-MT2 API calls get JSON 503; health and the admin stay reachable', async ({ request }) => {
-    requireRoutes('health');
     const api = await request.get('/api/form-session');
     expect(api.status()).toBe(503);
     expect(await api.json()).toEqual({ status: 'maintenance' });

@@ -5,8 +5,6 @@ import { useRef, useState, type ReactNode } from 'react';
 import { toPersianDigits } from '@/lib/digits';
 import { track } from '@/lib/track/track';
 
-import { cx } from './cx';
-
 /**
  * Before/after compare slider (DESIGN.md 3.21, family E): a square, the after layer clipped at the
  * divider, «قبل» at the start side and «بعد» at the end side. A native range input over the box
@@ -21,7 +19,6 @@ export function CompareSlider(props: {
   after: ReactNode;
   handle: ReactNode;
   labels: { before: string; after: string; slider: string; percent: string };
-  className?: string;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const [value, setValue] = useState(50);
@@ -39,10 +36,7 @@ export function CompareSlider(props: {
   return (
     <div
       ref={root}
-      className={cx(
-        'relative aspect-square w-full max-w-[28rem] touch-pan-y overflow-hidden rounded-card bg-surface-sunken [--pos:50]',
-        props.className,
-      )}
+      className="relative aspect-square w-full max-w-[28rem] touch-pan-y overflow-hidden rounded-card bg-surface-sunken [--pos:50]"
     >
       <div className="absolute inset-0">{props.before}</div>
       {/* The divider sits --pos% from the start side; the after layer keeps the end side. */}

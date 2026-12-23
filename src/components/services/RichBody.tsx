@@ -1,10 +1,17 @@
+import type { DefaultNodeTypes, SerializedBlockNode } from '@payloadcms/richtext-lexical';
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical';
 import { RichText, type JSXConvertersFunction } from '@payloadcms/richtext-lexical/react';
 
+import { alertBoxClass } from '@/components/ui/Alert';
 import { cx } from '@/components/ui/cx';
-import { buildPath, type PathCollection, type PathDoc } from '@/lib/paths';
-
+import { Icon } from '@/components/ui/Icon';
+import { MediaFrame } from '@/components/ui/Media';
 import { ltr } from '@/components/ui/ltr';
+import { Picture } from '@/components/ui/Picture';
+import { mediaPath } from '@/lib/data/mediaPath';
+import { log } from '@/lib/log/logger';
+import { buildPath, type PathCollection, type PathDoc } from '@/lib/paths';
+import type { Media } from '@/payload-types';
 
 // Lexical text format bits (bold 1, italic 2); the editor offers no other inline format.
 const BOLD = 1;
@@ -18,19 +25,25 @@ const PROSE =
  * A rich-text body block as server HTML: Payload's JSX converters without the inline styles the
  * CSP blocks (text align, indent, nested list items, strikethrough), the H2s carrying the ids of
  * the in-page nav, internal links on their public paths, and Latin words as LTR islands.
- * shortcut: uploads keep Payload's default converter until TEMPLATES step 2. A linked document's
- * slug change refreshes the page: the readers tag the link targets' collections (published.ts).
+ * shortcut: uploads keep Payload's default converter; move them to Picture when an article shows
+ * inline photos. A linked document's slug change refreshes the page: the readers tag the link targets' collections (published.ts).
  */
-export function RichBody(props: {
-  data: SerializedEditorState;
-  ids: Map<object, string>;
-  className?: string;
-}) {
-  const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
+export function RichBody(props: { data: SerializedEditorState; ids: Map<object, string> }) {
+  const converters: JSXConvertersFunction<DefaultNodeTypes | ArticleBlockNode> = ({
+    defaultConverters,
+  }) => ({
     ...defaultConverters,
-    // shortcut: the article blocks (H8: callout, table, video) render nothing, not Payload's
-    // «unknown node»; TEMPLATES step 2 replaces these with their converters.
-    blocks: { callout: () => null, table: () => null, video: () => null },
+    blocks: {
+      callout: ({ node }) => callout(node.fields),
+      table: ({ node }) => table(node.fields),
+      video: ({ node }) => video(node.fields),
+    },
+    // Nothing for the visitor, instead of Payload's «unknown node».
+    unknown: ({ node }) => {
+      const { fields } = node as { fields?: { blockType?: string } };
+      log.warn({ node: node.type, block: fields?.blockType }, 'rich text: no converter');
+      return null;
+    },
     heading: ({ node, nodesToJSX }) => {
       const Tag = node.tag === 'h3' || node.tag === 'h4' ? node.tag : 'h2';
       return <Tag id={props.ids.get(node)}>{nodesToJSX({ nodes: node.children })}</Tag>;
@@ -68,8 +81,80 @@ export function RichBody(props: {
       converters={converters}
       disableIndent
       disableTextAlign
-      className={cx(PROSE, props.className)}
+      className={PROSE}
     />
+  );
+}
+
+// The article blocks as they lie in the body JSON (src/blocks/articleBlocks.ts).
+type CalloutFields = { tone?: string | null; text: string };
+type TableFields = { caption: string; head: string[]; rows: Array<{ cells: string[] }> };
+type VideoFields = { poster?: Media | number | null; summary: string };
+type ArticleBlockNode =
+  | SerializedBlockNode<CalloutFields & { blockType: 'callout' }>
+  | SerializedBlockNode<TableFields & { blockType: 'table' }>
+  | SerializedBlockNode<VideoFields & { blockType: 'video' }>;
+
+/** The Alert box without its live-region role: this text is part of the article. */
+function callout({ tone, text }: CalloutFields) {
+  const warns = tone === 'warning';
+  return (
+    <div role="note" className={cx('my-6', alertBoxClass(warns ? 'warning' : 'info'))}>
+      <Icon
+        name={warns ? 'warning' : 'info'}
+        className={cx('mt-[.2em]', warns ? 'text-warning' : 'text-info')}
+      />
+      <p className={warns ? 'font-semibold' : undefined}>{ltr(text)}</p>
+    </div>
+  );
+}
+
+/** Four columns do not fit a phone: the table scrolls in its own box, by keyboard too. */
+function table({ caption, head, rows }: TableFields) {
+  return (
+    <div role="region" aria-label={caption} tabIndex={0} className="my-6 overflow-x-auto">
+      <table className="w-full border-collapse text-small">
+        <caption className="pb-3 text-start font-semibold">{ltr(caption)}</caption>
+        <thead>
+          <tr className="border-b border-line-strong">
+            {head.map((cell, i) => (
+              <th key={i} scope="col" className="min-w-32 py-3 pe-4 text-start font-semibold">
+                {ltr(cell)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, i) => (
+            <tr key={i} className="border-b border-line">
+              {row.cells.map((cell, j) => (
+                <td key={j} className="py-3 pe-4 align-top">
+                  {ltr(cell)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/**
+ * The rule of the testimonials (VoicesSection): a video plays only with Persian captions (WCAG
+ * 1.2.2) and the block has no captions file, so the poster and the written summary stand for it.
+ */
+function video({ poster, summary }: VideoFields) {
+  const image = poster && typeof poster === 'object' && mediaPath(poster.url) ? poster : null;
+  return (
+    <figure className="my-6 grid gap-3">
+      {image ? (
+        <MediaFrame>
+          <Picture media={image} sizes="(min-width: 744px) 42rem, 100vw" />
+        </MediaFrame>
+      ) : null}
+      <figcaption className="text-small text-ink-muted">{ltr(summary)}</figcaption>
+    </figure>
   );
 }
 

@@ -17,6 +17,5 @@
     "deploy/**/*.{cjs,ts}"
   ],
   "ignoreBinaries": ["age", "openssl"],
-  "ignoreDependencies": ["date-fns"],
   "ignoreExportsUsedInFile": true
 }

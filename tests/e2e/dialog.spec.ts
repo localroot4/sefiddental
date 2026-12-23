@@ -15,7 +15,6 @@ import {
   recordEvents,
   uniquePhone,
 } from '../helpers/booking';
-import { requireRoutes } from '../helpers/pending';
 import { captureTemplate } from '../helpers/screens';
 import { projectTheme } from '../helpers/theme';
 
@@ -24,8 +23,6 @@ const PAGE = '/qa/not-found';
 function only(testInfo: TestInfo, ...projects: string[]): void {
   test.skip(!projects.includes(testInfo.project.name), `runs in ${projects.join(', ')}`);
 }
-
-test.beforeEach(() => requireRoutes('bookingDialog'));
 
 const isDesktop = (testInfo: TestInfo) => testInfo.project.name.startsWith('desktop');
 const dialog = (page: Page) => page.getByRole('dialog', { name: t('booking.heading') });

@@ -13,18 +13,11 @@ import { ArticleMeta, Reading, SourceList } from './Article';
 import { Badge, Tag } from './Badge';
 import { CardRail, DentistCard, IndexList } from './Cards';
 import { DirectionsLinks, PhoneNumber } from './Contact';
-import { Fact, FactsRow, FaqList, NumberedSteps, Quote } from './Content';
-import {
-  EmptyState,
-  Loading,
-  PLACEHOLDER_SURFACE,
-  SkeletonCard,
-  SuccessCheck,
-  Toast,
-} from './Feedback';
+import { Fact, FactsRow, FaqList, NumberedSteps } from './Content';
+import { EmptyState, PLACEHOLDER_SURFACE, SuccessCheck } from './Feedback';
 import { hoursBadgeLabels } from './Hours';
 import { HoursBadge } from './HoursBadge';
-import { heroTitleSize, PageHero, Section, SectionHeader } from './Layout';
+import { Alternating, heroTitleSize, PageHero, Section, SectionHeader } from './Layout';
 import { MediaFrame, MediaPlaceholder } from './Media';
 import { Niche } from './Niche';
 import { Picture } from './Picture';
@@ -87,13 +80,8 @@ describe('ui components: content, media, cards', () => {
         <FactsRow facts={[{ value: 'v', caption: 'c' }]} />
         <FaqList items={[{ question: 'q', answer: 'a', open: true }]} />
         <NumberedSteps items={[{ title: 't', text: 'x' }]} />
-        <Quote cite="c">q</Quote>
         <EmptyState action={<a href="/x">a</a>}>e</EmptyState>
-        <Loading label="l">
-          <SkeletonCard />
-        </Loading>
         <SuccessCheck compact />
-        <Toast open>t</Toast>
         <Section labelledBy="s">
           <SectionHeader id="s" title="t" lead="l" action={<a href="/x">a</a>} />
         </Section>
@@ -242,7 +230,7 @@ describe('ui components: content, media, cards', () => {
     const root = niche(false);
     expect(root.querySelector('source')!.getAttribute('type')).toBe('image/avif');
     const img = root.querySelector('img')!;
-    expect(img.getAttribute('src')).toMatch(/^\/niche\/implant-\d+\.webp$/);
+    expect(img.getAttribute('src')).toMatch(/^\/niche\/implant-\d+\.webp\?v=\w{8}$/);
     expect(img.getAttribute('alt')).toBe('');
     expect(img.getAttribute('loading')).toBe('lazy');
     expect(niche(true).querySelector('img')!.getAttribute('loading')).toBe('eager');
@@ -390,6 +378,29 @@ describe('ui components: content, media, cards', () => {
     expect(renderToStaticMarkup(<DirectionsLinks maps={null} />)).toBe('');
   });
 
+  it('UK1d two cards share the row from 744 px, four stand four across', () => {
+    const rail = (n: number) =>
+      renderToStaticMarkup(
+        <CardRail label="r">
+          {Array.from({ length: n }, (_, i) => (
+            <i key={i} />
+          ))}
+        </CardRail>,
+      );
+    expect(rail(2)).toContain('md:grid-cols-2');
+    expect(rail(3)).toContain('lg:grid-cols-3');
+    expect(rail(4)).toContain('lg:grid-cols-4');
+  });
+
+  it('UK7b a soft last band runs on under the rounded corners of the booking ground', () => {
+    const section = (tone: string) => <i>{tone}</i>;
+    const html = (n: number) =>
+      renderToStaticMarkup(<Alternating sections={Array.from({ length: n }, () => section)} />);
+    expect(html(2)).toMatch(/<i>soft<\/i><div aria-hidden="true" class="[^"]*bg-brand-soft/);
+    expect(html(3)).not.toContain('bg-brand-soft');
+    expect(html(0)).toBe('');
+  });
+
   it('UK7 page hero: one H1; the text and its actions come before the media; compact drops the media', () => {
     const { container } = render(
       <PageHero title="عنوان" actions={<a href="/x">a</a>} media={<i />} />,
@@ -424,20 +435,6 @@ describe('ui components: content, media, cards', () => {
     expect(track.getAttribute('srclang')).toBe('fa');
     expect(track.getAttribute('src')).toBe('/v.fa.vtt');
     expect(track.getAttribute('label')).toBe('فارسی');
-  });
-
-  it('UK9 toast: the live region is always exposed; the panel hides and keeps its text', () => {
-    const classes = (el: Element) => el.className.split(' ');
-    const closed = render(<Toast open={false}>ذخیره شد</Toast>);
-    const region = closed.getByRole('status');
-    expect(classes(region)).not.toContain('invisible');
-    const panel = region.firstElementChild!;
-    expect(classes(panel)).toContain('invisible');
-    // The last message stays rendered so the fade-out is not an empty box.
-    expect(panel.textContent).toBe('ذخیره شد');
-    closed.rerender(<Toast open>ذخیره شد</Toast>);
-    expect(classes(panel)).toContain('visible');
-    expect(classes(panel)).not.toContain('invisible');
   });
 
   it('UK10 island-safe components carry no icon or message code: glyphs arrive as nodes (F2)', () => {

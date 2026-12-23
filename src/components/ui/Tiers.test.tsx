@@ -38,14 +38,12 @@ describe('tier choice mode (freeze G13, F24)', () => {
     expect(screen.getByRole('radio', { name: 'VIP' }).closest('h3')).not.toBeNull();
   });
 
-  it('TC2 the checked card gets the oak border and shows its badge: data-checked with JavaScript, :has() only without', () => {
+  it('TC2 the checked tier gets the oak line and shows its badge: data-checked with JavaScript, :has() only without', () => {
     render(<TierComparison label="سطح‌ها" tiers={TIERS} choice={choice} />);
     const card = screen.getByRole('radio', { name: 'VIP' }).closest('article')!;
     expect(card.hasAttribute('data-choice-item')).toBe(true);
     const cls = card.className.split(' ');
-    expect(cls).toContain('data-checked:bg-surface');
     expect(cls).toContain('data-checked:border-oak');
-    expect(cls).toContain('noscript:has-[input:checked]:bg-surface');
     expect(cls).toContain('noscript:has-[input:checked]:border-oak');
     const badge = [...card.querySelectorAll('span')].findLast(
       (s) => s.textContent === 'انتخاب شما',
@@ -94,16 +92,10 @@ describe('tier choice mode (freeze G13, F24)', () => {
   it('TC6 three columns from 744 px: the scroller is only for phones (screens 21)', () => {
     render(<TierComparison label="سطح‌ها" tiers={TIERS} choice={choice} />);
     const scroller = screen.getByRole('region', { name: 'سطح‌ها' }).className.split(' ');
-    for (const cls of [
-      'md:mx-0',
-      'md:grid-flow-row',
-      'md:grid-cols-3',
-      'md:overflow-visible',
-      'md:px-0',
-    ]) {
+    for (const cls of ['md:mx-0', 'md:grid-flow-row', 'md:grid-cols-3', 'md:overflow-visible']) {
       expect(scroller).toContain(cls);
     }
-    expect(scroller.filter((cls) => cls.startsWith('lg:'))).toEqual([]);
+    expect(scroller.filter((cls) => cls.startsWith('lg:grid'))).toEqual([]);
   });
 
   it('TC6b a narrow card moves the badge under the name instead of breaking it in two', () => {

@@ -41,7 +41,7 @@ only. Every event fires once per interaction and never blocks navigation.
 | `save_contact` | The vCard downloaded from a success state | `location` | `data-track` | no |
 | `content_to_service` | A plain link from a guide or an article to a service or service category page (both live under `/خدمات/<slug>`, so the URL cannot tell them apart) | `location` (`article`), `from_slug` | `TrackListener`, by the link target | no |
 | `theme_toggle` | A manual theme change | `location`, `to` | theme button | no |
-| `scene_view` | A home scene reached: once per scene per page view, when the scene's top crosses the viewport middle (IntersectionObserver, `rootMargin: 0px 0px -50% 0px`); at every tier, with or without the scroll engine | `location` = the scene id (`hero`, `trust`, `services`, `restoration`, `workflow`, `compare`, `dentists`, `voices`, `first-visit`, `booking`, `footer`) | `ExperienceRoot` | no |
+| `scene_view` | A home scene reached: once per scene per page view, when the scene's top crosses the viewport middle (IntersectionObserver, `rootMargin: 0px 0px -50% 0px`) | `location` = the scene id (`hero`, `trust`, `services`, `restoration`, `workflow`, `compare`, `dentists`, `voices`, `first-visit`, `booking`, `footer`) | `ExperienceRoot` | no |
 
 The `tel:115` link of the emergency safety box is not tracked.
 
@@ -72,8 +72,7 @@ stored as is.
 
 - Markup: `data-track="<event>"` and `data-tier` or `data-provider` on the
   element; `data-location`, `data-service-key` and `data-from-slug` on the
-  element or any ancestor. `data-tier` is never inherited: `<html
-  data-tier>` is the graphics quality tier. `TrackListener` (one delegated
+  element or any ancestor. `data-tier` is never inherited. `TrackListener` (one delegated
   click listener, capture phase, nearest `[data-track]` only) reads them.
   Editors never touch JavaScript.
 - Components: `ButtonLink`, `Button`, `TextLink` and `PhoneNumber` take

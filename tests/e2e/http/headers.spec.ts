@@ -8,7 +8,6 @@ import { expect, test, type APIResponse } from '@playwright/test';
 
 import { ADMIN_ROUTE, PAGE_PATHS } from '@/lib/paths';
 
-import { requireRoutes } from '../../helpers/pending';
 import { e2eAccounts } from '../../helpers/users';
 
 const STATIC_SET: Record<string, string> = {
@@ -115,7 +114,6 @@ test('T-HD4 API JSON: static set, the API policy, DENY, noindex, request id', as
 });
 
 test('T-HD5 /api/health carries the API set too', async ({ request }) => {
-  requireRoutes('health');
   const response = await request.get('/api/health');
   expectStaticSet(response, '/api/health');
   expect(response.headers()['content-security-policy']).toBe(API_CSP);

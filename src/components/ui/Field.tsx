@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from 'react';
+import type { InputHTMLAttributes, ReactNode } from 'react';
 
 import { cx } from './cx';
 import { Icon } from './Icon';
@@ -22,24 +22,17 @@ export function describedBy(props: FieldText): string | undefined {
 export const CONTROL =
   'w-full rounded-control border-[1.5px] border-line-strong bg-surface-raised px-4 py-2 leading-[1.5] text-ink transition-colors hover:not-disabled:not-aria-invalid:border-ink-muted focus-visible:border-brand aria-invalid:border-danger aria-invalid:outline-danger disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:opacity-50';
 
-function FieldShell(
-  props: FieldText & { children: ReactNode; footer?: ReactNode; className?: string },
-) {
+function FieldShell(props: FieldText & { children: ReactNode }) {
   return (
-    <div className={cx('grid content-start gap-2', props.className)}>
+    <div className="grid content-start gap-2">
       <label htmlFor={props.id} className="text-small font-semibold">
         {props.label}
       </label>
       {props.children}
-      {props.help || props.footer ? (
-        <div className="flex items-start justify-between gap-3">
-          {props.help ? (
-            <p id={`${props.id}-help`} className="text-caption text-ink-muted">
-              {props.help}
-            </p>
-          ) : null}
-          {props.footer}
-        </div>
+      {props.help ? (
+        <p id={`${props.id}-help`} className="text-caption text-ink-muted">
+          {props.help}
+        </p>
       ) : null}
       {props.error ? (
         <p id={`${props.id}-error`} className="flex gap-1 text-small font-medium text-danger">
@@ -61,15 +54,13 @@ export function TextField({
   help,
   error,
   kind = 'text',
-  className,
   ...input
 }: FieldText & {
   kind?: 'text' | 'tel';
-  className?: string;
 } & Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'type' | 'children'>) {
   const tel = kind === 'tel';
   return (
-    <FieldShell id={id} label={label} help={help} error={error} className={className}>
+    <FieldShell id={id} label={label} help={help} error={error}>
       <input
         autoComplete={tel ? 'tel' : undefined}
         inputMode={tel ? 'numeric' : undefined}
@@ -85,63 +76,16 @@ export function TextField({
   );
 }
 
-/** Multi-line field with an optional live counter («۰/۵۰۰», an LTR island the island updates). */
-export function TextAreaField({
-  id,
-  label,
-  help,
-  error,
-  counter,
-  className,
-  ...textarea
-}: FieldText & { counter?: string; className?: string } & Omit<
-    TextareaHTMLAttributes<HTMLTextAreaElement>,
-    'id' | 'children'
-  >) {
-  return (
-    <FieldShell
-      id={id}
-      label={label}
-      help={help}
-      error={error}
-      className={className}
-      footer={
-        counter ? (
-          <span
-            id={`${id}-counter`}
-            dir="ltr"
-            className={cx('shrink-0 text-caption', error ? 'text-danger' : 'text-ink-muted')}
-          >
-            {counter}
-          </span>
-        ) : null
-      }
-    >
-      <textarea
-        {...textarea}
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy({ id, label, help, error })}
-        className={cx(CONTROL, 'min-h-24 resize-y')}
-      />
-    </FieldShell>
-  );
-}
-
 /**
  * One radio styled as a 44 px pill (DESIGN.md Chips): the native input covers the label at
  * opacity 0, so arrow keys move inside the group and the ring shows on the pill. The pill is a
  * span after the input, so its checked, hover and ring styles are `peer-*` and `group-*` variants
- * (no `:has()`), with or without JavaScript; `className` styles the pill.
+ * (no `:has()`), with or without JavaScript.
  */
 export function Chip({
   label,
-  className,
   ...input
-}: { label: ReactNode; className?: string } & Omit<
-  InputHTMLAttributes<HTMLInputElement>,
-  'type' | 'children'
->) {
+}: { label: ReactNode } & Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'children'>) {
   return (
     <label
       className={cx(
@@ -162,7 +106,6 @@ export function Chip({
           // the same box (a wider border would move the row: Chrome rounds 1.5 px down to 1).
           'peer-checked:shadow-[inset_0_0_0_1.5px_var(--color-brand)]',
           'outline-offset-2 outline-focus peer-focus-visible:outline-2',
-          className,
         )}
       >
         {label}
@@ -177,10 +120,9 @@ export function ChipGroup(props: {
   name: string;
   options: Array<{ value: string; label: ReactNode; disabled?: boolean }>;
   defaultValue?: string;
-  className?: string;
 }) {
   return (
-    <fieldset className={cx('min-w-0', props.className)}>
+    <fieldset className="min-w-0">
       <legend className="mb-2 text-small font-semibold">{props.legend}</legend>
       <div className="flex flex-wrap gap-2">
         {props.options.map((option) => (

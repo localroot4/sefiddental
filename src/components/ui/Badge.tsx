@@ -11,17 +11,12 @@ const BADGE = {
 } as const;
 
 /** Badge (DESIGN.md 3.35): 24 px, 8 px radius, caption 600. */
-export function Badge(props: {
-  tone?: keyof typeof BADGE;
-  children: ReactNode;
-  className?: string;
-}) {
+export function Badge(props: { tone?: keyof typeof BADGE; children: ReactNode }) {
   return (
     <span
       className={cx(
         'inline-flex min-h-6 items-center rounded-badge px-2 text-caption leading-none font-semibold whitespace-nowrap',
         BADGE[props.tone ?? 'neutral'],
-        props.className,
       )}
     >
       {props.children}
@@ -33,12 +28,11 @@ export function Badge(props: {
  * Tag: a short label in a 32 px pill (a category, a topic). As a link it gains the hover fill and
  * a 44 px hit area around the same pill, so a row of tags keeps one height.
  */
-export function Tag(props: { children: ReactNode; href?: string; className?: string }) {
+export function Tag(props: { children: ReactNode; href?: string }) {
   const classes = cx(
     'inline-flex min-h-8 items-center rounded-control bg-brand-soft px-3 text-caption font-medium text-brand-strong',
     props.href &&
       "relative transition-colors after:absolute after:inset-x-0 after:inset-y-[-6px] after:content-[''] hover:bg-[color-mix(in_srgb,var(--color-brand)_18%,var(--color-brand-soft))]",
-    props.className,
   );
   return props.href ? (
     <a href={props.href} className={classes}>

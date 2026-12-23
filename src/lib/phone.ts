@@ -1,11 +1,10 @@
-import { z } from 'zod';
-
-import { toLatinDigits, toPersianDigits } from './persianText';
+import { toLatinDigits, toPersianDigits } from './digits';
 
 /**
  * Iranian phone numbers: parse any digit form and common prefix, validate, store E.164, display
- * with Persian digits. The same parser runs in the browser and in route handlers; the server
- * result is the only one that counts. Error messages never include the input value.
+ * with Persian digits. The same parser runs in the form islands and in route handlers; the server
+ * result is the only one that counts. Error messages never include the input value. No zod and no
+ * persianText here: the islands would ship them to every visitor.
  */
 
 export type PhoneAccept = 'mobile' | 'mobile-or-landline';
@@ -59,19 +58,6 @@ export function parseIranPhone(input: unknown, options: { accept?: PhoneAccept }
   }
   return { ok: false, reason: 'invalid' };
 }
-
-/** Server boundary: a string of at most 64 characters, out as E.164 (mobile only). */
-export const mobilePhoneSchema: z.ZodType<string> = z
-  .string()
-  .max(64)
-  .transform((value, ctx) => {
-    const result = parseIranPhone(value, { accept: 'mobile' });
-    if (!result.ok) {
-      ctx.issues.push({ code: 'custom', message: PHONE_ERRORS[result.reason], input: value });
-      return z.NEVER;
-    }
-    return result.e164;
-  });
 
 function nationalOf(e164: string, caller: string): string {
   if (!E164.test(e164)) {

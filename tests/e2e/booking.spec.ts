@@ -24,7 +24,6 @@ import {
   uniquePhone,
 } from '../helpers/booking';
 import { watchConsoleErrors } from '../helpers/console';
-import { requireRoutes } from '../helpers/pending';
 import { captureTemplate } from '../helpers/screens';
 import { projectTheme } from '../helpers/theme';
 
@@ -35,8 +34,6 @@ const NOTE_TOO_LONG = t('booking.noteTooLong');
 function only(testInfo: TestInfo, ...projects: string[]): void {
   test.skip(!projects.includes(testInfo.project.name), `runs in ${projects.join(', ')}`);
 }
-
-test.beforeEach(() => requireRoutes('booking', 'bookingSuccess'));
 
 const form = (page: Page) => page.locator('#bk-page');
 const submitButton = (page: Page) => form(page).getByRole('button', { name: t('booking.submit') });

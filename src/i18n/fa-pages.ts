@@ -4,7 +4,6 @@ export const PAGES_MESSAGES = {
   'pages.book': 'رزرو نوبت',
   'pages.whatsapp': 'پیام در واتساپ',
   // Generic WhatsApp prefill (conversion.md 8): no personal data.
-  'pages.whatsappText': 'سلام، از سایت کلینیک سفید پیام می‌دهم. سؤالی دربارهٔ نوبت دارم.',
   'pages.telegram': 'پیام در تلگرام',
   'pages.allServices': 'همهٔ خدمات',
 
@@ -50,6 +49,7 @@ export const PAGES_MESSAGES = {
   'pages.address.landline': 'تلفن ثابت',
   'pages.address.mobile': 'موبایل',
   'pages.address.hours': 'ساعات کاری',
+  'pages.address.entrance': 'ورودی کلینیک؛ تابلوی سفید بالای در است.',
   'pages.address.access': 'راه رسیدن به کلینیک',
 
   // Patient guides.

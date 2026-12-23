@@ -16,7 +16,7 @@ export const SERVICES_PREFIX = '/خدمات/';
 
 /**
  * GA4-only parameters a tracked element carries (docs/analytics.md); `from_slug` may sit on an
- * ancestor. `data-tier` is read on the element only: <html data-tier> is the quality tier.
+ * ancestor. `data-tier` is read on the element only.
  */
 const EXTRAS = [
   ['data-provider', 'provider', false],

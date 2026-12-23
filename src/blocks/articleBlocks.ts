@@ -10,7 +10,7 @@ import { CalloutBlock } from './index';
  * H8, C20, C21: the blocks of the article body (Lexical BlocksFeature `blocks`, never
  * `inlineBlocks`, so a table or a figure never sits inside a paragraph). They live in the body
  * JSON: no table. Contract (plan 2.1): callout {tone, text}, table {caption, head[2-4],
- * rows[{cells}]}, video {video, poster, summary}. TEMPLATES renders them in RichBody.
+ * rows[{cells}]}, video {video, poster, summary}. RichBody renders them.
  */
 
 export const TableBlock: Block = {

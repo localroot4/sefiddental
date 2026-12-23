@@ -24,17 +24,15 @@ export function HoursBadge(props: {
   state: HoursStateName | null;
   labels: Record<HoursStateName, string>;
   icon: ReactNode;
-  className?: string;
 }) {
   if (!props.state) {
-    return <Skeleton className={cx('h-8 w-[9rem] rounded-control', props.className)} />;
+    return <Skeleton className="h-8 w-[9rem] rounded-control" />;
   }
   return (
     <span
       className={cx(
         'inline-flex min-h-8 items-center gap-2 text-small font-semibold',
         TONE[props.state],
-        props.className,
       )}
     >
       {props.icon}

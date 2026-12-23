@@ -41,22 +41,12 @@ export const alertBoxClass = (tone: AlertTone) =>
 
 /**
  * Alert (DESIGN.md Alerts): a bold first line and an optional body. `role="alert"` for danger,
- * `role="status"` otherwise. Article callouts reuse it.
+ * `role="status"` otherwise. Article callouts reuse its box.
  */
-export function Alert(props: {
-  tone: AlertTone;
-  title: ReactNode;
-  children?: ReactNode;
-  id?: string;
-  className?: string;
-}) {
+export function Alert(props: { tone: AlertTone; title: ReactNode; children?: ReactNode }) {
   const tone = TONE[props.tone];
   return (
-    <div
-      id={props.id}
-      role={props.tone === 'danger' ? 'alert' : 'status'}
-      className={cx(alertBoxClass(props.tone), props.className)}
-    >
+    <div role={props.tone === 'danger' ? 'alert' : 'status'} className={alertBoxClass(props.tone)}>
       <Icon name={tone.name} className={cx('mt-[.1em]', tone.icon)} />
       <div className="grid gap-1">
         <p className="font-semibold">{props.title}</p>

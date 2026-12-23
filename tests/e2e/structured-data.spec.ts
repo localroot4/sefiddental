@@ -21,7 +21,7 @@ import {
   type JsonLdNode,
   type SeoTemplate,
 } from '../helpers/jsonld';
-import { routeExists } from '../helpers/pending';
+import { casesRouteExists } from '../helpers/pending';
 
 function only(testInfo: TestInfo, ...projects: string[]): void {
   test.skip(!projects.includes(testInfo.project.name), `runs in ${projects.join(', ')}`);
@@ -30,10 +30,8 @@ function only(testInfo: TestInfo, ...projects: string[]): void {
 /** Every template whose route exists in this build; the article ones are found on the hub. */
 async function templates(request: APIRequestContext): Promise<SeoTemplate[]> {
   const list = [...FIXED_TEMPLATES];
-  if (routeExists('cases')) list.push(CASES);
-  if ((['articlesHub', 'article', 'articleCategory', 'tag'] as const).every(routeExists)) {
-    list.push(ARTICLES_HUB, ...(await articleTemplates(request)));
-  }
+  if (casesRouteExists()) list.push(CASES);
+  list.push(ARTICLES_HUB, ...(await articleTemplates(request)));
   return list;
 }
 

@@ -1,12 +1,13 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 import {
   formatPhoneFa,
   maskPhone,
   maskPhoneInline,
-  mobilePhoneSchema,
   parseIranPhone,
-  PHONE_ERRORS,
   phoneSearchFragment,
   REGISTERED_NUMBER_LABEL,
   telHref,
@@ -59,6 +60,8 @@ const PARSE: Array<[id: string, input: unknown, options: object, expected: objec
   ['P26 letters dropped, too short', '0912abc4567', {}, { ok: false, reason: 'invalid' }],
   ['P27 foreign number', '+1 202 555 0100', {}, { ok: false, reason: 'invalid' }],
   ['P28 + only at the start', '09123456789+', {}, { ok: false, reason: 'invalid' }],
+  ['P28b a second +', '+98+9123456789', {}, { ok: false, reason: 'invalid' }],
+  ['P28c trunk 0 after 0098', '009809123456789', {}, MOBILE],
   [
     'P29 landline allowed where a landline is acceptable',
     '02155101054',
@@ -122,29 +125,9 @@ describe('phone rules', () => {
     }
   });
 
-  it('P-SCHEMA mobilePhoneSchema returns E.164 or the exact Persian message', () => {
-    expect(mobilePhoneSchema.parse('۰۹۱۲ ۳۴۵ ۶۷۸۹')).toBe('+989123456789');
-    for (const [input, reason] of [
-      ['', 'empty'],
-      ['0912345678', 'invalid'],
-      ['02155101054', 'landline'],
-    ] as const) {
-      const result = mobilePhoneSchema.safeParse(input);
-      expect(result.success).toBe(false);
-      expect(result.error?.issues[0]?.message).toBe(PHONE_ERRORS[reason]);
-    }
-  });
-
-  it('P-SCHEMA-MAX input over 64 characters is rejected before parsing', () => {
-    const result = mobilePhoneSchema.safeParse(`09123456789${' '.repeat(60)}`);
-    expect(result.success).toBe(false);
-    expect(result.error?.issues[0]?.code).toBe('too_big');
-  });
-
-  it('P-ERRORS messages never contain the input', () => {
-    const input = '0912345678';
-    const result = mobilePhoneSchema.safeParse(input);
-    expect(JSON.stringify(result.error?.issues.map((i) => i.message))).not.toContain(input);
+  it('P-LEAN the module the form islands import stays free of zod and the text normalizer', () => {
+    const source = readFileSync(path.resolve('src/lib/phone.ts'), 'utf8');
+    expect([...source.matchAll(/from '([^']+)'/g)].map((m) => m[1])).toEqual(['./digits']);
   });
 
   it('P-E164 display helpers fail loud on a value that is not Iranian E.164', () => {

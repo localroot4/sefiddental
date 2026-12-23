@@ -1,3 +1,4 @@
+import { idOf } from '@/lib/data/idOf';
 import { getPublished } from '@/lib/data/published';
 import { readEnv } from '@/lib/env';
 import { buildPath, isGuideKey, type PathCollection } from '@/lib/paths';
@@ -50,9 +51,6 @@ export const articleLastmod = (doc: {
   updatedAt: string;
 }) => doc.contentUpdatedAt ?? doc.publishedAt ?? doc.updatedAt;
 
-const idOf = (value: number | { id: number } | null | undefined) =>
-  typeof value === 'object' && value !== null ? value.id : value;
-
 const LOADERS: Record<SitemapName, () => Promise<SitemapEntry[]>> = {
   async pages() {
     const [pages, articles, doctors] = await Promise.all([
@@ -96,7 +94,7 @@ const LOADERS: Record<SitemapName, () => Promise<SitemapEntry[]>> = {
       getPublished('articles', { sort: '-publishedAt' }),
       getPublished('article-categories', { sort: 'slug' }),
     ]);
-    const perCategory = new Map<number | null | undefined, { count: number; lastmod: string }>();
+    const perCategory = new Map<number | null, { count: number; lastmod: string }>();
     for (const article of articles) {
       const id = idOf(article.category);
       const lastmod = new Date(articleLastmod(article)).toISOString();

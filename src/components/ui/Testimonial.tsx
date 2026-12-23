@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
 
-import { cx } from './cx';
-
 /**
  * Testimonial card (DESIGN.md 3.22, family H): a self-hosted video in a 4:5 frame (studio
  * decision, Q-11) that streams only on play (`preload="none"`, poster first), the patient's label
@@ -20,10 +18,9 @@ export function TestimonialCard(props: {
     captions: { src: string; srclang: 'fa'; label: string };
   };
   media?: ReactNode;
-  className?: string;
 }) {
   return (
-    <figure className={cx('grid content-start gap-3', props.className)}>
+    <figure className="grid content-start gap-3">
       <div className="relative aspect-[4/5] overflow-hidden rounded-card bg-surface-sunken">
         {props.video ? (
           <video

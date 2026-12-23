@@ -4,7 +4,6 @@ import { t } from '@/i18n/fa';
 import { formatJalali } from '@/lib/jalali';
 import { toPersianDigits } from '@/lib/persianText';
 
-import { cx } from './cx';
 import { Icon } from './Icon';
 import { TextLink } from './TextLink';
 
@@ -60,12 +59,11 @@ export function ArticleMeta(props: {
   updatedAt?: string | Date | null;
   readingMinutes?: number | null;
   reviewer?: ReactNode;
-  className?: string;
 }) {
   const updated = props.updatedAt ? new Date(props.updatedAt) : null;
   const valid = updated && !Number.isNaN(updated.getTime()) ? updated : null;
   return (
-    <div className={cx('grid content-start gap-1 text-caption text-ink-muted', props.className)}>
+    <div className="grid content-start gap-1 text-caption text-ink-muted">
       {valid || props.readingMinutes ? (
         <p>
           {valid ? (
@@ -94,14 +92,10 @@ export function ArticleMeta(props: {
  * The sources (copy-guidelines: every service page and article lists its sources) in a closed
  * disclosure, numbered in Persian digits. Titles are often Latin, so each title is isolated.
  */
-export function SourceList(props: {
-  id?: string;
-  items: Array<{ label: string; href?: string }>;
-  className?: string;
-}) {
+export function SourceList(props: { id?: string; items: Array<{ label: string; href?: string }> }) {
   if (props.items.length === 0) return null;
   return (
-    <details id={props.id} className={cx('faq group border-y border-line', props.className)}>
+    <details id={props.id} className="faq group border-y border-line">
       <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold transition-colors hover:text-brand-strong [&::-webkit-details-marker]:hidden">
         <h2>{t('ui.article.sources')}</h2>
         <Icon name="caret-down" className="text-brand transition-transform group-open:rotate-180" />
@@ -139,13 +133,10 @@ export function PersonBox(props: {
   href?: string | null;
   photo?: ReactNode;
   date?: { label: string; value: string };
-  className?: string;
 }) {
   const date = props.date ? new Date(props.date.value) : null;
   return (
-    <div
-      className={cx('flex items-center gap-4 rounded-card border border-line p-4', props.className)}
-    >
+    <div className="flex items-center gap-4 rounded-card border border-line p-4">
       {props.photo ? (
         <span className="relative size-14 shrink-0 overflow-hidden rounded-control bg-surface-sunken">
           {props.photo}

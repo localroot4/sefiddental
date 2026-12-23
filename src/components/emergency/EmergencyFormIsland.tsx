@@ -3,15 +3,14 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 
 import { cx } from '@/components/ui/cx';
-import { BOOKING_FIELDS as F, NOTE_MAX } from '@/components/booking/fields';
-import { parseMobile } from '@/components/booking/phoneInput';
+import { BOOKING_FIELDS as F, NAME_MAX, NOTE_MAX, utmOf } from '@/components/booking/fields';
 import { renewFormSession } from '@/components/chrome/formSession';
 import type { FieldError, FieldErrors, Triage } from '@/lib/booking/request';
 import type { HoursStateName } from '@/lib/hoursState';
 import { toPersianDigits } from '@/lib/digits';
+import { parseIranPhone } from '@/lib/phone';
 import { track } from '@/lib/track/track';
 
-const NAME_MAX = 80;
 // The server's time trap (formTokens MIN_AGE_MS): a post younger than this is stored as suspicious.
 const TOKEN_MIN_AGE_MS = 2000;
 
@@ -51,11 +50,6 @@ type Done = { callback: string | null; masked: string };
 type Errors = Partial<Record<'phone' | 'name' | 'note' | 'triage', string>>;
 
 const describe = (...ids: Array<string | false>) => ids.filter(Boolean).join(' ') || undefined;
-
-function utmOf(search: string): string {
-  const params = new URLSearchParams(search);
-  return new URLSearchParams([...params].filter(([key]) => key.startsWith('utm_'))).toString();
-}
 
 /**
  * The emergency form's behaviour (docs/conversion.md 7.3, 5.1-5.4; emergency spec 6.2). The
@@ -156,7 +150,7 @@ export function EmergencyFormIsland(props: {
       .map((box) => box.value);
 
   const phoneMessage = (text: string) => {
-    const parsed = parseMobile(text);
+    const parsed = parseIranPhone(text);
     return parsed.ok ? undefined : labels.errors[parsed.reason];
   };
   const clientErrors = (): Errors => ({

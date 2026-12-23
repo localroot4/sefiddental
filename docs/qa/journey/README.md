@@ -4,7 +4,7 @@ The home journey (`docs/experience/journey.md`) at every dock of the courier (`N
 and half way through every travel (`NN-travel-<from>-<to>`), at 1440x900 and 1024x768
 (tier 2, the WebGL courier) and 390x844 (tier 1, the DOM courier), light and dark, on the client
 preview build (DEMO_CONTENT, e2e database). JPEG, at most 1000 px wide. Shot with
-`node docs/qa/journey/capture.mjs <origin>` in Chromium with SwiftShader (no GPU), 2026-11-06.
+a script that left the repo with the journey, in Chromium with SwiftShader (no GPU), 2026-11-06.
 
 Docks per width: 1440 and 1024 show all eight; 390 shows services, restoration, smile and
 footer (the other boxes exist from 1024 px only). At the footer dock the courier is hidden: the

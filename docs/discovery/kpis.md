@@ -69,5 +69,4 @@ Notes:
 
 Weekly (receptionist, 10 minutes): bookings, response time, spam, emergency
 misuse. Monthly (client, 30 minutes): the table above, top 10 queries, top 10
-pages, new reviews, next month's content calendar. Template arrives in
-phase 10 (`docs/seo/report-template.md`).
+pages, new reviews, next month's content calendar.

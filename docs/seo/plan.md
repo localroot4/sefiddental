@@ -117,4 +117,3 @@ e2e spec `tests/e2e/structured-data.spec.ts` check every template's graph.
 - Search Console: queries, pages, coverage, Core Web Vitals, enhancements.
 - GA4 events and conversions: `docs/conversion.md` section 9.
 - KPI tree and review ritual: `docs/discovery/kpis.md`.
-- Monthly report template in `docs/seo/report-template.md` (phase 10).

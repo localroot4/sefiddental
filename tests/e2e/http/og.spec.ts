@@ -19,7 +19,7 @@ import {
   type JsonLdNode,
   type SeoTemplate,
 } from '../../helpers/jsonld';
-import { routeExists } from '../../helpers/pending';
+import { casesRouteExists } from '../../helpers/pending';
 import { qaScreenshotDir } from '../../helpers/screens';
 import { APP_ORIGIN } from '../../helpers/servers';
 
@@ -37,10 +37,8 @@ const SMALL_COVER: SeoTemplate = {
 /** Every template whose route exists in this build; the article ones are found on the hub. */
 async function templates(request: APIRequestContext): Promise<SeoTemplate[]> {
   const list = [...FIXED_TEMPLATES];
-  if (routeExists('cases')) list.push(CASES);
-  if ((['articlesHub', 'article', 'articleCategory', 'tag'] as const).every(routeExists)) {
-    list.push(ARTICLES_HUB, ...(await articleTemplates(request)), SMALL_COVER);
-  }
+  if (casesRouteExists()) list.push(CASES);
+  list.push(ARTICLES_HUB, ...(await articleTemplates(request)), SMALL_COVER);
   return list;
 }
 
@@ -98,9 +96,7 @@ test('T-OG2 a post and a dentist share the og size of their cover or photo (H14a
 }) => {
   const dentist = FIXED_TEMPLATES.find((t) => t.name === 'dentist')!;
   const withImages = [dentist];
-  if ((['articlesHub', 'article'] as const).every(routeExists)) {
-    withImages.push((await articleTemplates(request)).find((t) => t.name === 'article')!);
-  }
+  withImages.push((await articleTemplates(request)).find((t) => t.name === 'article')!);
   for (const template of withImages) {
     const og = await shareImage(request, template);
     // Payload names a size file <name>-<width>x<height>.<ext> (Media.ts `og`: JPEG).

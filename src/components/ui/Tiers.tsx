@@ -35,12 +35,12 @@ const SHOW = [
 ];
 
 /**
- * Tier comparison (DESIGN.md 3.19): one article per tier with a definition list. Under 744 px a
- * native snap scroller bleeding into the gutters (the page never scrolls sideways); from 744 three
- * equal columns, so a tablet never cuts a card without a cue. `selectedKey` (the oak border with
- * its badge) is for a page where the visitor picked one. With `choice` the visitor picks on the
+ * Tier comparison (family D): the tiers on one oak shelf (`.shelf`; its ends are on the grid
+ * edge), each with a definition list. Under 744 px a native snap scroller bleeding into the gutters
+ * (the page never scrolls sideways); from 744 three equal columns, so a tablet never cuts a card
+ * without a cue. `selectedKey` (the oak line with its badge) is for a page where the visitor picked one. With `choice` the visitor picks on the
  * page: a native radio in each card heading, none checked in the server HTML (F24), the whole card
- * its hit area; the checked card takes the oak border and the CTA under the cards carries its tier. CSS
+ * its hit area; the checked card takes the oak line and the CTA under the cards carries its tier. CSS
  * reads the choice from `data-choice` and `data-checked` (choices.ts); without JavaScript from
  * `:has()` rules that exist only then (`noscript:`), so it works without JavaScript too.
  */
@@ -50,23 +50,17 @@ export function TierComparison(props: {
   selectedKey?: string;
   selectedLabel?: ReactNode;
   choice?: TierChoice;
-  headingLevel?: 'h3' | 'h4';
-  className?: string;
 }) {
   const { choice } = props;
   const tiers = choice ? props.tiers.slice(0, SHOW.length) : props.tiers;
   if (tiers.length === 0) return null;
-  const Heading = props.headingLevel ?? 'h3';
   const scroller = (
     <div
       role="region"
       aria-label={props.label}
       // The radios make the scroller keyboard-reachable; without them it takes focus itself.
       tabIndex={choice ? undefined : 0}
-      className={cx(
-        '-mx-gutter grid snap-x snap-mandatory auto-cols-[min(84%,20rem)] grid-flow-col gap-3 overflow-x-auto scroll-px-gutter px-gutter pt-1 pb-3 md:mx-0 md:grid-flow-row md:grid-cols-3 md:overflow-visible md:px-0',
-        !choice && props.className,
-      )}
+      className="-mx-gutter grid snap-x snap-mandatory auto-cols-[min(84%,20rem)] grid-flow-col gap-3 overflow-x-auto scroll-px-gutter px-gutter pt-1 pb-3 md:mx-0 md:grid-flow-row md:grid-cols-3 md:gap-8 md:overflow-visible md:px-4 lg:gap-16 lg:px-8"
     >
       {tiers.map((tier) => {
         const selected = tier.key === props.selectedKey;
@@ -75,15 +69,15 @@ export function TierComparison(props: {
             key={tier.key}
             data-choice-item={choice ? '' : undefined}
             className={cx(
-              'grid snap-start content-start gap-4 rounded-card border-[1.5px] p-6',
-              selected ? 'border-oak bg-surface' : 'border-line bg-surface-raised',
+              'grid snap-start content-start gap-4 border-b-2 pb-6',
+              selected ? 'border-oak' : 'border-line',
               choice &&
-                'group/card relative transition-colors hover:border-line-strong data-checked:border-oak data-checked:bg-surface noscript:has-[input:checked]:border-oak noscript:has-[input:checked]:bg-surface',
+                'group/card relative transition-colors hover:border-line-strong data-checked:border-oak noscript:has-[input:checked]:border-oak',
             )}
           >
-            {tier.media ? <div className="w-[9rem]">{tier.media}</div> : null}
+            {tier.media ? <div className="shelf relative mb-8 md:mb-12">{tier.media}</div> : null}
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Heading className="text-heading font-semibold">
+              <h3 className="text-heading font-semibold">
                 {choice ? (
                   // The label's ::after covers the card (its positioned ancestor): a tap anywhere
                   // on the card chooses the tier.
@@ -103,7 +97,7 @@ export function TierComparison(props: {
                 ) : (
                   tier.name
                 )}
-              </Heading>
+              </h3>
               {choice ? (
                 <span className="hidden group-data-checked/card:block noscript:group-has-[input:checked]/card:block">
                   <Badge tone="oak">{choice.badge}</Badge>
@@ -131,7 +125,7 @@ export function TierComparison(props: {
   );
   if (!choice) return scroller;
   return (
-    <div data-choices="" className={cx('group/tiers grid gap-8', props.className)}>
+    <div data-choices="" className="group/tiers grid gap-8">
       <fieldset className="min-w-0">
         <legend className="sr-only">{choice.legend}</legend>
         {scroller}

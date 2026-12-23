@@ -17,7 +17,6 @@ import {
   uniquePhone,
 } from '../helpers/booking';
 import { throttleCpu } from '../helpers/cpu';
-import { requireRoutes } from '../helpers/pending';
 import { captureTemplate } from '../helpers/screens';
 import { projectTheme } from '../helpers/theme';
 
@@ -27,8 +26,6 @@ const SUCCESS = '/رزرو-نوبت/ثبت-شد';
 function only(testInfo: TestInfo, ...projects: string[]): void {
   test.skip(!projects.includes(testInfo.project.name), `runs in ${projects.join(', ')}`);
 }
-
-test.beforeEach(() => requireRoutes('booking', 'bookingSuccess'));
 
 const hero = (page: Page) => page.locator('#bk-hero');
 const block = (page: Page) => page.locator('#bk-block');

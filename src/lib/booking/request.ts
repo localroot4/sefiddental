@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   BOOKING_FIELDS as F,
   BOOKING_GROUPS,
+  NAME_MAX,
   NOTE_MAX,
   TIME_PREFS,
 } from '@/components/booking/fields';
@@ -16,7 +17,6 @@ import { parseIranPhone } from '@/lib/phone';
  * fails a request: a validation error there would lose a real booking (conversion.md 1.6).
  */
 
-export const NAME_MAX = 80;
 const PHONE_INPUT_MAX = 64;
 const SOURCE_URL_MAX = 300;
 const UTM_MAX = 100;

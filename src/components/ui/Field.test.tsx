@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { PHONE_ERRORS } from '@/lib/phone';
 
-import { ChipGroup, TextAreaField, TextField } from './Field';
+import { ChipGroup, TextField } from './Field';
 
 describe('form fields (DESIGN.md Input and Chips; conversion.md 5.2)', () => {
   it('UF1 the label names the control; help is described; no error means valid', () => {
@@ -61,25 +61,6 @@ describe('form fields (DESIGN.md Input and Chips; conversion.md 5.2)', () => {
     expect(a.className.split(' ')).toContain('min-h-target');
     expect(a.className).not.toContain('min-h-target-lg');
     expect(a.hasAttribute('disabled')).toBe(true);
-  });
-
-  it('UF5 the textarea counter is an LTR island next to the help', () => {
-    render(
-      <TextAreaField id="note" name="note" label="توضیح (اختیاری)" help="کمک" counter="۰/۵۰۰" />,
-    );
-    const counter = document.getElementById('note-counter')!;
-    expect(counter.getAttribute('dir')).toBe('ltr');
-    expect(counter.textContent).toBe('۰/۵۰۰');
-    expect(screen.getByLabelText('توضیح (اختیاری)').tagName).toBe('TEXTAREA');
-  });
-
-  it('UF5b the counter turns danger with the over-limit error, as in the form islands (screens 8)', () => {
-    const { rerender } = render(<TextAreaField id="n" label="توضیح" counter="۵۰۰/۵۰۰" />);
-    expect(document.getElementById('n-counter')!.className).toContain('text-ink-muted');
-    rerender(<TextAreaField id="n" label="توضیح" counter="۵۰۴/۵۰۰" error="طولانی است" />);
-    const over = document.getElementById('n-counter')!.className;
-    expect(over).toContain('text-danger');
-    expect(over).not.toContain('text-ink-muted');
   });
 
   it('UF6 chips: one radio group in a named fieldset, the default checked, disabled kept', () => {

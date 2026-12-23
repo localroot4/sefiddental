@@ -11,10 +11,10 @@ export type Crumb = { label: string; href?: string };
  * `aria-current="page"`. Separators are forward chevrons (mirrored in RTL). Under 744 px only the
  * parent shows, behind a back chevron. The page adds the matching BreadcrumbList JSON-LD.
  */
-export function Breadcrumbs(props: { items: Crumb[]; className?: string }) {
+export function Breadcrumbs(props: { items: Crumb[] }) {
   const last = props.items.length - 1;
   return (
-    <nav aria-label={t('ui.breadcrumb.label')} className={props.className}>
+    <nav aria-label={t('ui.breadcrumb.label')}>
       <ol className="flex flex-wrap items-center gap-1 text-small">
         {props.items.map((item, i) => {
           // On phones the parent stands alone; with a single item that item shows.
@@ -33,7 +33,8 @@ export function Breadcrumbs(props: { items: Crumb[]; className?: string }) {
               {i < last && item.href ? (
                 <a
                   href={item.href}
-                  className="inline-flex min-h-target min-w-target items-center justify-center text-ink-muted transition-colors hover:text-brand-strong"
+                  // The padding widens the target; the margin keeps the text on the edge of the H1.
+                  className="-mx-3 inline-flex min-h-target items-center px-3 text-ink-muted transition-colors hover:text-brand-strong"
                 >
                   {item.label}
                 </a>
@@ -94,7 +95,6 @@ export function Pagination(props: {
   current: number;
   total: number;
   href: (page: number) => string;
-  className?: string;
 }) {
   const items = pageItems(props.current, props.total);
   if (items.length < 2) return null;
@@ -119,7 +119,7 @@ export function Pagination(props: {
       </span>
     );
   return (
-    <nav aria-label={t('ui.pagination.label')} className={props.className}>
+    <nav aria-label={t('ui.pagination.label')}>
       <ul className="flex flex-wrap items-center justify-center gap-1">
         <li>{step(page - 1, t('ui.pagination.prev'), 'caret-back', 'prev')}</li>
         {items.map((item, i) =>

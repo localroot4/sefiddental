@@ -4,7 +4,6 @@
 // with SITE_URL=http://localhost:<port>, so the rules apply to the Host header `localhost:<port>`.
 import { expect, test } from '@playwright/test';
 
-import { requireRoutes } from '../../helpers/pending';
 import { APP_ORIGIN } from '../../helpers/servers';
 
 const host = new URL(APP_ORIGIN).host;
@@ -91,7 +90,6 @@ test('T-CN7 canonical pages, API paths and percent-encoding case never redirect'
 });
 
 test('T-CN8 the canonical link drops tracking and unknown query keys', async ({ page }) => {
-  requireRoutes('serviceProbe');
   const response = await page.goto(
     encodeURI('/خدمات/ترمیم-دندان') + '?utm_source=x&gclid=y&service=implant',
   );

@@ -6,12 +6,9 @@ import { expect, test } from '@playwright/test';
 
 import { redirectsText } from '@/i18n/fa-redirects';
 
-import { requireRoutes } from '../../helpers/pending';
 import { APP_ORIGIN } from '../../helpers/servers';
 
 const VIP_TARGET = new URL('/خدمات/ترمیم-دندان#سطح-ترمیم', APP_ORIGIN).href;
-
-test.beforeEach(() => requireRoutes('proxyConfig'));
 
 test('T-RD1 X10 the seeded /vip redirect answers 301 to the restoration tiers', async ({
   request,

@@ -24,6 +24,10 @@ export const BOOKING_FIELDS = {
 
 /** The note's limit; no maxlength attribute, so a long paste is never cut silently. */
 export const NOTE_MAX = 500;
+export const NAME_MAX = 80;
+
+/** The name of the restoration tier radios (RestorationTiers); a change sends `tier_select`. */
+export const TIER_INPUT = 'restoration-tier';
 
 /** Chip values in display order (docs/content/services.yaml booking groups). */
 export const BOOKING_GROUPS = [
@@ -38,3 +42,9 @@ export const BOOKING_GROUPS = [
 ] as const;
 
 export const TIME_PREFS = ['morning', 'evening', 'any'] as const;
+
+/** The UTM part of the landing query string (conversion.md 5.1 hidden fields). */
+export function utmOf(search: string): string {
+  const params = new URLSearchParams(search);
+  return new URLSearchParams([...params].filter(([key]) => key.startsWith('utm_'))).toString();
+}

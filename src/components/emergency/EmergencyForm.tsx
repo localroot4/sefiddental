@@ -12,6 +12,7 @@ import { TRIAGE } from '@/lib/booking/request';
 import type { HoursStateName } from '@/lib/hoursState';
 import { PAGE_PATHS } from '@/lib/paths';
 import { formatPhoneFa, PHONE_ERRORS, REGISTERED_NUMBER_LABEL, telHref } from '@/lib/phone';
+import { whatsappHref } from '@/lib/whatsapp';
 import type { Clinic } from '@/payload-types';
 
 import { EmergencyFormIsland, type EmergencyInitial } from './EmergencyFormIsland';
@@ -63,7 +64,7 @@ export function EmergencyForm(props: {
 }) {
   const { clinic, view } = props;
   const landline = clinic.phones.landline;
-  const whatsapp = clinic.phones.whatsappVerified ? clinic.phones.whatsapp : null;
+  const whatsapp = whatsappHref(clinic.phones);
   const nearby = clinic.emergency?.nearby24hCenter?.trim();
 
   const firstAid =
@@ -137,7 +138,7 @@ export function EmergencyForm(props: {
                 <>
                   {' '}
                   <TextLink
-                    href={`https://wa.me/${whatsapp.replace(/^\+/, '')}?text=${encodeURIComponent(t('pages.whatsappText'))}`}
+                    href={whatsapp}
                     track={{ event: 'whatsapp_click', location: 'section' }}
                   >
                     {t('pages.whatsapp')}

@@ -2,7 +2,6 @@
 export const ARTICLES_MESSAGES = {
   'articles.crumb': 'مقالات',
   // The article lists (T-articles): the hub, a category and a tag.
-  'articles.featured': 'تازه‌ترین مقاله',
   'articles.list': 'همهٔ مقاله‌ها',
   'articles.categories': 'دسته‌های مقاله',
   'articles.allCategories': 'همه',
@@ -11,7 +10,6 @@ export const ARTICLES_MESSAGES = {
   'articles.empty':
     'هنوز مقاله‌ای منتشر نشده است. هر مقاله پیش از انتشار بازبینی پزشکی می‌شود؛ تا آن زمان صفحهٔ خدمات را ببینید.',
   // The post (T-article).
-  'articles.published': 'انتشار:',
   'articles.author': 'نویسنده',
   'articles.reviewer': 'بازبین پزشکی',
   'articles.reviewedOn': 'تاریخ بازبینی:',
