@@ -20,3 +20,7 @@ newer one wins.
 | 2026-12-23 | Admin: a side menu that stays open, a bottom bar on phones, a «امروز» page built around the call list | The receptionist's work is calling people back in time |
 | 2026-12-23 | The database does not change. `introEnabled`, `heroMarkRelief` and `qualityTierOverride` are only hidden in the admin | The previous version can be deployed again at any time (commit `5d34201`) |
 | 2026-12-23 | `sefiddental.ir` is not touched; the new site lives on `new.sefiddental.ir` until the owner says otherwise | The live site has visitors |
+| 2026-12-24 | The unused cPanel package is gone; the VPS is the only way to host | Two ways to deploy meant two sets of scripts to keep right, and no host in Iran met the app's needs |
+| 2026-12-24 | The database is copied off the server every day and a copy is restored as a test every month | A backup on the same server is lost with it; a backup never restored is a guess |
+| 2026-12-24 | Next.js 16.5.3 and Payload 3.97.0 | Security fixes. The one migration renames a foreign key, so the older release still runs on the database |
+| 2026-12-24 | The body of an article shows a video as its poster and its written summary, without a player | A video plays only with Persian captions (WCAG 1.2.2), and the block has no captions file |
