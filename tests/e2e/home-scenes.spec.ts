@@ -296,9 +296,11 @@ test('T-HS9 the wide clinic photo ends at its full measure and never moves the p
   await page.goto('/');
   const photo = page.locator('.photo-open');
   await photo.evaluate((el) => el.scrollIntoView({ block: 'start' }));
-  const clip = await photo.evaluate((el) => getComputedStyle(el).clipPath);
-  // Without scroll-driven animations there is no clip at all.
-  expect(['none', 'inset(0px round 24px)', 'inset(0% round 24px)']).toContain(clip);
+  // A scroll timeline moves with the next frame, not with the scroll call. Without scroll-driven
+  // animations there is no clip at all.
+  await expect
+    .poll(() => photo.evaluate((el) => getComputedStyle(el).clipPath))
+    .toMatch(/^(none|inset\(0(px|%) round 24px\))$/);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
   ).toBeLessThanOrEqual(0);
