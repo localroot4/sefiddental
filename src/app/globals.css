@@ -339,7 +339,7 @@
   inset-block-start: 100%;
   block-size: clamp(16px, 1.9vw, 28px);
   border-radius: 0 0 8px 8px;
-  background: url('/niche/sill.webp?v=4970144a') center / 100% 100%;
+  background: url('/niche/sill.webp?v=3fd708da') center / 100% 100%;
 }
 
 /* The levels' ledge: each niche lays its own piece, and from 744 px the pieces meet in the gaps. */
@@ -350,7 +350,7 @@
   inset-block-start: 100%;
   block-size: clamp(18px, 2vw, 30px);
   border-radius: 0 0 8px 8px;
-  background: url('/niche/sill.webp?v=4970144a') center / 100% 100%;
+  background: url('/niche/sill.webp?v=3fd708da') center / 100% 100%;
 }
 @media (min-width: 46.5rem) {
   .shelf::after {

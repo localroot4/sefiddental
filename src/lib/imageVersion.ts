@@ -4,4 +4,4 @@
  * images for a year, so a changed image needs a new address; imageVersion.test.ts fails until
  * this is the hash of the files and says what to write. globals.css holds the same value.
  */
-export const IMAGE_VERSION = '?v=4970144a';
+export const IMAGE_VERSION = '?v=3fd708da';
