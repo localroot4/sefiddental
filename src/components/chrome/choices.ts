@@ -23,13 +23,11 @@ export function setupChoices(doc: Document): () => void {
     if (!event.isTrusted) return; // a restored choice moves nothing
     // In a snap row the chosen card comes to the start, so the next one never covers its text.
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    (event.target as Element)
-      .closest('[data-choice-item]')
-      ?.scrollIntoView?.({
-        inline: 'start',
-        block: 'nearest',
-        behavior: reduce ? 'auto' : 'smooth',
-      });
+    (event.target as Element).closest('[data-choice-item]')?.scrollIntoView?.({
+      inline: 'start',
+      block: 'nearest',
+      behavior: reduce ? 'auto' : 'smooth',
+    });
   };
   doc.querySelectorAll('[data-choices]').forEach(sync);
   doc.addEventListener('change', onChange);

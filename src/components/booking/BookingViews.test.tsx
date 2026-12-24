@@ -153,7 +153,7 @@ describe('booking views (conversion.md 5, 5.4; freeze G7, G9)', () => {
     expect(dialog.className.split(' ')).toEqual(
       expect.arrayContaining([
         'scroll-pb-[calc(var(--space-6)+env(safe-area-inset-bottom))]',
-        'lg:scroll-pb-6',
+        'lg:scroll-pb-24',
       ]),
     );
   });

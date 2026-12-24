@@ -44,7 +44,8 @@ async function answers200(request: APIRequestContext, url: string, type?: RegExp
 /** FAQPage only where FAQs render, with the visible questions in order (FaqList; the sources are no question). */
 async function expectFaqMatches(page: Page, nodes: JsonLdNode[], where: string) {
   const visible = await page
-    .locator('main details.faq > summary:not(:has(h2))')
+    // Not the contents list, nor the list of sources.
+    .locator('main :not(nav) > details.faq > summary:not(:has(h2))')
     .evaluateAll((els) => els.map((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim()));
   const faqs = ofType(nodes, 'FAQPage');
   expect(faqs.length, `${where}: one FAQPage at most`).toBeLessThanOrEqual(1);
