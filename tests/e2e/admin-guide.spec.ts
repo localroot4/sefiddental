@@ -118,7 +118,7 @@ const SHOTS = [
   'emergency',
   'holidays',
   'system-status',
-  'schedule-unpublish',
+  'schedule-publish',
 ] as const;
 
 const row = (page: Page, text: string) => page.locator('tbody tr', { hasText: text });
@@ -340,7 +340,7 @@ test('T-AG7 section 8: the status view, with the manager account', async ({ page
   await shot(page, 'system-status', mail.locator('dd'));
 });
 
-test('T-AG8 section 9: the schedule drawer preselects «لغو انتشار» on a never-published draft', async ({
+test('T-AG8 section 9: the schedule drawer preselects «منتشر شده», the harmless choice', async ({
   page,
 }) => {
   await as(page, 'manager');
@@ -355,10 +355,9 @@ test('T-AG8 section 9: the schedule drawer preselects «لغو انتشار» on
   await page.locator('#action-save-popup button').first().click();
   await page.locator('#schedule-publish').click();
   const drawer = page.locator('.schedule-publish');
-  // Payload phase 6 I1: the wrong choice is the default. The guide says to pick «انتشار».
-  await expect(drawer.getByRole('radio', { name: 'لغو انتشار' })).toBeChecked();
-  await expect(drawer.getByRole('radio', { name: 'انتشار', exact: true })).not.toBeChecked();
-  await shot(page, 'schedule-unpublish', drawer.locator('.schedule-publish__type'));
+  await expect(drawer.getByRole('radio', { name: 'پیش‌نویس' })).not.toBeChecked();
+  await expect(drawer.getByRole('radio', { name: 'منتشر شده' })).toBeChecked();
+  await shot(page, 'schedule-publish', drawer.locator('.schedule-publish__type'));
 });
 
 test('T-AG9 the guide follows the copy rules and shows exactly the screenshots this file writes', () => {

@@ -140,7 +140,8 @@ test('T-AD6 an admin opens the System status view', async ({ page }) => {
 });
 
 test.describe('slug change in the admin', () => {
-  const suffix = Date.now().toString(36);
+  // Persian digits: a tag stays behind, and T-AD21 reads the lists for English words.
+  const suffix = toPersianDigits(`${Date.now()}`);
   const oldSlug = persianSlug(`برچسب-آزمون-${suffix}`);
   const newSlug = persianSlug(`برچسب-آزمون-تازه-${suffix}`);
   const oldPath = buildPath('tags', { slug: oldSlug }) ?? '';

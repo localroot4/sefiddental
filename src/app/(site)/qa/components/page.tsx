@@ -449,10 +449,12 @@ export default function QaComponents() {
             councilLabel={t('ui.dentist.council')}
             councilNumber={toPersianDigits('00000')}
             href="/پزشکان"
+            pair
             media={<MediaPlaceholder caption={t('ui.qa.photoPortrait')} />}
           />
           <DentistCard
             name={t('ui.qa.sample')}
+            pair
             media={<MediaPlaceholder caption={t('ui.qa.photoPortrait')} />}
           />
         </CardRail>
