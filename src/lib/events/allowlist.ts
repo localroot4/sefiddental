@@ -42,6 +42,7 @@ export const EVENT_LOCATIONS = [
   // Home scene ids (`scene_view`; `hero` and `footer` exist above).
   'trust',
   'services',
+  'implant',
   'restoration',
   'workflow',
   'compare',

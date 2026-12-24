@@ -13,11 +13,13 @@ describe('the contents list', () => {
 
   it('TO2 marks the one link of the section on screen, also for a Persian id', () => {
     let fire = () => {};
+    let margin = '';
     vi.stubGlobal(
       'IntersectionObserver',
       class {
-        constructor(callback: () => void) {
+        constructor(callback: () => void, options: IntersectionObserverInit) {
           fire = callback;
+          margin = options.rootMargin ?? '';
         }
         observe() {}
         disconnect() {}
@@ -30,6 +32,8 @@ describe('the contents list', () => {
       h.getBoundingClientRect = () => ({ top: tops[i] }) as DOMRect;
     });
     const stop = setupToc(document);
+    // Everything above the reading line counts as seen: a jump past a heading still fires.
+    expect(parseInt(margin)).toBeGreaterThan(100_000);
     const current = () =>
       [...document.querySelectorAll('a')].map((a) => a.getAttribute('aria-current'));
     fire();

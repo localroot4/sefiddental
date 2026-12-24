@@ -12,6 +12,7 @@ const SECTIONS = [
   'trust',
   'clinic',
   'services',
+  'implant',
   'restoration',
   'workflow',
   'compare',
@@ -460,7 +461,9 @@ test('T-HOME16 scene_view beacons: one per scene id, in order', async ({ page },
   await page.waitForLoadState('load');
   await page.evaluate(() => document.fonts.ready);
   // Expected: the scenes whose top can cross the viewport middle before the page ends.
-  await expect(page.locator('[data-niche-sequence]')).toHaveAttribute('data-live', '');
+  for (const scene of await page.locator('[data-niche-sequence]').all()) {
+    await expect(scene).toHaveAttribute('data-live', '');
+  }
   const expected = await page.evaluate(() => {
     const max = document.documentElement.scrollHeight - innerHeight;
     return [...document.querySelectorAll('[data-scene]')]

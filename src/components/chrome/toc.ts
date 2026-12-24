@@ -8,7 +8,8 @@ export function currentIndex(tops: number[], viewport: number): number {
 
 /**
  * Marks the link of the section on screen in a page's contents list (`data-toc`, ui/Article.tsx)
- * with `aria-current`. The observer fires as a heading crosses the reading line; the list is a
+ * with `aria-current`. The observer fires as a heading crosses the reading line, a jump over it
+ * included (the root reaches far above the screen, so only that line has two sides); the list is a
  * plain list of anchors without it.
  */
 export function setupToc(doc: Document): () => void {
@@ -29,7 +30,7 @@ export function setupToc(doc: Document): () => void {
       else link.removeAttribute('aria-current');
     });
   };
-  const observer = new view.IntersectionObserver(mark, { rootMargin: '0px 0px -70% 0px' });
+  const observer = new view.IntersectionObserver(mark, { rootMargin: '1000000px 0px -70% 0px' });
   entries.forEach(({ target }) => observer.observe(target));
   return () => observer.disconnect();
 }

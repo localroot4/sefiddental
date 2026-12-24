@@ -125,7 +125,7 @@ export async function Pricing({ page }: { page: Page }) {
             )}
           </>
         }
-        media={<HeroMedia media={page.heroMedia} photo="reception" />}
+        media={<HeroMedia media={page.heroMedia} photo="room" />}
       />
       <Alternating
         sections={[
@@ -237,7 +237,7 @@ export async function Pricing({ page }: { page: Page }) {
             : null,
         ]}
       />
-      <PageBooking clinic={clinic} photo="room" />
+      <PageBooking clinic={clinic} photo="reception" />
       {tiers.length ? <HomeBookingPrefill /> : null}
       <JsonLd
         data={jsonLdGraph(

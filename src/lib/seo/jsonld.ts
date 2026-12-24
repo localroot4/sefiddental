@@ -212,6 +212,8 @@ export function serviceNode(service: {
   path: string;
   description?: string | null;
   areaServed?: readonly string[];
+  /** The path of the page's own picture. */
+  image?: string;
 }): JsonLdNode | null {
   const url = absoluteUrl(service.path);
   return finish(
@@ -224,6 +226,7 @@ export function serviceNode(service: {
       provider: { '@id': dentistId() },
       areaServed: service.areaServed ? [...service.areaServed] : undefined,
       description: service.description ?? undefined,
+      image: service.image ? absoluteUrl(service.image) : undefined,
     } satisfies Service,
     ['name', 'serviceType'],
   );

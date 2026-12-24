@@ -130,7 +130,7 @@ export function TierComparison(props: {
         <legend className="sr-only">{choice.legend}</legend>
         {scroller}
       </fieldset>
-      <div>
+      <div data-sticky-hide="">
         <div className="group-data-choice/tiers:hidden noscript:group-has-[input:checked]/tiers:hidden">
           {choice.action(null)}
         </div>

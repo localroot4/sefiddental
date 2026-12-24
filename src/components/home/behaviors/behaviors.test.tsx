@@ -62,6 +62,7 @@ beforeEach(() => {
     },
   );
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+    clearRect: () => {},
     drawImage: (img: { src: string }) => drawn.push(img.src),
   } as never);
   HTMLElement.prototype.setPointerCapture = vi.fn();
@@ -113,9 +114,9 @@ describe('frame sets', () => {
   });
 });
 
-describe('the digital method (the one sticky scene)', () => {
-  const page = (steps = 4) => {
-    document.body.innerHTML = `<div data-niche-sequence><canvas data-niche-canvas hidden></canvas>${'<li data-step></li>'.repeat(steps)}</div>`;
+describe('the sticky scenes', () => {
+  const page = (steps = 4, set = 'seq') => {
+    document.body.innerHTML = `<div data-niche-sequence="${set}"><canvas data-niche-canvas hidden></canvas>${'<li data-step></li>'.repeat(steps)}</div>`;
     const section = document.querySelector<HTMLElement>('[data-niche-sequence]')!;
     const at = (top: number) =>
       (section.getBoundingClientRect = () => ({ top, height: 768 * 4 }) as DOMRect);
@@ -125,7 +126,7 @@ describe('the digital method (the one sticky scene)', () => {
   const live = (section: Element) => section.hasAttribute('data-live');
 
   it('SQ1 the step and the place in the section', () => {
-    expect([0, 0.24, 0.25, 0.47, 0.48, 0.72, 0.73, 1].map(stepAt)).toEqual([
+    expect([0, 0.24, 0.25, 0.47, 0.48, 0.72, 0.73, 1].map((p) => stepAt(p))).toEqual([
       0, 0, 1, 1, 2, 2, 3, 3,
     ]);
     expect(progressOf({ top: 100, height: 3000 }, 1000)).toBe(0);
@@ -170,12 +171,43 @@ describe('the digital method (the one sticky scene)', () => {
     expect(steps.map((step) => step.hasAttribute('data-on'))).toEqual([false, false, true, false]);
     expect(steps.map((step) => step.hasAttribute('data-past'))).toEqual([true, true, false, false]);
     expect(section.querySelector('canvas')!.hidden).toBe(false);
+    // The stylesheet reads both: the still hides, and the rail marks its step.
+    expect(section.hasAttribute('data-drawn')).toBe(true);
+    expect(section.getAttribute('data-at')).toBe('2');
     expect(drawn.at(-1)).toBe(`/niche/seq-480/040.webp${IMAGE_VERSION}`);
     at(-768 * 3);
     frames(80);
     expect(drawn.at(-1)).toBe(`/niche/seq-480/063.webp${IMAGE_VERSION}`);
     stop();
     expect(live(section)).toBe(false);
+    expect(section.hasAttribute('data-drawn') || section.hasAttribute('data-at')).toBe(false);
+  });
+});
+
+describe('the implant and the digital method on one page', () => {
+  it('SQ5 each scene draws its own set and marks its own steps', async () => {
+    const scene = (set: string, steps: number) =>
+      `<div data-niche-sequence="${set}"><canvas data-niche-canvas hidden></canvas>${'<li data-step></li>'.repeat(steps)}</div>`;
+    document.body.innerHTML = scene('assembly', 3) + scene('seq', 4);
+    const [implant, method] = document.querySelectorAll<HTMLElement>('[data-niche-sequence]');
+    const place = (el: HTMLElement, top: number) =>
+      (el.getBoundingClientRect = () => ({ top, height: 768 * 3 }) as DOMRect);
+    place(implant!, -768 * 2 * 0.5);
+    place(method!, 768 * 2);
+    stop = setupNicheSequence(document);
+    await act(async () => seeAll());
+    expect(loaded.filter((src) => src.includes('/assembly-480/'))).toHaveLength(48);
+    expect(loaded.filter((src) => src.includes('/seq-480/'))).toHaveLength(64);
+    frames(2);
+    const on = (el: HTMLElement) =>
+      [...el.querySelectorAll('[data-step]')].map((step) => step.hasAttribute('data-on'));
+    expect(on(implant!)).toEqual([false, true, false]);
+    expect(on(method!)).toEqual([true, false, false, false]);
+    expect(implant!.style.getPropertyValue('--wf')).toBe('0.5000');
+    place(implant!, -768 * 2);
+    frames(80);
+    expect(on(implant!)).toEqual([false, false, true]);
+    expect(drawn).toContain(`/niche/assembly-480/047.webp${IMAGE_VERSION}`);
   });
 });
 
@@ -209,6 +241,22 @@ describe('the hero tooth', () => {
     box.dispatchEvent(pointer('pointermove', { clientX: 100 - 9 * 48 }));
     frames(1);
     expect(Number(drawn.at(-1)!.match(/(\d+)\.webp/)![1])).toBe(rest);
+  });
+
+  it('SP5 turns with the page scroll while it is in view, 48 pixels a frame', async () => {
+    const box = page();
+    await start();
+    frames(200);
+    const frame = () => Number(drawn.at(-1)!.match(/(\d+)\.webp/)![1]);
+    const rest = frame();
+    seeAll();
+    box.getBoundingClientRect = () => ({ top: -480 }) as DOMRect;
+    frames(3);
+    expect((frame() - rest + 48) % 48).toBe(10);
+    // Out of view the loop ends.
+    Observer.all.forEach((o) => o.fire([{ isIntersecting: false, target: box }]));
+    frames(3);
+    expect(ticks).toHaveLength(0);
   });
 
   it('SP2 no frames under reduced motion: the still stays and a drag does nothing', async () => {

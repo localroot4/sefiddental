@@ -90,7 +90,8 @@ export function MegaMenu(props: {
         className="inset-x-0 top-nav bottom-auto m-0 max-h-[calc(100dvh-var(--nav-h))] w-full max-w-none -translate-y-2 overflow-y-auto border-0 border-b border-line bg-surface p-0 text-ink opacity-0 shadow-floating transition-[opacity,translate,display,overlay] transition-discrete duration-(--dur-3) open:translate-y-0 open:opacity-100 starting:open:-translate-y-2 starting:open:opacity-0"
       >
         <div className="mx-auto w-full max-w-content px-gutter pt-6 pb-3">
-          <div className="grid auto-cols-fr grid-flow-col gap-6 xl:gap-8">
+          {/* The columns come in one after the other, from the button's side (`.mega-cols`). */}
+          <div className="mega-cols grid auto-cols-fr grid-flow-col gap-6 xl:gap-8">
             {props.nav.groups.map((group) => (
               <Group key={group.key} group={group} items={group.items} />
             ))}

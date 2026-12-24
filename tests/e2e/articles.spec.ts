@@ -169,8 +169,8 @@ test('T-AR3 post: breadcrumb, eager cover, Jalali dates, TOC, FAQ, sources, peop
   expect(article?.author).toMatchObject({ name: 'دکتر نمونهٔ آزمایشی' });
   const reading = page.locator('[data-section="reading"]');
   await expect(reading.getByRole('heading', { level: 2, name: 'پرسش‌های پرتکرار' })).toBeVisible();
-  // Two questions and the closed list of sources.
-  await expect(reading.locator('details')).toHaveCount(3);
+  // Two questions, the closed list of sources, and the contents list that small screens open.
+  await expect(reading.locator('details')).toHaveCount(4);
   await expect(reading.getByRole('heading', { level: 2, name: 'منابع' })).toBeVisible();
   // Author and reviewer boxes (H23): the sample dentist both times, the review date in Jalali.
   await expect(reading.getByRole('link', { name: 'دکتر نمونهٔ آزمایشی' })).toHaveCount(2);

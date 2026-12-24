@@ -53,7 +53,7 @@ export async function DentistsHub({ page }: { page: Page }) {
             {t('pages.book')}
           </ButtonLink>
         }
-        media={<HeroMedia media={page.heroMedia} photo="room" />}
+        media={<HeroMedia media={page.heroMedia} photo="chair" />}
       />
       <Alternating
         sections={[
@@ -75,7 +75,7 @@ export async function DentistsHub({ page }: { page: Page }) {
             : null,
         ]}
       />
-      <PageBooking clinic={clinic} />
+      <PageBooking clinic={clinic} photo="reception" />
       <JsonLd
         data={jsonLdGraph(
           breadcrumbNode(crumbs.map((c) => ({ name: c.label, path: c.href }))),

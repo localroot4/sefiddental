@@ -8,11 +8,14 @@ import { Icon } from './Icon';
 export type FactItem = { value: ReactNode; caption?: ReactNode };
 
 /**
- * Fact (DESIGN.md Fact, b.html): the value in body 600, then a caption line in ink-muted. `number` is the display-2 variant for verified statistics only (gap 15).
+ * Fact (DESIGN.md Fact): the caption in ink-muted, then the value in body 600. `number` is the display-2 variant for verified statistics only (gap 15), its caption under it.
  */
 export function Fact(props: FactItem & { number?: boolean }) {
   return (
     <div className="grid content-start gap-[2px]">
+      {props.caption && !props.number ? (
+        <p className="text-caption text-ink-muted">{props.caption}</p>
+      ) : null}
       <p
         className={
           props.number
@@ -22,7 +25,9 @@ export function Fact(props: FactItem & { number?: boolean }) {
       >
         {props.value}
       </p>
-      {props.caption ? <p className="text-caption text-ink-muted">{props.caption}</p> : null}
+      {props.caption && props.number ? (
+        <p className="text-caption text-ink-muted">{props.caption}</p>
+      ) : null}
     </div>
   );
 }
@@ -95,8 +100,9 @@ export function NumberedSteps(props: { items: StepEntry[]; stacked?: boolean }) 
   const wide = !props.stacked;
   return (
     <ol
+      data-row={wide ? '' : undefined}
       className={cx(
-        'grid gap-8',
+        'steps grid gap-8',
         wide && 'md:grid-cols-2',
         wide &&
           (props.items.length > 5
@@ -109,19 +115,19 @@ export function NumberedSteps(props: { items: StepEntry[]; stacked?: boolean }) 
           key={i}
           className={cx(
             'rise grid grid-cols-[3rem_minmax(0,1fr)] content-start gap-x-4',
-            wide && 'lg:block',
+            wide && 'md:block',
           )}
         >
           <span
             aria-hidden="true"
             className={cx(
               'row-span-2 font-display text-[3rem] leading-none font-bold text-brand',
-              wide && 'lg:text-[3.5rem]',
+              wide && 'md:text-[3.5rem]',
             )}
           >
             {formatNumberFa(i + 1)}
           </span>
-          <h3 className={cx('font-display text-heading font-bold', wide && 'lg:mt-4')}>
+          <h3 className={cx('font-display text-heading font-bold', wide && 'md:mt-4')}>
             {step.title}
           </h3>
           {step.text ? <p className="mt-1 text-small text-ink-muted">{step.text}</p> : null}

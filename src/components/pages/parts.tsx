@@ -3,6 +3,7 @@ import { ClinicPhoto } from '@/components/ui/ClinicPhoto';
 import { HERO_NICHE, HERO_SIZES, HeroPhoto } from '@/components/ui/Media';
 import { Niche, type NicheName } from '@/components/ui/Niche';
 import { Picture } from '@/components/ui/Picture';
+import { t, type MessageKey } from '@/i18n/fa';
 import type { ClinicPhotoKey } from '@/lib/clinicPhotos';
 import type { Clinic, Media } from '@/payload-types';
 
@@ -23,6 +24,7 @@ export function HeroMedia(
         sizes={HERO_SIZES}
         sill
         priority
+        alt={t(`niche.${props.niche}` as MessageKey)}
         // `niche-hero`: the page-to-page transition carries it (globals.css); once per page.
         className={`niche-hero ${HERO_NICHE}`}
       />

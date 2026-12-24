@@ -6,6 +6,7 @@ import { DemoDentistsSection } from '@/components/demo/DemoSections';
 import { HomeBookingPrefill } from '@/components/home/HomeBookingPrefill';
 import { HomeHero } from '@/components/home/HomeHero';
 import { HomeScripts } from '@/components/home/HomeScripts';
+import { AssemblySection } from '@/components/home/sections/AssemblySection';
 import { BookingSection } from '@/components/home/sections/BookingSection';
 import { CasesSection } from '@/components/home/sections/CasesSection';
 import { ClinicSection } from '@/components/home/sections/ClinicSection';
@@ -67,6 +68,7 @@ export default async function HomePage() {
         />
         <ClinicSection />
         <ServicesSection tree={data.tree} copy={sectionCopy(page, 'services')} />
+        <AssemblySection tree={data.tree} />
         <RestorationSection
           tiers={data.tiers}
           path={data.restoration?.path ?? null}

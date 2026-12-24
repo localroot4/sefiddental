@@ -33,7 +33,7 @@ export async function GuideHub({ page }: { page: Page }) {
         breadcrumbs={<Breadcrumbs items={crumbs} />}
         title={page.title}
         summary={page.lead ?? undefined}
-        media={<HeroMedia media={page.heroMedia} photo="room" />}
+        media={<HeroMedia media={page.heroMedia} photo="lounge" />}
       />
       <Band id="guides" family="C" title={t('pages.guides.list')}>
         <GuideList guides={items} />

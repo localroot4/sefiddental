@@ -1,11 +1,12 @@
 import { JsonLd } from '@/components/seo/JsonLd';
-import { HeroMedia, PageBooking } from '@/components/pages/parts';
+import { PageBooking } from '@/components/pages/parts';
 import { STRETCHED } from '@/components/ui/Cards';
 import { Alternating, Band, heroTitleSize, PageHero } from '@/components/ui/Layout';
 import { ltr } from '@/components/ui/ltr';
 import { LEDGE } from '@/components/ui/Media';
 import { Breadcrumbs } from '@/components/ui/Navigation';
 import { Niche, nicheOf } from '@/components/ui/Niche';
+import { Icon } from '@/components/ui/Icon';
 import { TextLink } from '@/components/ui/TextLink';
 import { cx } from '@/components/ui/cx';
 import { t } from '@/i18n/fa';
@@ -44,7 +45,8 @@ export async function HubTemplate({ page }: { page: Page }) {
         breadcrumbs={<Breadcrumbs items={crumbs} />}
         title={ltr(page.title)}
         summary={page.lead ? ltr(page.lead) : undefined}
-        media={<HeroMedia media={page.heroMedia} photo="room" />}
+        // The five niches right under it are this page's picture.
+        compact
       />
       <Alternating
         sections={[
@@ -113,24 +115,35 @@ export async function HubTemplate({ page }: { page: Page }) {
                               group.title
                             )}
                           </h3>
-                          <ul className="grid gap-x-12 gap-y-4 md:grid-cols-2">
+                          <ul className="-my-3 grid">
                             {group.services.map((service) => (
-                              <li key={service.id} className="grid content-start">
+                              <li
+                                key={service.id}
+                                className="group/item relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 py-3 md:grid-cols-[12rem_minmax(0,1fr)_auto]"
+                              >
                                 {/* A standalone group's own service is linked by its heading. */}
                                 {service.path === group.path ? null : (
-                                  <TextLink
-                                    standalone
+                                  <a
                                     href={service.path}
-                                    className="-ms-2 justify-self-start"
+                                    className={cx(
+                                      STRETCHED,
+                                      'font-semibold transition-colors group-hover/item:text-brand-strong',
+                                    )}
                                   >
                                     {service.navLabel}
-                                  </TextLink>
+                                  </a>
                                 )}
                                 {service.summary ? (
-                                  <p className="text-small text-ink-muted">
+                                  <p className="text-small text-ink-muted max-md:col-start-1 max-md:row-start-2 md:first:col-span-2">
                                     {ltr(service.summary)}
                                   </p>
                                 ) : null}
+                                {service.path === group.path ? null : (
+                                  <Icon
+                                    name="arrow-forward"
+                                    className="text-brand transition-[translate] duration-(--dur-3) group-hover/item:-translate-x-1 max-md:col-start-2 max-md:row-start-1 md:col-start-3"
+                                  />
+                                )}
                               </li>
                             ))}
                           </ul>

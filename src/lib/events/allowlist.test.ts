@@ -70,6 +70,7 @@ describe('normalizeEvent (spec-data 4.2)', () => {
       'hero',
       'trust',
       'services',
+      'implant',
       'restoration',
       'workflow',
       'compare',

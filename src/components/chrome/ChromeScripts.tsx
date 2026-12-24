@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 
 import { setupBookingRoute } from './bookingRoute';
 import { setupChoices } from './choices';
+import { setupCopy } from './copy';
 import { setupClosedSheet } from './closedSheet';
 import { closeModals, setupDialogs } from './dialogs';
 import { setupDrawer } from './drawer';
@@ -34,6 +35,7 @@ export function ChromeScripts(): null {
       setupBookingRoute(document),
       setupSkipLink(document),
       setupChoices(document),
+      setupCopy(document),
       setupSnapFocus(document),
       setupToc(document),
     ];

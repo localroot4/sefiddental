@@ -239,7 +239,7 @@ test('T-PG6 guide hub: H1, the published guide cards, no empty state, ItemList J
   expect(list?.itemListElement).toHaveLength(3);
 });
 
-test('T-PG7 guide: reviewer and sources shown, TOC on desktop only, MedicalWebPage and FAQPage JSON-LD', async ({
+test('T-PG7 guide: reviewer and sources shown, the contents list (closed on a phone), MedicalWebPage and FAQPage JSON-LD', async ({
   page,
 }, testInfo) => {
   only(testInfo, 'desktop-light', 'phone-light');
@@ -261,8 +261,12 @@ test('T-PG7 guide: reviewer and sources shown, TOC on desktop only, MedicalWebPa
     page.locator('[data-section="reading"]').getByRole('link', { name: 'همهٔ خدمات' }),
   ).toHaveAttribute('href', '/خدمات');
   const toc = page.getByRole('navigation', { name: 'در این صفحه' });
-  if (testInfo.project.name === 'desktop-light') await expect(toc).toBeVisible();
-  else await expect(toc).toBeHidden();
+  await expect(toc).toBeVisible(); // one landmark at each width
+  if (testInfo.project.name === 'phone-light') {
+    await expect(toc.getByRole('link').first()).toBeHidden();
+    await toc.locator('summary').click();
+  }
+  await expect(toc.getByRole('link').first()).toBeVisible();
   await expectCanonical(page, GUIDE);
   expect(await crumbNames(page)).toEqual([
     'خانه',

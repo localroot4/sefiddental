@@ -39,6 +39,38 @@ describe('ThemeToggle (spec 5.5)', () => {
     expect(document.documentElement.dataset.theme).toBeUndefined();
   });
 
+  it('TT6 opens the new theme from the button where the browser can, and cleans up after it', async () => {
+    mockSystemDark(false);
+    let end = () => {};
+    const start = vi.fn((update: () => void) => {
+      update();
+      return { finished: new Promise<void>((resolve) => (end = resolve)) };
+    });
+    Object.defineProperty(document, 'startViewTransition', { value: start, configurable: true });
+    try {
+      render(<ThemeButton />);
+      act(() => screen.getByRole('button').click());
+      const root = document.documentElement;
+      expect(root.dataset.theme).toBe('dark');
+      expect(root.dataset.themeShift).toBe('');
+      expect(root.style.getPropertyValue('--theme-x')).toBe('0px');
+      // A second press during the shift: the theme changes, no second shift starts under the first.
+      act(() => screen.getByRole('button').click());
+      expect(root.dataset.theme).toBe('light');
+      expect(start).toHaveBeenCalledTimes(1);
+      act(() => screen.getByRole('button').click());
+      await act(async () => end());
+      expect(root.dataset.themeShift).toBeUndefined();
+      // Reduced motion: the theme changes at once.
+      mockSystemDark(true);
+      act(() => screen.getByRole('button').click());
+      expect(start).toHaveBeenCalledTimes(1);
+      expect(root.dataset.theme).toBe('light');
+    } finally {
+      delete (document as { startViewTransition?: unknown }).startViewTransition;
+    }
+  });
+
   it('TT2 click flips the theme, stores it, flips aria-pressed and sends theme_toggle', async () => {
     mockSystemDark(false);
     render(<ThemeButton />);

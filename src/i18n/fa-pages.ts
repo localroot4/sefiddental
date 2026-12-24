@@ -49,7 +49,8 @@ export const PAGES_MESSAGES = {
   'pages.address.landline': 'تلفن ثابت',
   'pages.address.mobile': 'موبایل',
   'pages.address.hours': 'ساعات کاری',
-  'pages.address.entrance': 'ورودی کلینیک؛ تابلوی سفید بالای در است.',
+  'pages.address.copy': 'کپی نشانی',
+  'pages.address.copied': 'نشانی کپی شد',
   'pages.address.access': 'راه رسیدن به کلینیک',
 
   // Patient guides.

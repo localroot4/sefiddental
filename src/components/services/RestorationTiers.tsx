@@ -12,6 +12,10 @@ import { priceFromFa } from './view';
 /** The anchor of the restoration tiers; /vip lands on it (freeze F24). */
 export const TIERS_ANCHOR = 'سطح-ترمیم';
 
+/** «رزرو نوبت، سطح VIP»: the button says what it books. */
+const tierCta = (tier?: ServiceTier) =>
+  `${t('services.book')}${tier ? `، ${t('services.tiers.level')} ${tier.name}` : ''}`;
+
 /**
  * The restoration tiers with the visitor's choice (freeze G13): the comparison in choice mode and
  * one primary «رزرو نوبت» under it that carries the chosen tier, `?service=…&tier=…` (none until
@@ -67,7 +71,7 @@ export function RestorationTiers(props: {
             data-booking-group={service.bookingGroup ?? undefined}
             data-tier={key ?? undefined}
           >
-            {t('services.book')}
+            {key ? tierCta(props.tiers.find((tier) => tier.key === key)) : t('services.book')}
           </ButtonLink>
         ),
       }}

@@ -113,11 +113,11 @@ describe('chrome markup (nav spec 1, ia.md 3)', () => {
     expect(full.filter((href) => href === '/پزشکان')).toHaveLength(2);
     expect(full).toContain('/راهنمای-بیمار');
     expect(full).toContain('/مقالات');
-    // The footer keeps its crawl path to every hub.
+    // The footer follows the same rule: an empty hub is no destination.
     const footer = html(
       <SiteFooter contact={{ ...CONTACT, hubs: { dentists: false, articles: false } }} />,
     );
-    for (const hub of hubs) expect(footer).toContain(`href="${hub}"`);
+    for (const hub of hubs) expect(footer).not.toContain(`href="${hub}"`);
   });
 
   it('CM2 sticky bar: two actions, the call beside a wide booking button', () => {

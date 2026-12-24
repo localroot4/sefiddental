@@ -32,7 +32,7 @@ export function WorkflowSection(props: {
     <div data-scene="workflow" data-home-section="workflow" data-family="G">
       <section
         data-tone="deep"
-        data-niche-sequence=""
+        data-niche-sequence="seq"
         aria-labelledby={props.copy ? 'home-workflow-title' : undefined}
         className={cx('wf bg-deeper', items.length === STEPS.length && 'wf-scene')}
       >
@@ -46,6 +46,11 @@ export function WorkflowSection(props: {
             </h2>
           ) : null}
           <span aria-hidden="true" className="wf-track" />
+          <span aria-hidden="true" className="wf-rail">
+            {items.map((item, i) => (
+              <span key={i}>{ltr(item.title)}</span>
+            ))}
+          </span>
           <ol className="wf-list">
             {items.map((item, i) => (
               <li key={i} data-step="" data-on={i === 0 ? '' : undefined}>

@@ -426,7 +426,11 @@ export function BookingFormIsland(props: {
               if (passing(event) || !event.currentTarget.value.trim()) return;
               showErrors({ phone: phoneReason(event.currentTarget.value) });
             }}
-            className={cx(props.controlClass, 'min-h-target-lg text-start', !full && 'row-start-2')}
+            className={cx(
+              props.controlClass,
+              'text-start',
+              full ? 'min-h-target' : 'row-start-2 min-h-target-lg',
+            )}
           />
           <p
             id={`${p}-phone-help`}
@@ -515,7 +519,13 @@ export function BookingFormIsland(props: {
         <input type="hidden" name={F.csrf} defaultValue={props.tokens?.csrf ?? ''} />
         <input type="hidden" name={F.ts} defaultValue={props.tokens?.ts ?? ''} />
         {full ? props.privacy : null}
-        <div className={full ? 'grid' : 'contents'}>
+        <div
+          className={cx(
+            full ? 'grid' : 'contents',
+            // The dialog on a low desktop screen: the button stays in sight under the fields.
+            instance === 'dialog' && 'bg-surface-raised lg:sticky lg:bottom-6',
+          )}
+        >
           {/* Button's markup (src/components/ui/Button.tsx): the spinner replaces no icon. */}
           <button
             type="submit"

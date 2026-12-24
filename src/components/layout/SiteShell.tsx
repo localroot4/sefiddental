@@ -17,6 +17,27 @@ import { THEME_INIT_SCRIPT } from '@/lib/theme/themeInitScript';
 const NO_STICKY_BAR = [PAGE_PATHS.booking, PAGE_PATHS['booking-success'], PAGE_PATHS.emergency];
 
 /**
+ * A link under the pointer or the finger is fetched before the click ends (Chromium; others ignore
+ * it), so the next page opens at once. Never the booking and emergency pages: a GET of either sets
+ * the form cookie, and a second one next to it would leave a form with the other cookie's token.
+ */
+const PREFETCH_RULES = JSON.stringify({
+  prefetch: [
+    {
+      where: {
+        and: [
+          { href_matches: '/*' },
+          ...[PAGE_PATHS.booking, PAGE_PATHS.emergency, '/api/', '/brand/'].map((path) => ({
+            not: { href_matches: encodeURI(`${path}*`) },
+          })),
+        ],
+      },
+      eagerness: 'moderate',
+    },
+  ],
+});
+
+/**
  * The public document (spec 5.2): `<html lang dir>`, the no-flash theme script with the
  * request nonce (its hash is in the CSP too), skip link, one
  * header, one main (focus target of the skip link), one footer, the sticky bar, the closed-hours
@@ -66,6 +87,12 @@ export async function SiteShell(props: {
         </div>
         <ClosedSheet phone={contact.phones.landline} />
         <ChromeScripts />
+        <script
+          type="speculationrules"
+          nonce={props.nonce}
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: PREFETCH_RULES }}
+        />
         {props.extras}
       </body>
     </html>

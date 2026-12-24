@@ -263,6 +263,27 @@
     animation-range: 0 24px;
   }
 }
+/* How far down the page the reader is: an oak line along the header's foot. */
+@supports (animation-timeline: scroll()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .site-header::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: -2px;
+      block-size: 2px;
+      background: var(--color-oak);
+      transform-origin: right;
+      animation: read linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+@keyframes read {
+  from {
+    transform: scaleX(0);
+  }
+}
 @keyframes header-line {
   from {
     box-shadow: 0 1px 0 transparent;
@@ -285,49 +306,162 @@
   }
 }
 
-/* A soft entrance as a block comes into view, on the compositor, where the browser has scroll-driven
-   animations; elsewhere, in print and under reduced motion the block is simply there. */
+/* The new theme opens in a circle from its button (ThemeToggle sets the place on the root). */
+[data-theme-shift] {
+  .niche-hero,
+  [data-stage][data-on] {
+    view-transition-name: none !important;
+  }
+  &::view-transition-old(root) {
+    animation: none;
+  }
+  &::view-transition-new(root) {
+    animation: theme-open 620ms var(--ease-in-out) both;
+    mix-blend-mode: normal;
+  }
+}
+@keyframes theme-open {
+  from {
+    clip-path: circle(0 at var(--theme-x) var(--theme-y));
+  }
+  to {
+    clip-path: circle(150vmax at var(--theme-x) var(--theme-y));
+  }
+}
+
+/* A block comes in from under an edge as it enters, on the browser's scroll-driven animations;
+   elsewhere, in print and under reduced motion the block is simply there. The open end leaves room
+   for focus outlines. */
 @supports (animation-timeline: view()) {
   @media screen and (prefers-reduced-motion: no-preference) {
     .rise {
       animation: rise linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 60%;
+      animation-range: entry 0% cover 18%;
     }
   }
 }
-/* A wide photo opens from a narrower frame to its full measure as it comes up. The frame is drawn
-   by the clip, so the layout never moves. */
+@keyframes rise {
+  from {
+    clip-path: inset(-1rem -1rem 100% -1rem);
+    transform: translateY(40px);
+  }
+  to {
+    clip-path: inset(-1rem);
+  }
+}
+
+/* The way in: the treatment room in an arch with an oak rim. As the reader scrolls, the stage stays
+   and the arch opens to the photo's full measure. The clip draws the arch, so no layout moves. */
+.portal {
+  padding-block-start: var(--space-12);
+}
+.portal-figure {
+  margin-block-start: var(--space-6);
+}
+.portal-view {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+}
+.portal-rim,
+.portal-photo {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  border-radius: var(--radius-card);
+}
+.portal-rim {
+  background: var(--color-oak);
+}
+@media (min-width: 46.5rem) {
+  .portal {
+    padding-block-start: var(--space-16);
+  }
+  .portal-view {
+    aspect-ratio: 2 / 1;
+  }
+}
 @supports (animation-timeline: view()) {
   @media screen and (prefers-reduced-motion: no-preference) {
-    .photo-open {
-      animation: photo-open linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 45%;
+    .portal {
+      --arch-x: 13%;
+      --arch-r: 24% 24% 0 0 / 17% 17% 0 0;
+      block-size: 190svh;
+      padding: 0;
+      view-timeline: --portal block;
     }
-    .photo-open img {
-      animation: photo-settle linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 45%;
+    .portal-stage {
+      position: sticky;
+      inset-block-start: var(--header-h);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      block-size: calc(100svh - var(--header-h));
+      padding-block: var(--space-8) calc(var(--space-4) + var(--sticky-bar-h));
+    }
+    .portal-figure {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      min-block-size: 0;
+    }
+    .portal-view {
+      aspect-ratio: auto;
+    }
+    .portal-rim,
+    .portal-photo,
+    .portal-photo img {
+      animation: portal-rim linear both;
+      animation-timeline: --portal;
+      animation-range: contain 4% contain 82%;
+    }
+    .portal-photo {
+      animation-name: portal-photo;
+    }
+    .portal-photo img {
+      animation-name: portal-settle;
+    }
+    /* The room kept for the bottom bar inside the stage is not a gap after it. */
+    @media (max-width: 63.99rem) {
+      .portal + * {
+        margin-block-start: calc(var(--sticky-bar-h) * -1);
+      }
+    }
+    @media (min-width: 46.5rem) {
+      .portal {
+        --arch-x: 30%;
+        --arch-r: 12% 12% 0 0 / 24% 24% 0 0;
+        block-size: 220svh;
+      }
+    }
+    @media (min-width: 64rem) {
+      .portal {
+        --arch-x: 35%;
+      }
+      .portal-stage {
+        padding-block-end: var(--space-6);
+      }
     }
   }
 }
-@keyframes photo-open {
+@keyframes portal-rim {
   from {
-    clip-path: inset(6% 12% round 24px);
+    clip-path: inset(0 calc(var(--arch-x) - 10px) 0 calc(var(--arch-x) - 10px) round var(--arch-r));
   }
   to {
     clip-path: inset(0 round 24px);
   }
 }
-@keyframes photo-settle {
+@keyframes portal-photo {
   from {
-    transform: scale(1.12);
+    clip-path: inset(10px var(--arch-x) 0 var(--arch-x) round var(--arch-r));
+  }
+  to {
+    clip-path: inset(0 round 24px);
   }
 }
-@keyframes rise {
+@keyframes portal-settle {
   from {
-    transform: translateY(28px);
+    transform: scale(1.22);
   }
 }
 
@@ -339,7 +473,7 @@
   inset-block-start: 100%;
   block-size: clamp(16px, 1.9vw, 28px);
   border-radius: 0 0 8px 8px;
-  background: url('/niche/sill.webp?v=3fd708da') center / 100% 100%;
+  background: url('/niche/sill.webp?v=79b59dca') center / 100% 100%;
 }
 
 /* The levels' ledge: each niche lays its own piece, and from 744 px the pieces meet in the gaps. */
@@ -350,7 +484,7 @@
   inset-block-start: 100%;
   block-size: clamp(18px, 2vw, 30px);
   border-radius: 0 0 8px 8px;
-  background: url('/niche/sill.webp?v=3fd708da') center / 100% 100%;
+  background: url('/niche/sill.webp?v=79b59dca') center / 100% 100%;
 }
 @media (min-width: 46.5rem) {
   .shelf::after {
@@ -373,11 +507,11 @@
 
 /* The hero's lamp comes on once at load; the light then follows a fine pointer (nicheSpin.ts). */
 .niche-lamp {
-  animation: lamp-on 1.3s var(--ease-out) both;
+  animation: lamp-on 1.8s var(--ease-in-out) both;
 }
 @keyframes lamp-on {
   from {
-    filter: brightness(0.72);
+    filter: brightness(0.38) saturate(0.8);
   }
 }
 .niche-light {
@@ -428,7 +562,8 @@
   align-content: center;
   gap: var(--space-3);
 }
-.wf-track {
+.wf-track,
+.wf-rail {
   display: none;
 }
 .wf-number {
@@ -547,6 +682,17 @@
       opacity: 1;
     }
   }
+  @media (min-width: 46.5rem) and (orientation: portrait) {
+    .wf[data-live] {
+      .wf-stage {
+        padding-block-start: calc(var(--header-h) + max(var(--space-8), (100svh - 68rem) / 2));
+      }
+      .wf-still,
+      .wf-canvas {
+        inline-size: min(100%, 50svh, 44rem);
+      }
+    }
+  }
   @media (min-width: 46.5rem) and (orientation: landscape) {
     .wf[data-live] {
       block-size: 460svh;
@@ -563,7 +709,31 @@
       .wf-track {
         grid-area: 2 / 1;
         margin-block-end: var(--space-8);
-        inline-size: min(100%, 26rem);
+        inline-size: min(100%, 38rem);
+      }
+      /* All four steps under the text, the current one lit. */
+      .wf-rail {
+        grid-area: 4 / 1;
+        align-self: end;
+        display: grid;
+        grid-auto-flow: column;
+        justify-content: space-between;
+        gap: var(--space-4);
+        inline-size: min(100%, 38rem);
+        padding-block-end: var(--space-12);
+        color: var(--color-ink-muted);
+        font-size: var(--text-small);
+
+        > span {
+          transition: color var(--dur-3);
+        }
+      }
+      &[data-at='0'] .wf-rail > :nth-child(1),
+      &[data-at='1'] .wf-rail > :nth-child(2),
+      &[data-at='2'] .wf-rail > :nth-child(3),
+      &[data-at='3'] .wf-rail > :nth-child(4) {
+        color: var(--color-oak);
+        font-weight: 600;
       }
       .wf-text {
         grid-template-columns: minmax(0, 1fr);
@@ -572,9 +742,241 @@
       .wf-still,
       .wf-canvas {
         grid-area: 1 / 2 / -1 / 3;
-        inline-size: min(100%, 68svh, 40rem);
+        inline-size: min(100%, 72svh, 44rem);
       }
     }
+  }
+}
+
+/* The implant put together (AssemblySection). As a list: the exploded view beside its three parts. */
+.asm {
+  padding-block: var(--section-y);
+}
+.asm-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* never as wide as the model would like */
+  gap: var(--space-8);
+}
+.asm-model {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  inline-size: min(100%, 24rem);
+  justify-self: center;
+
+  img,
+  canvas {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+  .asm[data-drawn] & img {
+    visibility: hidden;
+  }
+  /* The camera comes closer: a part that leaves the picture fades out at its top edge. */
+  canvas {
+    mask-image: linear-gradient(transparent, #000 7%);
+  }
+}
+.asm-parts {
+  display: grid;
+  gap: var(--space-6);
+}
+@media (min-width: 64rem) {
+  .asm-stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 0.9fr);
+    align-items: center;
+  }
+  .asm-model {
+    inline-size: min(100%, calc(100svh - var(--header-h) - var(--space-8)) * 0.8);
+  }
+  /* From the crown down to the screw, as the parts stand in the picture. */
+  .asm-parts {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--space-12);
+  }
+}
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .asm {
+    min-block-size: 320svh;
+  }
+}
+@media screen {
+  .asm[data-live] {
+    padding-block: 0;
+
+    .asm-stage {
+      position: sticky;
+      inset-block-start: var(--header-h);
+      block-size: calc(100svh - var(--header-h));
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: var(--space-4);
+      padding-block: var(--space-6) calc(var(--sticky-bar-h) + var(--space-6));
+    }
+    .asm-model {
+      block-size: 100%;
+      inline-size: auto;
+      max-inline-size: 100%;
+    }
+    /* One part at a time under the model. */
+    .asm-parts > li {
+      grid-area: 1 / 1;
+      min-block-size: 7rem;
+      opacity: 0; /* not `visibility`: a screen reader reads all three */
+      transform: translateY(16px);
+      transition: transform var(--dur-4) var(--ease-out);
+
+      &[data-on] {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  }
+  @media (min-width: 64rem) {
+    .asm[data-live] {
+      .asm-stage {
+        grid-template-rows: minmax(0, 1fr);
+        gap: var(--space-8);
+        padding-block: var(--space-4);
+      }
+      .asm-model {
+        block-size: auto;
+        inline-size: min(100%, calc(100svh - var(--header-h) - var(--space-8)) * 0.8);
+      }
+      /* All three stay in view; an oak line grows from the current one towards the model. */
+      .asm-parts > li {
+        position: relative;
+        min-block-size: 0;
+        opacity: 1;
+        transform: none;
+        color: var(--color-ink-muted);
+        transition: color var(--dur-3);
+
+        &::before {
+          content: '';
+          position: absolute;
+          inset-block-start: calc(var(--text-heading) * 0.75);
+          inset-inline-start: calc(var(--space-16) * -1);
+          inline-size: calc(var(--space-16) - var(--space-4));
+          block-size: 2px;
+          background: var(--color-oak);
+          transform: scaleX(0);
+          transform-origin: left;
+          transition: transform var(--dur-4) var(--ease-out);
+        }
+        &[data-on],
+        &[data-past] {
+          color: var(--color-ink);
+        }
+        &[data-on]::before {
+          transform: none;
+        }
+      }
+    }
+  }
+}
+
+/* The way from one numbered step to the next, drawn as the reader comes to it: down beside the text,
+   and across where the steps stand in a row (`data-row`, from 1024 px). */
+.steps > li:not(:last-child) {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block: 3.75rem calc(var(--space-6) * -1);
+    inset-inline-start: 0.75rem;
+    inline-size: 2px;
+    background: var(--color-oak);
+    transform-origin: top;
+  }
+}
+/* Two in a row on a tablet: the path runs across each pair. */
+@media (min-width: 46.5rem) and (max-width: 63.99rem) {
+  .steps[data-row] > li:nth-child(even)::after {
+    display: none;
+  }
+}
+@media (min-width: 46.5rem) {
+  .steps[data-row] > li:not(:last-child)::after {
+    inset-block: 1.75rem auto;
+    inset-inline: 4rem 0;
+    inline-size: auto;
+    block-size: 2px;
+    transform-origin: right;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .steps > li:not(:last-child)::after {
+      animation: step-down linear both;
+      animation-timeline: view();
+      animation-range: cover 15% cover 45%;
+    }
+    @media (min-width: 46.5rem) {
+      .steps[data-row] > li:not(:last-child)::after {
+        animation-name: step-across;
+      }
+      .steps[data-row] > li:nth-child(2):not(:last-child)::after {
+        animation-range: cover 25% cover 55%;
+      }
+      .steps[data-row] > li:nth-child(3):not(:last-child)::after {
+        animation-range: cover 35% cover 65%;
+      }
+    }
+  }
+}
+@keyframes step-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes step-across {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* The green ground's own lamp: a warm line along its rounded top, lit as it comes up. */
+.base-led::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  block-size: calc(var(--radius-base) * 2);
+  border-radius: inherit;
+  border-block-start: 3px solid var(--color-oak);
+  pointer-events: none;
+}
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .base-led::before {
+      animation: led-on linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    .footer-mark {
+      animation: mark-on linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+@keyframes led-on {
+  from {
+    clip-path: inset(-20px 50% 0 50%);
+  }
+  to {
+    clip-path: inset(-20px 0 0 0);
+  }
+}
+@keyframes mark-on {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
   }
 }
 
@@ -596,4 +998,38 @@
     block-size: auto;
     transition: block-size var(--dur-3) var(--ease-out);
   }
+}
+
+/* The mega menu's columns: each group and its niche a moment after the one before. */
+@media (prefers-reduced-motion: no-preference) {
+  .mega-cols > * {
+    transition:
+      opacity var(--dur-3) var(--ease-out),
+      translate var(--dur-4) var(--ease-out);
+    transition-delay: calc(var(--col, 0) * 45ms);
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 1rem;
+    }
+  }
+  .mega-cols > :nth-child(2) {
+    --col: 1;
+  }
+  .mega-cols > :nth-child(3) {
+    --col: 2;
+  }
+  .mega-cols > :nth-child(4) {
+    --col: 3;
+  }
+  .mega-cols > :nth-child(5) {
+    --col: 4;
+  }
+}
+/* The lamp of the niche under the pointer comes up. */
+.mega-cols a img {
+  transition: filter var(--dur-3);
+}
+.mega-cols a:hover img {
+  filter: brightness(1.12);
 }

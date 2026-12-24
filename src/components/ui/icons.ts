@@ -13,6 +13,7 @@ export const ICONS = {
   'caret-forward': 'phosphor/regular/caret-right',
   check: 'phosphor/regular/check',
   'check-circle': 'phosphor/regular/check-circle',
+  copy: 'phosphor/regular/copy',
   clock: 'phosphor/regular/clock',
   close: 'phosphor/regular/x',
   image: 'phosphor/regular/image',
@@ -45,4 +46,4 @@ export const MIRRORED_ICONS: readonly IconName[] = ['arrow-forward', 'caret-back
  * The sync script and test IS1 fail when it no longer matches, so a changed name list or package
  * version can never serve a stale sprite from the week-long /brand cache.
  */
-export const ICON_SPRITE_HASH = 'd0e91ad4';
+export const ICON_SPRITE_HASH = '31c55d31';

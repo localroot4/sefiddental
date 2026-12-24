@@ -511,3 +511,17 @@ test('T-RT18 no public output names the admin route: feeds, page HTML, JSON-LD a
   expect(scripts.length, 'build chunks checked').toBeGreaterThan(3);
   for (const [path, text] of seen) expect(text, path).not.toContain(ADMIN_ROUTE);
 });
+
+test('T-RT19 the prefetch rules leave out the pages whose GET sets the form cookie', async ({
+  request,
+}) => {
+  const html = await (await request.get('/')).text();
+  const source = /<script type="speculationrules"[^>]*>(.*?)<\/script>/s.exec(html)?.[1];
+  const rules = JSON.parse(source ?? '{}') as {
+    prefetch: [{ where: { and: Array<{ not?: { href_matches: string } }> } }];
+  };
+  const left = rules.prefetch[0].where.and.map((rule) => rule.not?.href_matches);
+  for (const path of [PAGE_PATHS.booking, PAGE_PATHS.emergency]) {
+    expect(left, path).toContain(encodeURI(`${path}*`));
+  }
+});

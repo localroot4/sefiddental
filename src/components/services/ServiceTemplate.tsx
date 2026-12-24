@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { HomeScripts } from '@/components/home/HomeScripts';
+import { AssemblySection } from '@/components/home/sections/AssemblySection';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { ArticleMeta, Reading, SourceList } from '@/components/ui/Article';
 import { ButtonLink } from '@/components/ui/Button';
@@ -340,6 +342,7 @@ export async function ServiceTemplate({ service }: { service: Service }) {
   ];
 
   const facts = serviceFacts(service);
+  const niche = nicheOf(service.key, category?.key);
   return (
     <div data-page-type="service">
       <PageHero
@@ -388,7 +391,7 @@ export async function ServiceTemplate({ service }: { service: Service }) {
             </TextLink>
           ) : undefined
         }
-        media={<HeroMedia media={service.heroMedia} niche={nicheOf(service.key, category?.key)} />}
+        media={<HeroMedia media={service.heroMedia} niche={niche} />}
       />
       {facts.length ? (
         <div
@@ -402,6 +405,12 @@ export async function ServiceTemplate({ service }: { service: Service }) {
           />
         </div>
       ) : null}
+      {service.key === 'implant' ? (
+        <>
+          <AssemblySection tree={tree} own />
+          <HomeScripts />
+        </>
+      ) : null}
       <Alternating sections={sections} />
       <PageBooking clinic={clinic} service={service.slug} />
       {tiers.length ? <HomeBookingPrefill /> : null}
@@ -414,6 +423,7 @@ export async function ServiceTemplate({ service }: { service: Service }) {
             path,
             description: service.summary,
             areaServed: seoDefaults.areaServed ?? undefined,
+            image: `/niche/${niche}-960.webp`,
           }),
           faqPageNode(faqs),
         )}

@@ -10,37 +10,54 @@ import { TextLink } from './TextLink';
 export type TocItem = { id: string; label: ReactNode };
 
 /**
- * Table of contents (family K): sticky at the start side from 1024 px, none on phones and tablets.
- * toc.ts marks the section on screen with `aria-current`.
+ * Table of contents (family K): a closed disclosure over the text on phones and tablets, sticky at
+ * the start side from 1024 px, where toc.ts marks the section on screen with `aria-current`.
  */
 function Toc(props: { items: TocItem[] }) {
+  const list = (
+    <ol className="-mx-3 grid">
+      {props.items.map((item) => (
+        <li key={item.id}>
+          <a
+            href={`#${item.id}`}
+            className="flex min-h-target items-center rounded-control px-3 py-2 text-small text-ink-muted transition-colors hover:text-ink aria-[current]:bg-brand-soft aria-[current]:font-semibold aria-[current]:text-brand-strong"
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ol>
+  );
   return (
-    <nav
-      aria-label={t('ui.article.toc')}
-      data-toc=""
-      className="hidden self-start lg:sticky lg:top-[calc(var(--nav-h)+var(--space-6))] lg:block"
-    >
-      <p className="mb-2 font-semibold">{t('ui.article.toc')}</p>
-      <ol className="-mx-3 grid">
-        {props.items.map((item) => (
-          <li key={item.id}>
-            <a
-              href={`#${item.id}`}
-              className="flex min-h-target items-center rounded-control px-3 py-2 text-small text-ink-muted transition-colors hover:text-ink aria-[current]:bg-brand-soft aria-[current]:font-semibold aria-[current]:text-brand-strong"
-            >
-              {item.label}
-            </a>
-          </li>
-        ))}
-      </ol>
-    </nav>
+    <>
+      <nav aria-label={t('ui.article.toc')} className="mb-8 lg:hidden">
+        <details className="faq group border-y border-line">
+          <summary className="flex min-h-target-lg cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
+            {t('ui.article.toc')}
+            <Icon
+              name="caret-down"
+              className="text-brand transition-transform group-open:rotate-180"
+            />
+          </summary>
+          <div className="pb-3">{list}</div>
+        </details>
+      </nav>
+      <nav
+        aria-label={t('ui.article.toc')}
+        data-toc=""
+        className="hidden self-start lg:sticky lg:top-[calc(var(--nav-h)+var(--space-6))] lg:block"
+      >
+        <p className="mb-2 font-semibold">{t('ui.article.toc')}</p>
+        {list}
+      </nav>
+    </>
   );
 }
 
 /** A long text (family K) with its contents list beside it, once it has two headings or more. */
 export function Reading(props: { toc: TocItem[]; children: ReactNode }) {
   const body = (
-    <div className="grid max-w-[50rem] min-w-0 content-start gap-12">{props.children}</div>
+    <div className="grid max-w-measure min-w-0 content-start gap-12">{props.children}</div>
   );
   if (props.toc.length < 2) return body;
   return (

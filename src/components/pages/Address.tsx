@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { JsonLd } from '@/components/seo/JsonLd';
-import { ButtonLink } from '@/components/ui/Button';
-import { ClinicPhoto } from '@/components/ui/ClinicPhoto';
+import { Button, ButtonLink } from '@/components/ui/Button';
 import { DirectionsLinks, PhoneNumber } from '@/components/ui/Contact';
 import { hoursBadgeLabels, HoursTable } from '@/components/ui/Hours';
 import { HoursBadge } from '@/components/ui/HoursBadge';
@@ -40,9 +39,8 @@ function hoursBadges(): Record<HoursStateName | 'pending', ReactNode> {
 }
 
 /**
- * T-address (docs/ia.md): the reception beside the call (A); the address with its directions, the
- * phones and the hours with today's live state (B) beside a small photo of the entrance, under the
- * clinic's contact headline, an H2 and never a second H1 (templates C13); the access notes and the
+ * T-address (docs/ia.md): the entrance with its sign beside the call (A); the address to copy and its
+ * directions, the phones and the hours with today's live state (B) under the clinic's contact headline, an H2 and never a second H1 (templates C13); the access notes and the
  * static map once the clinic has them (K); the booking form without a second address (J-form). Phones are LTR islands; WhatsApp and
  * Telegram wait for the verified number (F12).
  */
@@ -89,80 +87,73 @@ export async function Address({ page }: { page: Page }) {
             ) : null}
           </>
         }
-        media={<HeroMedia media={page.heroMedia} photo="reception" />}
+        media={<HeroMedia media={page.heroMedia} photo="entrance" />}
       />
       <Band id="contact" family="B" title={clinic.contactHeadline ?? undefined}>
-        <div className="grid gap-12 md:grid-cols-[minmax(0,1fr)_16rem] lg:gap-16 xl:gap-24">
-          <dl className="grid content-start gap-8 lg:grid-cols-2 lg:gap-x-16">
-            <div className="grid content-start gap-2">
-              <dt className="text-small font-semibold text-ink-muted">
-                {t('pages.address.address')}
-              </dt>
-              <dd className="text-body-lg">{address.fullFa}</dd>
-              <dd>
-                <DirectionsLinks maps={clinic.maps} location="hero" />
-              </dd>
-            </div>
-            <div className="grid content-start gap-2">
-              <dt className="text-small font-semibold text-ink-muted">
-                {t('pages.address.phones')}
-              </dt>
-              {(
-                [
-                  [t('pages.address.landline'), phones.landline],
-                  [t('pages.address.mobile'), phones.mobile],
-                ] as const
-              ).map(([label, phone]) =>
-                phone ? (
-                  <dd
-                    key={label}
-                    className="flex items-center justify-between gap-4 text-ink-muted"
-                  >
-                    {label}
-                    <PhoneNumber
-                      e164={phone}
-                      link
-                      standalone
-                      track={{ event: 'call_click', location: 'page' }}
-                      className="-me-2 text-body-lg"
-                    />
-                  </dd>
-                ) : null,
-              )}
-              {telegram ? (
-                <dd>
-                  <TextLink standalone href={telegram} className="-ms-2">
-                    {t('pages.telegram')}
-                  </TextLink>
+        <dl className="grid content-start gap-8 lg:grid-cols-2 lg:gap-x-16 xl:gap-x-24">
+          <div className="grid content-start gap-2">
+            <dt className="text-small font-semibold text-ink-muted">
+              {t('pages.address.address')}
+            </dt>
+            <dd className="text-body-lg">{address.fullFa}</dd>
+            <dd>
+              <DirectionsLinks maps={clinic.maps} location="hero" />
+            </dd>
+            <dd>
+              <Button
+                variant="secondary"
+                data-copy={address.fullFa}
+                aria-live="polite"
+                className="group/copy noscript:hidden"
+                iconStart={<Icon name="copy" size="sm" />}
+              >
+                <span className="group-data-copied/copy:hidden">{t('pages.address.copy')}</span>
+                <span className="hidden group-data-copied/copy:inline">
+                  {t('pages.address.copied')}
+                </span>
+              </Button>
+            </dd>
+          </div>
+          <div className="grid content-start gap-2">
+            <dt className="text-small font-semibold text-ink-muted">{t('pages.address.phones')}</dt>
+            {(
+              [
+                [t('pages.address.landline'), phones.landline],
+                [t('pages.address.mobile'), phones.mobile],
+              ] as const
+            ).map(([label, phone]) =>
+              phone ? (
+                <dd key={label} className="flex items-center justify-between gap-4 text-ink-muted">
+                  {label}
+                  <PhoneNumber
+                    e164={phone}
+                    link
+                    standalone
+                    track={{ event: 'call_click', location: 'page' }}
+                    className="-me-2 text-body-lg"
+                  />
                 </dd>
-              ) : null}
-            </div>
-            <div className="grid content-start gap-2 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-              <dt className="text-small font-semibold text-ink-muted">
-                {t('pages.address.hours')}
-              </dt>
+              ) : null,
+            )}
+            {telegram ? (
               <dd>
-                <HoursTable
-                  hours={hours}
-                  status={<LiveHours badges={hoursBadges()} />}
-                  note={hoursTableNote(hours)}
-                />
+                <TextLink standalone href={telegram} className="-ms-2">
+                  {t('pages.telegram')}
+                </TextLink>
               </dd>
-            </div>
-          </dl>
-          <figure className="grid grid-cols-[9rem_minmax(0,1fr)] items-end gap-4 md:block">
-            <div>
-              <ClinicPhoto
-                photo="entrance"
-                sizes="(min-width: 744px) 16rem, 9rem"
-                className="w-full rounded-card"
+            ) : null}
+          </div>
+          <div className="grid content-start gap-2 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            <dt className="text-small font-semibold text-ink-muted">{t('pages.address.hours')}</dt>
+            <dd>
+              <HoursTable
+                hours={hours}
+                status={<LiveHours badges={hoursBadges()} />}
+                note={hoursTableNote(hours)}
               />
-            </div>
-            <figcaption className="text-small text-ink-muted md:mt-3">
-              {t('pages.address.entrance')}
-            </figcaption>
-          </figure>
-        </div>
+            </dd>
+          </div>
+        </dl>
       </Band>
       {access.length || map ? (
         <Band id="access" family="K" title={t('pages.address.access')} tone="soft" split>
@@ -183,7 +174,7 @@ export async function Address({ page }: { page: Page }) {
         </Band>
       ) : null}
       {access.length || map ? <SoftFoot /> : null}
-      <PageBooking clinic={clinic} map={false} photo="room" />
+      <PageBooking clinic={clinic} map={false} />
       <JsonLd
         data={jsonLdGraph(breadcrumbNode(crumbs.map((c) => ({ name: c.label, path: c.href }))))}
       />

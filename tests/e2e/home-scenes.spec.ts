@@ -1,5 +1,5 @@
-// The moving parts of the home page in a real browser: the tooth a drag turns, the one sticky scene
-// (the digital method), the service index, the photo row; and what a visitor gets without motion,
+// The moving parts of the home page in a real browser: the tooth a drag turns, the two sticky scenes
+// (the implant, the digital method), the service index, the photo in its arch; and what a visitor gets without motion,
 // on a data saver or without JavaScript. Pure logic: src/components/home/behaviors/*.test.tsx.
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
@@ -7,21 +7,22 @@ function only(testInfo: TestInfo, ...projects: string[]): void {
   test.skip(!projects.includes(testInfo.project.name), `runs in ${projects.join(', ')}`);
 }
 
-const SEQUENCE = '[data-niche-sequence]';
+const SEQUENCE = '[data-niche-sequence="seq"]';
+const IMPLANT = '[data-niche-sequence="assembly"]';
 
 /** The paths of the frame files the page has asked for. */
 const frameRequests = (page: Page) => {
   const seen: string[] = [];
   page.on('request', (request) => {
     const { pathname } = new URL(request.url());
-    if (/^\/niche\/(turn|seq)-/.test(pathname)) seen.push(pathname);
+    if (/^\/niche\/(turn|seq|assembly)-(\d+)\//.test(pathname)) seen.push(pathname);
   });
   return seen;
 };
 
 /** Scrolls so that `progress` (0 to 1) of the sticky travel is behind the reader. */
-const scrollInto = (page: Page, progress: number) =>
-  page.locator(SEQUENCE).evaluate((el, p) => {
+const scrollInto = (page: Page, progress: number, scene = SEQUENCE) =>
+  page.locator(scene).evaluate((el, p) => {
     const rect = el.getBoundingClientRect();
     const top = rect.top + scrollY + (rect.height - innerHeight) * p;
     window.scrollTo({ top, behavior: 'instant' });
@@ -190,6 +191,8 @@ test('T-HS4 reduced motion: no frames, the four steps as a list with their pictu
   await scrollDown(page);
   await page.waitForTimeout(1500);
   expect(frames).toEqual([]);
+  await expect(page.locator(IMPLANT)).not.toHaveAttribute('data-live');
+  await expect(page.locator(`${IMPLANT} .asm-model img`)).toBeVisible();
   const stills = section.locator('[data-step] img');
   await expect(stills).toHaveCount(4);
   for (const still of await stills.all()) {
@@ -289,21 +292,64 @@ test('T-HS8 the service index follows the scroll, its pictures loaded before the
   ).toBe(0);
 });
 
-test('T-HS9 the wide clinic photo ends at its full measure and never moves the page', async ({
+test('T-HS9 the clinic photo opens from an arch to its full measure and never moves the page', async ({
   page,
 }, testInfo) => {
   only(testInfo, 'desktop-light', 'phone-light');
   await page.goto('/');
-  const photo = page.locator('.photo-open');
-  await photo.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  const figure = page.locator('.portal');
+  const photo = page.locator('.portal-photo');
+  // How much of each side the arch hides (its second inset), 0 when the photo is fully open or the
+  // browser has no scroll-driven animations.
+  const hidden = () =>
+    photo.evaluate((el) => {
+      const [insets] = getComputedStyle(el).clipPath.replace('inset(', '').split(' round ');
+      return Math.max(0, ...(insets ?? '').split(' ').map((v) => parseFloat(v) || 0));
+    });
+  if (await page.evaluate(() => CSS.supports('animation-timeline: view()'))) {
+    expect(await hidden()).toBeGreaterThan(10);
+  }
   // A scroll timeline moves with the next frame, not with the scroll call. Without scroll-driven
   // animations there is no clip at all.
-  await expect
-    .poll(() => photo.evaluate((el) => getComputedStyle(el).clipPath))
-    .toMatch(/^(none|inset\(0(px|%) round 24px\))$/);
+  await figure.evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+  await expect.poll(hidden).toBe(0);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
   ).toBeLessThanOrEqual(0);
+});
+
+test('T-HS11 the implant: the scroll puts its three parts in, in order and back', async ({
+  page,
+}, testInfo) => {
+  only(testInfo, 'desktop-light', 'tablet-dark', 'phone-light');
+  const frames = frameRequests(page);
+  await page.goto('/');
+  await page.waitForLoadState('load');
+  const section = page.locator(IMPLANT);
+  await expect(section).toHaveAttribute('data-live', '');
+  const steps = section.locator('[data-step]');
+  const on = () =>
+    steps.evaluateAll((els) => els.flatMap((el, i) => (el.hasAttribute('data-on') ? [i] : [])));
+  for (const [progress, step] of [
+    [0.05, 0],
+    [0.52, 1],
+    [0.9, 2],
+    [0.05, 0],
+  ] as const) {
+    await scrollInto(page, progress, IMPLANT);
+    await expect.poll(on, `${progress}`).toEqual([step]);
+    await expect(steps.nth(step).locator('h3')).toBeInViewport();
+  }
+  const stage = section.locator('canvas');
+  await expect(stage).toBeVisible();
+  await expect
+    .poll(() => new Set(frames.filter((path) => path.includes('/assembly-'))).size)
+    .toBe(48);
+  // The drawing changes with the scroll, and the still picture under it is gone.
+  const start = await hash(page, `${IMPLANT} canvas`);
+  await scrollInto(page, 0.95, IMPLANT);
+  await expect.poll(() => hash(page, `${IMPLANT} canvas`)).not.toBe(start);
+  await expect(section.locator('.asm-model img')).toBeHidden();
 });
 
 test('T-HS10 the picked service opens with its niche moving to its place; reduced motion skips it', async ({

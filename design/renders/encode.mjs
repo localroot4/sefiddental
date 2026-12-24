@@ -1,6 +1,8 @@
 // The rendered niche set (all.sh) into public/niche: stills as AVIF and WebP in two widths, the
 // two frame sets as WebP in two widths (a canvas draws them, and WebP decodes faster than AVIF).
 //   node design/renders/encode.mjs [dir]      dir: the renders, default design/renders/out
+//   node design/renders/encode.mjs --assembly        the implant set alone, the rest stays as it is
+//   node design/renders/encode.mjs --only=gum,child  these objects alone, the rest stays as it is
 import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,10 +10,12 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const src = path.resolve(process.argv[2] ?? path.join(here, 'out'));
+const [option] = process.argv.slice(2);
+const only = option === '--assembly' ? [] : option?.match(/^--only=(.+)/)?.[1].split(',');
+const src = path.resolve((!only && option) || path.join(here, 'out'));
 const out = path.resolve(here, '../../public/niche');
 const OBJECTS =
-  'cosmetic implant care ortho child level1 level2 level3 smile gum denture shade wisdom crown canal scaling'.split(' ');
+  'cosmetic implant care ortho child level1 level2 level3 smile diastema gum denture shade wisdom crown canal scaling'.split(' ');
 /** The frame of the workflow set each step rests on (NicheSequence STEPS). */
 const STEP_FRAMES = [8, 23, 39, 63];
 /** The oak sill is the hero render's foot, from this share of its height. */
@@ -37,7 +41,19 @@ const frames = async (set) => {
   return files.map((file) => path.join(src, set, file));
 };
 
-const missing = ['n-hero.png', 'seq', 'turn', ...OBJECTS.map((name) => `o-${name}-big.png`)].filter(
+/** The jaw model on a clear ground: its frames, and the exploded view as the still. */
+const assembly = async () => {
+  const [first] = await frames('assembly');
+  await still(first, 'assembly-still', [480, 800]);
+};
+const objects = (names) =>
+  Promise.all(names.map((name) => still(path.join(src, `o-${name}-big.png`), name, [480, 960])));
+if (only) {
+  await (only.length ? objects(only) : assembly());
+  process.exit(0);
+}
+
+const missing = ['n-hero.png', 'seq', 'turn', 'assembly', ...OBJECTS.map((name) => `o-${name}-big.png`)].filter(
   (name) => !existsSync(path.join(src, name)),
 );
 if (missing.length) throw new Error(`Not rendered yet: ${missing.join(', ')} (in ${src})`);
@@ -52,8 +68,7 @@ await sharp(hero)
   .resize({ width: 1400 })
   .webp({ quality: 82 })
   .toFile(`${out}/sill.webp`);
-await Promise.all(
-  OBJECTS.map((name) => still(path.join(src, `o-${name}-big.png`), name, [480, 960])),
-);
+await objects(OBJECTS);
 const [seq] = await Promise.all([frames('seq'), frames('turn')]);
+await assembly();
 await Promise.all(STEP_FRAMES.map((frame, i) => still(seq[frame], `step${i + 1}`, [480, 800])));

@@ -39,7 +39,8 @@ def cosmetic():
     o=fmesh(incisor,IB,230); o.data.materials.append(m); o.scale=(k,)*3; o.location=(.62,1.62,z); o.rotation_euler=R3; pin(.62,1.62,TOP,z-1.0*k)
     v=fmesh(veneer,((-.6,.6),(-.5,.2),(-.1,1.15)),240); mm=mat('ven',(.95,.955,.95),.12,**{'Coat Weight':1.,'Subsurface Weight':.45,'Subsurface Scale':.05,'Transmission Weight':.12}); v.data.materials.append(mm); v.scale=(k,)*3
     v.location=(-.56,.72,z+.02); v.rotation_euler=(math.radians(-4),0,math.radians(-30)); pin(-.70,.50,TOP,z+.16*k)
-def implant():
+def implant_parts(n=150):
+    # the titanium screw, the brass-toned post and the ceramic crown, each with its own origin
     ti=metal((.62,.65,.67),.26); L=1.9; P=[(0,-L)]
     for i in range(0,1100):
         t=i/1099; z=-L+t*L; core=.20+.17*min(1,t*1.35)**.7
@@ -55,7 +56,10 @@ def implant():
     f.append(tuple(range(seg))[::-1]); f.append(tuple((nz-1)*seg+i for i in range(seg)))
     me=bpy.data.meshes.new('imp'); me.from_pydata(v,[],f); me.update(); me.shade_smooth(); o=bpy.data.objects.new('imp',me); bpy.context.collection.objects.link(o); o.data.materials.append(ti)
     ab=rev([(0,0),(.27,0),(.30,.05),(.36,.20),(.37,.26),(.30,.31),(.235,.36),(.205,.86),(.19,.90),(0,.90)],metal((.86,.68,.42),.24))
-    cr=fmesh(lambda X,Y,Z: smax(T.field(X,Y,Z),-(Z-.02),.03),((-.8,.8),(-.75,.75),(-.12,1.1)),150); cr.data.materials.append(enamel(shade=(.94,.93,.90)))
+    cr=fmesh(lambda X,Y,Z: smax(T.field(X,Y,Z),-(Z-.02),.03),((-.8,.8),(-.75,.75),(-.12,1.1)),n); cr.data.materials.append(enamel(shade=(.94,.93,.90)))
+    return o,ab,cr
+def implant():
+    o,ab,cr=implant_parts()
     k=1.12; tl=(0,0,0)
     for ob,z in ((o,TOP+.34+1.9*1.12),(ab,TOP+.34+1.9*1.12+.24)): ob.scale=(k,)*3; ob.rotation_euler=tl; ob.location=(0,1.25,z)
     zc=TOP+.34+1.9*1.12+.24+.9*1.12+.30; cr.scale=(1.22,)*3; cr.rotation_euler=(math.radians(-7),0,math.radians(24)); cr.location=(0,1.25,zc); pin(0,1.25,TOP,zc+.2)
@@ -101,6 +105,7 @@ def stone(): return mat('stone',(.74,.60,.42),.72)
 def gums(): return mat('gum',(.80,.36,.33),.34,**{'Subsurface Weight':.5,'Subsurface Scale':.08,'Subsurface Radius':(1.,.35,.25),'Coat Weight':.35})
 def ortho(): arch(enamel(shade=(.93,.905,.85)),stone(),Z=block()+1.10,braces=metal((.74,.77,.79),.2))
 def smile(): arch(enamel(shade=(.95,.94,.92)),stone(),Z=block()+1.10)
+def diastema(): arch(enamel(shade=(.95,.94,.92)),stone(),Z=block()+1.10,gap=.34)
 def gum(): arch(enamel(shade=(.94,.92,.88)),gums(),Z=block()+1.10)
 def denture():
     # a full arch above the two implants that hold it
@@ -175,31 +180,44 @@ def child():
     z=FL
     for r,c in ((.56,'#0E7F76'),(.47,'#E8AF76'),(.38,'#F3F1EA'),(.29,'#0E7F76')): ring(r,.15,z+.15,c); z+=.30
     b=rev([(.22*math.sin(a),-.22*math.cos(a)) for a in np.linspace(0.001,math.pi-.001,40)],oak('Z')); b.location=(1.62,.55,z+.20)
+def stained(m,depth=.95):
+    # brown in the fissures, a cool translucent tip, a warm neck: the shades of a natural tooth
+    nt=m.node_tree; b=nt.nodes['Principled BSDF']; L=nt.links.new; base=b.inputs['Base Color'].links[0].from_socket
+    def ramp(src,lo,hi):
+        q=nt.nodes.new('ShaderNodeMapRange'); q.inputs[1].default_value=lo; q.inputs[2].default_value=hi; L(src,q.inputs[0]); return q.outputs[0]
+    def over(f,a,c,w):
+        k=nt.nodes.new('ShaderNodeMath'); k.operation='MULTIPLY'; L(f,k.inputs[0]); k.inputs[1].default_value=w
+        q=nt.nodes.new('ShaderNodeMix'); q.data_type='RGBA'; L(k.outputs[0],q.inputs[0]); L(a,q.inputs[6]); q.inputs[7].default_value=(*c,1); return q.outputs[2]
+    tc=nt.nodes.new('ShaderNodeTexCoord'); sx=nt.nodes.new('ShaderNodeSeparateXYZ'); L(tc.outputs['Object'],sx.inputs[0]); z=sx.outputs[2]
+    geo=nt.nodes.new('ShaderNodeNewGeometry')
+    c=over(ramp(geo.outputs['Pointiness'],.499,.482),base,(.30,.14,.05),depth); c=over(ramp(z,.74,1.0),c,(.58,.70,.80),.6); L(over(ramp(z,.36,-.05),c,(.80,.55,.27),.7),b.inputs['Base Color']); return m
 def level(n):
-    # macro view of one crown at three levels of care
-    k=2.42; o=fmesh(lambda X,Y,Z: smax(T.field(X,Y,Z),-(Z+.02),.05),((-.72,.72),(-.66,.66),(-.2,1.12)),260); m=enamel(shade=(.80,.735,.61)); nt=m.node_tree; [setattr(e,'color',(.84,.79,.69,1)) for e in next(n for n in nt.nodes if n.type=='VALTORGB').color_ramp.elements if e.position>.9]; b=nt.nodes['Principled BSDF']; L=nt.links.new
-    b.inputs['Subsurface Weight'].default_value=.12; tc=nt.nodes.new('ShaderNodeTexCoord'); sx=nt.nodes.new('ShaderNodeSeparateXYZ'); L(tc.outputs['Object'],sx.inputs[0]); base=b.inputs['Base Color'].links[0].from_socket
-    def math_(op,a,c,clamp=False):
-        q=nt.nodes.new('ShaderNodeMath'); q.operation=op; q.use_clamp=clamp
-        for i,x in enumerate((a,c)):
-            if isinstance(x,(int,float)): q.inputs[i].default_value=x
-            else: L(x,q.inputs[i])
-        return q.outputs[0]
-    def mixc(f,a,c):
-        q=nt.nodes.new('ShaderNodeMix'); q.data_type='RGBA'; 
-        if isinstance(f,(int,float)): q.inputs[0].default_value=f
-        else: L(f,q.inputs[0])
-        L(a,q.inputs[6]); 
-        if isinstance(c,tuple): q.inputs[7].default_value=(*c,1)
-        else: L(c,q.inputs[7])
-        return q.outputs[2]
-    x,y,z=sx.outputs; r2=math_('ADD',math_('POWER',math_('DIVIDE',math_('SUBTRACT',x,.03),.30),2),math_('POWER',math_('DIVIDE',y,.24),2)); inn=math_('MULTIPLY',math_('LESS_THAN',r2,1.),math_('GREATER_THAN',z,.45))
-    if n==1: L(mixc(inn,base,(.90,.905,.91)),b.inputs['Base Color']); L(math_('ADD',.17,math_('MULTIPLY',inn,.34)),b.inputs['Roughness'])
+    # one back tooth at three levels of care: a plain flat filling; a sculpted ceramic one; and one
+    # with its fissures and shades painted to match the tooth beside it
+    b=((-.72,.72),(-.66,.66),(-1.55,1.12)); tone=(.70,.585,.40)
+    def natural():
+        m=enamel(shade=tone)
+        for e in next(q for q in m.node_tree.nodes if q.type=='VALTORGB').color_ramp.elements:
+            if e.position>.9: e.color=(.76,.68,.53,1)
+        m.node_tree.nodes['Principled BSDF'].inputs['Subsurface Weight'].default_value=.25; return m
+    def seat(X,Y,Z):
+        r=np.sqrt((X-.02)**2/.17+(Y-.01)**2/.125)-1+.06*np.cos(3*np.arctan2(Y,X))
+        return smax(r*.34,-(Z-.42),.05)
+    def put(o,k,x,y,z,rx,rz): o.scale=(k,)*3; o.rotation_euler=(math.radians(rx),math.radians(3),math.radians(rz)); o.location=(x,y,z); return o
     if n==3:
-        geo=nt.nodes.new('ShaderNodeNewGeometry'); po=math_('MULTIPLY',math_('SUBTRACT',.4995,geo.outputs['Pointiness']),95,True); c1=mixc(math_('MULTIPLY',po,.8),base,(.40,.22,.09)); tip=math_('MULTIPLY',math_('SUBTRACT',z,.74),4.2,True); c2=mixc(math_('MULTIPLY',tip,.8),c1,(.55,.68,.80)); nk=math_('MULTIPLY',math_('SUBTRACT',.36,z),1.9,True); L(mixc(math_('MULTIPLY',nk,.75),c2,(.80,.55,.27)),b.inputs['Base Color'])
-    o.data.materials.append(m); o.scale=(k,)*3; o.rotation_euler=(math.radians(44),0,math.radians(-16)); o.location=(0,1.75,-.95); pin(0,1.62,FL,-.55,.05)
-SET=dict(cosmetic=cosmetic,implant=implant,care=onlay,ortho=ortho,child=child,smile=smile,gum=gum,denture=denture,shade=shade,wisdom=wisdom,crown=crown,canal=canal,scaling=scaling,level1=lambda:level(1),level2=lambda:level(2),level3=lambda:level(3))
+        k=1.42; z=TOP+1.30*k+.10
+        for x,rz in ((-.89,-10),(.89,-14)):
+            o=fmesh(T.field,b,260); o.data.materials.append(stained(natural())); put(o,k,x,1.55,z,38,rz); pin(x,1.5,TOP,z-.1*k)
+        return
+    k=1.92; z=TOP+1.22*k+.10; at=(k,0,1.45,z,40,-18)
+    a=fmesh(lambda X,Y,Z: smax(T.field(X,Y,Z),-seat(X,Y,Z),.015),b,270); a.data.materials.append(natural()); put(a,*at)
+    def flat(X,Y,Z): return smax(seat(X,Y,Z)+.008,Z-.70-.28*(X**2+Y**2),.03)
+    def carved(X,Y,Z): return smax(T.field(X,Y,Z)-.006,seat(X,Y,Z)+.010,.02)
+    m=mat('filling',(.93,.935,.94),.42,**{'Subsurface Weight':.2,'Subsurface Scale':.05}) if n==1 else mat('ceramic',(.955,.945,.92),.08,**{'Coat Weight':1.,'Subsurface Weight':.4,'Subsurface Scale':.05})
+    c=fmesh(flat if n==1 else carved,((-.62,.62),(-.56,.56),(.3,1.12)),190); c.data.materials.append(m); put(c,*at)
+    pin(0,1.4,TOP,z-.1*k)
+SET=dict(diastema=diastema,cosmetic=cosmetic,implant=implant,care=onlay,ortho=ortho,child=child,smile=smile,gum=gum,denture=denture,shade=shade,wisdom=wisdom,crown=crown,canal=canal,scaling=scaling,level1=lambda:level(1),level2=lambda:level(2),level3=lambda:level(3))
 if __name__=='__main__':
     px,spp=int(sys.argv[1]),int(sys.argv[2])
     for n in sys.argv[3].split(','):
-        niche(px=px,spp=spp,sill=.42,plinth=n not in('ortho','smile','gum') and n[:5]!='level'); frame(0,0,px); SET[n](); render(f'o-{n}{"" if px<700 else "-big"}.png')
+        niche(px=px,spp=spp,sill=.42,plinth=n not in('ortho','smile','gum','diastema')); frame(0,0,px); SET[n](); render(f'o-{n}{"" if px<700 else "-big"}.png')

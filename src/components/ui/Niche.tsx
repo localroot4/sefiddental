@@ -13,6 +13,7 @@ export type NicheName =
   | 'ortho'
   | 'child'
   | 'smile'
+  | 'diastema'
   | 'gum'
   | 'denture'
   | 'shade'
@@ -40,7 +41,7 @@ const OF: Record<string, NicheName> = {
   'ceramic-laminate': 'cosmetic',
   'composite-veneer': 'smile',
   'smile-design': 'smile',
-  diastema: 'smile',
+  diastema: 'diastema',
   bleaching: 'shade',
   'gum-lift': 'gum',
   implant: 'implant',
@@ -48,8 +49,8 @@ const OF: Record<string, NicheName> = {
   'oral-surgery': 'wisdom',
   extraction: 'wisdom',
   'gum-surgery': 'gum',
-  restoration: 'level1',
-  'inlay-onlay': 'care',
+  restoration: 'care',
+  'inlay-onlay': 'level2',
   crown: 'crown',
   scaling: 'scaling',
   'root-canal': 'canal',
@@ -74,7 +75,7 @@ const srcSet = (name: NicheName, ext: 'avif' | 'webp') =>
 
 /**
  * One niche image in the niche's own arch. `sizes` is the drawn width; `sill` lays the oak ledge
- * under it. Decorative: a title beside it says what the group is.
+ * under it. Decorative without `alt`: a title beside it says what the group is.
  */
 export function Niche(props: {
   name: NicheName;
@@ -84,6 +85,8 @@ export function Niche(props: {
   priority?: boolean;
   className?: string;
   imgClassName?: string;
+  /** What the object is, where the picture stands for the page (its header); none beside a title. */
+  alt?: string;
 }) {
   return (
     <span className={cx('relative block', props.className)}>
@@ -93,7 +96,7 @@ export function Niche(props: {
           src={`/niche/${props.name}-480.webp${IMAGE_VERSION}`}
           srcSet={srcSet(props.name, 'webp')}
           sizes={props.sizes}
-          alt=""
+          alt={props.alt ?? ''}
           width={480}
           height={600}
           loading={props.priority ? 'eager' : 'lazy'}

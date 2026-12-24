@@ -143,8 +143,9 @@ Persian.
   behind it, and a slim brass pin that carries the object, so nothing floats.
   Each service has the image of its own treatment (`nicheOf`). `Niche` (`src/components/ui/Niche.tsx`)
   draws them; the ledge is `.sill`.
-- Two frame sets drive the motion: `turn` (48 frames, the hero tooth) and
-  `seq` (64 frames, scan to result). Changing a count means changing the
+- Three frame sets drive the motion: `turn` (48 frames, the hero tooth),
+  `seq` (64 frames, scan to result) and `assembly` (48 frames with a clear
+  ground, the implant put together in a cut jaw). Changing a count means changing the
   constants in `src/components/home/behaviors/` and `encode.mjs` together.
 - Photographs: real photos of the clinic only (`src/lib/clinicPhotos.ts`,
   `public/photos/`). Tall ones may take the niche's arch, wide ones the card
@@ -173,8 +174,8 @@ copy or template change run it again and look at every PNG.
 | B | fact row: three to six short verified facts |
 | C | service index (home): rows of the five groups; the niche beside them changes with the row |
 | D | restoration levels on one shelf (home); level cards with a choice (pricing, restoration page) |
-| S | the sticky scene (home only): one niche, four steps |
-| R | the rooms: one wide photo, then a square and a wide one of one height |
+| S | a sticky scene the scroll plays: the implant and its three parts (home, implant page); the digital method and its four steps (home, family G) |
+| R | the rooms: one photo seen through the niche's arch, then a square and a wide one of one height |
 | E | before and after slider |
 | F | portraits |
 | G | numbered steps |
@@ -197,14 +198,17 @@ themes.
 |---|---|
 | Button | primary (brand fill), secondary (outline), ghost, danger; radius 14; heights 44 and 52; the label names the outcome and never wraps; loading keeps the width; press `scale(.98)` |
 | Link | brand-strong with an underline; standalone links get a 44 px hit area |
-| Header | logo, the menu items, theme, phone, «رزرو نوبت». The services menu shows the five groups with their niche images |
+| Header | logo, the menu items, theme, phone, «رزرو نوبت». An oak line along its foot shows how far down the page you are. The services menu shows the five groups with their niche images, one column a moment after the other |
+| Footer | the clinic block, three link groups, then the logo as wide as the page. An empty hub is no link, here or in the header |
 | Drawer | full screen, focus trapped, Esc closes; two actions on top, the five groups with images, then the pages |
 | Bottom bar | under 1024 px: «رزرو نوبت» and «تماس»; rules in `docs/conversion.md` 4 |
-| Input | label above, help, 52 px, line-strong border; the error under the field says how to fix it (`aria-invalid`, `aria-describedby`); the phone field is an LTR island with `inputmode="numeric"` |
+| Input | label above, help, 44 px (the one field of the hero 52), line-strong border; the error under the field says how to fix it (`aria-invalid`, `aria-describedby`); the phone field is an LTR island with `inputmode="numeric"` |
 | Chips | native radios as 44 px controls in a fieldset; selected is brand-soft with a brand border |
 | Booking form | `docs/conversion.md` 5; full and compact. The success replaces the form in place and its heading comes into view |
 | Warnings | «پیش از درمان بدانید»: one panel per page, not one box per line |
 | Sources | a closed disclosure at the end of the text |
+| Contents list | beside a long text from 1024 px, a closed disclosure over it below |
+| Facts | the label first and quiet, then the fact in bold |
 | Questions | native `<details>`; the caret turns |
 | Empty state | one sentence and one next step |
 | Skeleton | the shape of the final layout; no spinners for content |
@@ -220,22 +224,29 @@ punctuation, ZWNJ, Persian ی and ک. Numbers through `Intl.NumberFormat('fa-IR'
 
 Durations 120, 200, 320 and 700 ms with `--ease-out` or `--ease-in-out`;
 all become 0 under reduced motion. Transform and opacity only, and
-a clip where an image opens (the service niche, the wide clinic photo).
+a clip where something opens (the service niche, the clinic photo, a heading,
+the theme).
 
 | Motion | What it says |
 |---|---|
-| The hero tooth turns with a drag; the light follows the pointer | this object is real |
+| The hero tooth turns with a drag and with the scroll; the light follows the pointer | this object is real |
 | The niche changes with the service row at the middle of the screen, or under the pointer | this row is about this |
 | The sticky scene: scan, design, make, result | the order of the work |
-| The wide clinic photo opens to its full measure as it comes up | come in |
+| The implant scene: the screw turns in, the post and the crown follow | what goes where, and in which order |
+| The clinic photo stands in the niche's arch, then opens to its full measure | come in |
 | The oak line of the sticky scene fills | how far through the four steps you are |
 | A link to another page fades the old page into the new one under a header that stays; the picked service's niche moves to its place on that page | it is one place |
-| Headings rise a little on entry | reading order. They move, they never fade, so text is readable at every moment |
+| Headings rise out of their line on entry | reading order. They never fade |
+| An oak line runs from one numbered step to the next | they have an order |
+| The oak line under the header fills | how far down the page you are |
+| The theme opens as a circle from its button | this button did it |
+| The lamp along the top of the green ground lights; the logo in the footer opens like a sign | the end of the page, and who it was |
 
-Scroll is never taken over: the scene is `position: sticky`, the rows of
+Scroll is never taken over: a scene is `position: sticky`, the rows of
 cards on phones are native scrollers. Frames load only near the view. Under reduced motion, with
-Save-Data or without JavaScript, the scene is four still images with their
-text and nothing else changes.
+Save-Data or without JavaScript, a scene is its still images with their text
+and nothing else changes. A `:has()` rule is never used for it
+(`scripts/check-has.mjs`): the behaviors set attributes.
 
 ## 10. Banned
 
@@ -243,5 +254,5 @@ Gradients in the interface; three equal feature cards; cards inside cards;
 small labels above headings; labels over images; decorative dots; scroll
 cues; marquees; custom cursors; emoji in the public site; em dashes; glass;
 spinners where a skeleton fits; cream grounds; scroll listeners; pinned
-sections beyond the one scene; WebGL; third-party requests on public pages
+sections beyond the two scenes and the arch photo; WebGL; third-party requests on public pages
 except optional analytics.

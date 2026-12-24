@@ -9,7 +9,7 @@ const TONE = {
   soft: 'bg-brand-soft',
   // The page's green foot (the booking block): it runs under the footer's rounded top, so the two
   // are one ground. Always the last section. Its texts take `data-tone="deep"`, its panels do not.
-  deep: '-mb-(--radius-base) rounded-t-base bg-deep pb-[calc(var(--section-y)*.75+var(--radius-base))]',
+  deep: 'base-led relative -mb-(--radius-base) rounded-t-base bg-deep pb-[calc(var(--section-y)*.75+var(--radius-base))]',
 } as const;
 
 /**
@@ -190,7 +190,8 @@ export function PageHero(props: {
             <p className="max-w-[48ch] text-body-lg text-ink-muted">{props.summary}</p>
           ) : null}
           {props.actions ? (
-            <div className="mt-2 flex w-full flex-wrap gap-3 max-md:[&>*]:grow">
+            // The sticky bar steps aside while the same buttons are on screen here.
+            <div data-sticky-hide="" className="mt-2 flex w-full flex-wrap gap-3 max-md:[&>*]:grow">
               {props.actions}
             </div>
           ) : null}

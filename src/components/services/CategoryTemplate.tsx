@@ -4,7 +4,7 @@ import { IndexList } from '@/components/ui/Cards';
 import { Alternating, Band, heroTitleSize, PageHero } from '@/components/ui/Layout';
 import { ltr } from '@/components/ui/ltr';
 import { Breadcrumbs } from '@/components/ui/Navigation';
-import { nicheOf } from '@/components/ui/Niche';
+import { Niche, nicheOf } from '@/components/ui/Niche';
 import { TextLink } from '@/components/ui/TextLink';
 import { t } from '@/i18n/fa';
 import { getServiceTree } from '@/lib/data/catalog';
@@ -59,6 +59,14 @@ export async function CategoryTemplate({ category }: { category: ServiceCategory
                       href: service.path,
                       title: service.navLabel,
                       line: service.summary ? ltr(service.summary) : undefined,
+                      media: (
+                        <Niche
+                          name={nicheOf(service.key, category.key)}
+                          sizes="4.5rem"
+                          sill
+                          className="mb-1 transition-transform duration-(--dur-3) group-hover/item:-translate-y-1 [&>.sill]:-inset-x-1! [&>.sill]:h-2!"
+                        />
+                      ),
                     }))}
                   />
                 </Band>

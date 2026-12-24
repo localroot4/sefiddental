@@ -97,12 +97,9 @@ export function SiteFooter(props: { contact: FooterData; now?: Date }) {
       <div className="mx-auto w-full max-w-content px-gutter pt-12 md:pt-16">
         <div className="grid gap-8 pb-12 md:grid-cols-3 lg:grid-cols-[1.7fr_1fr_1fr_1fr] lg:gap-12">
           <div data-sticky-hide="" className="grid content-start gap-3 md:col-span-3 lg:col-span-1">
-            {/* By width, never wider than its column: at a 200 % root font a height in rem widened
-                the phone page past the screen (T-PH6). */}
-            <BrandLogo
-              label={contact.name}
-              className="mb-3 block h-auto w-[14.5rem] max-w-full text-ink brightness-[1.7]"
-            />
+            <p className="flex min-h-target items-center font-display text-heading font-bold">
+              {contact.name}
+            </p>
             {contact.line ? (
               <p className="max-w-[34ch] text-small text-ink-muted">{contact.line}</p>
             ) : null}
@@ -138,7 +135,7 @@ export function SiteFooter(props: { contact: FooterData; now?: Date }) {
           <Group
             title={t('nav.footerClinic')}
             links={[
-              pageLink('dentists-hub'),
+              ...(contact.hubs.dentists ? [pageLink('dentists-hub')] : []),
               pageLink('pricing'),
               pageLink('about'),
               pageLink('address'),
@@ -147,14 +144,19 @@ export function SiteFooter(props: { contact: FooterData; now?: Date }) {
           <Group
             title={t('nav.footerGuide')}
             links={[
-              pageLink('guide-hub'),
+              ...(contact.guides.length ? [pageLink('guide-hub')] : []),
               ...(firstVisit ? [pageLink('guide-first-visit', firstVisit.path)] : []),
-              pageLink('articles'),
+              ...(contact.hubs.articles ? [pageLink('articles')] : []),
               { ...pageLink('emergency'), urgent: true },
               pageLink('privacy'),
             ]}
           />
         </div>
+        {/* The sign over the door, as wide as the page. */}
+        <BrandLogo
+          label={contact.name}
+          className="footer-mark mb-12 block h-auto w-full text-ink md:mb-16"
+        />
         <div className="flex flex-col gap-3 border-t border-line py-6 text-caption text-ink-muted md:flex-row md:items-center md:gap-8">
           <p>
             © {jalaliYear(props.now ?? new Date())} {contact.name}

@@ -90,7 +90,7 @@ export function BookingBase(props: {
           ) : (
             <div className="relative hidden min-h-64 grow lg:block">
               <ClinicPhoto
-                photo={props.photo ?? 'reception'}
+                photo={props.photo ?? 'chair'}
                 sizes="34rem"
                 className="absolute inset-0 size-full rounded-card object-cover"
               />

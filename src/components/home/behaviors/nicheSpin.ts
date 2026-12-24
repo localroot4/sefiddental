@@ -3,12 +3,15 @@ import { draw, frameUrl, loadFrame, loadOrder, wantsFrames } from './frames';
 const FRAMES = 48;
 /** Pixels of a drag per frame: about 430 px for the whole turn. */
 const PX_PER_FRAME = 9;
+/** Pixels of page scroll per frame: the hero leaves the screen in about a third of a turn. */
+const SCROLL_PX_PER_FRAME = 48;
 
 const wrap = (i: number) => ((Math.round(i) % FRAMES) + FRAMES) % FRAMES;
 
 /**
  * The hero tooth ([data-niche-spin]): once every turntable frame is there it turns a little by
- * itself, then follows a drag and coasts to a stop. A fine pointer moves the light. Without the
+ * itself, then turns with the page scroll, follows a drag and coasts to a stop. A fine pointer
+ * moves the light. Without the
  * frames (reduced motion, data saver, an error) the still image stays as it is.
  */
 export function setupNicheSpin(root: ParentNode, win: Window = window): () => void {
@@ -24,9 +27,16 @@ export function setupNicheSpin(root: ParentNode, win: Window = window): () => vo
   let grab: { id: number; x: number; angle: number; moved: number } | null = null;
   let raf = 0;
   let shown = -1;
+  let inView = false;
+  let top = 0;
 
   const step = () => {
     raf = 0;
+    if (inView) {
+      const now = box.getBoundingClientRect().top;
+      if (!grab) angle += (top - now) / SCROLL_PX_PER_FRAME;
+      top = now;
+    }
     if (!grab) {
       angle += speed;
       speed *= 0.94;
@@ -37,7 +47,7 @@ export function setupNicheSpin(root: ParentNode, win: Window = window): () => vo
       draw(canvas, frame);
       shown = i;
     }
-    if (!grab && Math.abs(speed) > 0.02) kick();
+    if (inView || (!grab && Math.abs(speed) > 0.02)) kick();
   };
   const kick = () => {
     raf ||= win.requestAnimationFrame(step);
@@ -80,6 +90,11 @@ export function setupNicheSpin(root: ParentNode, win: Window = window): () => vo
   box.addEventListener('pointerup', release, { signal });
   box.addEventListener('pointercancel', release, { signal });
 
+  const view = new IntersectionObserver((entries) => {
+    inView = entries.at(-1)?.isIntersecting ?? false;
+    top = box.getBoundingClientRect().top;
+    if (inView) kick();
+  });
   const load = async () => {
     if (signal.aborted) return;
     const url = frameUrl('turn', box.clientWidth, win.devicePixelRatio);
@@ -96,6 +111,7 @@ export function setupNicheSpin(root: ParentNode, win: Window = window): () => vo
     if (signal.aborted) return;
     frames = loaded;
     box.setAttribute('data-ready', '');
+    view.observe(box);
     speed = 0.55;
     kick();
   };
@@ -110,6 +126,7 @@ export function setupNicheSpin(root: ParentNode, win: Window = window): () => vo
   }
   return () => {
     off.abort();
+    view.disconnect();
     win.clearTimeout(timer);
     win.cancelAnimationFrame(raf);
   };

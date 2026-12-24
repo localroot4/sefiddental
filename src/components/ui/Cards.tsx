@@ -18,7 +18,14 @@ export const STRETCHED =
  * fills its lines. The whole row is the link.
  */
 export function IndexList(props: {
-  items: Array<{ key: string | number; href: string; title: ReactNode; line?: ReactNode }>;
+  items: Array<{
+    key: string | number;
+    href: string;
+    title: ReactNode;
+    line?: ReactNode;
+    /** A small picture before the title (a niche). */
+    media?: ReactNode;
+  }>;
   columns?: 1 | 2 | 3;
 }) {
   return (
@@ -33,8 +40,12 @@ export function IndexList(props: {
       {props.items.map((item) => (
         <li
           key={item.key}
-          className="group/item relative grid grid-cols-[minmax(0,1fr)_auto] content-start items-start gap-x-6 border-t border-line py-6"
+          className={cx(
+            'group/item relative grid content-start items-start gap-x-6 border-t border-line py-6',
+            item.media ? 'grid-cols-[4.5rem_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto]',
+          )}
         >
+          {item.media}
           <div className="grid gap-1">
             <h3 className="font-display text-heading font-bold transition-colors group-hover/item:text-brand-strong">
               <a href={item.href} className={STRETCHED}>
@@ -81,7 +92,12 @@ export function DentistCard(props: {
         {props.media}
       </div>
       <div className="grid gap-1">
-        <h3 className="font-display text-heading font-bold transition-colors group-hover/dentist:text-brand-strong">
+        <h3
+          className={cx(
+            'font-display text-heading font-bold',
+            props.href && 'transition-colors group-hover/dentist:text-brand-strong',
+          )}
+        >
           {props.href ? (
             <a href={props.href} className={STRETCHED}>
               {props.name}

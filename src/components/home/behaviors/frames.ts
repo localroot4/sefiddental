@@ -13,7 +13,7 @@ export function wantsFrames(win: Window): boolean {
 }
 
 /** The folder of the set (public/niche/<set>-480 or -800) that is sharp enough for the canvas box. */
-export const frameUrl = (set: 'turn' | 'seq', box: number, dpr: number) => {
+export const frameUrl = (set: 'turn' | 'seq' | 'assembly', box: number, dpr: number) => {
   // Twice the density is as sharp as an eye needs on a moving picture.
   const width = box * Math.min(dpr, 2) > 600 ? 800 : 480;
   return (i: number) => `/niche/${set}-${width}/${String(i).padStart(3, '0')}.webp${IMAGE_VERSION}`;
@@ -46,6 +46,9 @@ export function draw(canvas: HTMLCanvasElement, img: HTMLImageElement): void {
     canvas.width = img.naturalWidth;
     canvas.height = img.naturalHeight;
   }
-  canvas.getContext('2d')?.drawImage(img, 0, 0);
+  const ctx = canvas.getContext('2d');
+  // A set on a clear ground: the frame before must not show through.
+  ctx?.clearRect(0, 0, canvas.width, canvas.height);
+  ctx?.drawImage(img, 0, 0);
   canvas.hidden = false;
 }
