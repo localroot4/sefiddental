@@ -157,9 +157,20 @@ export interface Booking {
    */
   callbackDueAt?: string | null;
   /**
-   * عنوان فهرست؛ شماره کامل فقط داخل پرونده دیده می‌شود.
+   * پس از تماس ثبت کنید. برای آمار سوءاستفاده از مسیر فوری لازم است.
    */
-  listTitle?: string | null;
+  emergencyOutcome?: ('truly_urgent' | 'not_urgent') | null;
+  /**
+   * یادداشت‌های پذیرش. یادداشت‌های قبلی ویرایش نمی‌شوند؛ یادداشت تازه اضافه کنید.
+   */
+  adminNotes?:
+    | {
+        text: string;
+        author?: (number | null) | User;
+        at?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * شمارهٔ موبایل به شکل بین‌المللی. با دکمهٔ تماس شماره بگیرید.
    */
@@ -185,10 +196,6 @@ export interface Booking {
    */
   service?: (number | null) | Service;
   /**
-   * شناسهٔ خدمت در لحظهٔ ثبت (حتی اگر خدمت بعداً حذف شود).
-   */
-  serviceKey?: string | null;
-  /**
    * سطح ترمیمی که بیمار در صفحهٔ خدمت انتخاب کرد.
    */
   tier?: string | null;
@@ -208,53 +215,6 @@ export interface Booking {
    * نشانه‌هایی که بیمار علامت زد.
    */
   triage?: ('severe_pain' | 'swelling' | 'broken' | 'avulsion' | 'bleeding')[] | null;
-  /**
-   * پس از تماس ثبت کنید. برای آمار سوءاستفاده از مسیر فوری لازم است.
-   */
-  emergencyOutcome?: ('truly_urgent' | 'not_urgent') | null;
-  /**
-   * علامت‌های سیستم. «اولویت فوری برداشته شد» یعنی درخواست‌های فوری بعدی این شماره عادی حساب می‌شوند.
-   */
-  flags?:
-    | (
-        | 'honeypot'
-        | 'too_fast'
-        | 'bad_token'
-        | 'ip_rate'
-        | 'emergency_ip_rate'
-        | 'restored'
-        | 'emergency_priority_removed'
-        | 'manual'
-      )[]
-    | null;
-  /**
-   * فرمی که درخواست از آن آمد.
-   */
-  formLocation?: ('hero' | 'block' | 'dialog' | 'page' | 'emergency' | 'admin') | null;
-  /**
-   * پاسخ بیمار به «از کجا با ما آشنا شدید؟».
-   */
-  heardFrom?: ('google' | 'maps' | 'instagram' | 'referral' | 'returning' | 'signage' | 'directory' | 'other') | null;
-  urgencyRank?: number | null;
-  /**
-   * نخستین کسی که وضعیت را از «جدید» تغییر داد.
-   */
-  handledBy?: (number | null) | User;
-  /**
-   * زمان نخستین پیگیری.
-   */
-  handledAt?: string | null;
-  /**
-   * یادداشت‌های پذیرش. یادداشت‌های قبلی ویرایش نمی‌شوند؛ یادداشت تازه اضافه کنید.
-   */
-  adminNotes?:
-    | {
-        text: string;
-        author?: (number | null) | User;
-        at?: string | null;
-        id?: string | null;
-      }[]
-    | null;
   /**
    * درخواست‌های تکراری همین شماره: در ۱۰ دقیقه، چهارمین درخواست در ۲۴ ساعت یا درخواست فوری دوباره در ۲۴ ساعت. چیزی بازنویسی نمی‌شود.
    */
@@ -276,6 +236,46 @@ export interface Booking {
    * این تعداد درخواست تکراری بعد از ۲۰ مورد بالا رسید و متن‌شان ذخیره نشد. با بیمار تماس بگیرید.
    */
   appendsDropped?: number | null;
+  /**
+   * علامت‌های سیستم. «اولویت فوری برداشته شد» یعنی درخواست‌های فوری بعدی این شماره عادی حساب می‌شوند.
+   */
+  flags?:
+    | (
+        | 'honeypot'
+        | 'too_fast'
+        | 'bad_token'
+        | 'ip_rate'
+        | 'emergency_ip_rate'
+        | 'restored'
+        | 'emergency_priority_removed'
+        | 'manual'
+      )[]
+    | null;
+  /**
+   * پاسخ بیمار به «از کجا با ما آشنا شدید؟».
+   */
+  heardFrom?: ('google' | 'maps' | 'instagram' | 'referral' | 'returning' | 'signage' | 'directory' | 'other') | null;
+  urgencyRank?: number | null;
+  /**
+   * نخستین کسی که وضعیت را از «جدید» تغییر داد.
+   */
+  handledBy?: (number | null) | User;
+  /**
+   * زمان نخستین پیگیری.
+   */
+  handledAt?: string | null;
+  /**
+   * عنوان فهرست؛ شماره کامل فقط داخل پرونده دیده می‌شود.
+   */
+  listTitle?: string | null;
+  /**
+   * شناسهٔ خدمت در لحظهٔ ثبت (حتی اگر خدمت بعداً حذف شود).
+   */
+  serviceKey?: string | null;
+  /**
+   * فرمی که درخواست از آن آمد.
+   */
+  formLocation?: ('hero' | 'block' | 'dialog' | 'page' | 'emergency' | 'admin') | null;
   /**
    * صفحه‌ای که فرم از آن ارسال شد.
    */
@@ -302,6 +302,42 @@ export interface Booking {
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  /**
+   * نام کامل، در سابقهٔ تغییرات و یادداشت‌ها دیده می‌شود.
+   */
+  name: string;
+  /**
+   * نقش کاربر. ویراستار فقط مقاله، نمونهٔ قبل و بعد، نظر بیماران و نوبت‌ها را می‌بیند.
+   */
+  role: 'admin' | 'editor';
+  totpSecret?: string | null;
+  hasTotp?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -485,7 +521,7 @@ export interface Service {
    */
   internalNote?: string | null;
   /**
-   * دامنهٔ این خدمت با کلینیک تأیید شده است (ردیف ۲۷ کمبودها).
+   * دامنهٔ این خدمت با کلینیک تأیید شده است.
    */
   scopeVerified?: boolean | null;
   /**
@@ -1304,42 +1340,6 @@ export interface ServiceTier {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  /**
-   * نام کامل، در سابقهٔ تغییرات و یادداشت‌ها دیده می‌شود.
-   */
-  name: string;
-  /**
-   * نقش کاربر. ویراستار فقط مقاله، نمونهٔ قبل و بعد، نظر بیماران و نوبت‌ها را می‌بیند.
-   */
-  role: 'admin' | 'editor';
-  totpSecret?: string | null;
-  hasTotp?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
  */
 export interface Page {
@@ -2107,26 +2107,7 @@ export interface PayloadMigration {
 export interface BookingsSelect<T extends boolean = true> {
   status?: T;
   callbackDueAt?: T;
-  listTitle?: T;
-  phone?: T;
-  phoneNational?: T;
-  name?: T;
-  kind?: T;
-  bookingGroup?: T;
-  service?: T;
-  serviceKey?: T;
-  tier?: T;
-  doctor?: T;
-  preferredTime?: T;
-  note?: T;
-  triage?: T;
   emergencyOutcome?: T;
-  flags?: T;
-  formLocation?: T;
-  heardFrom?: T;
-  urgencyRank?: T;
-  handledBy?: T;
-  handledAt?: T;
   adminNotes?:
     | T
     | {
@@ -2135,6 +2116,17 @@ export interface BookingsSelect<T extends boolean = true> {
         at?: T;
         id?: T;
       };
+  phone?: T;
+  phoneNational?: T;
+  name?: T;
+  kind?: T;
+  bookingGroup?: T;
+  service?: T;
+  tier?: T;
+  doctor?: T;
+  preferredTime?: T;
+  note?: T;
+  triage?: T;
   duplicateSubmissions?:
     | T
     | {
@@ -2150,6 +2142,14 @@ export interface BookingsSelect<T extends boolean = true> {
         id?: T;
       };
   appendsDropped?: T;
+  flags?: T;
+  heardFrom?: T;
+  urgencyRank?: T;
+  handledBy?: T;
+  handledAt?: T;
+  listTitle?: T;
+  serviceKey?: T;
+  formLocation?: T;
   sourceUrl?: T;
   utm?:
     | T
@@ -3109,11 +3109,11 @@ export interface Clinic {
    */
   nameEn?: string | null;
   /**
-   * شعار کلینیک. ادعای «اولین» فقط با تصمیم کلینیک (ردیف ۲۸ کمبودها).
+   * شعار کلینیک. ادعای «اولین» فقط با تصمیم کلینیک نوشته شود.
    */
   tagline?: string | null;
   /**
-   * کلینیک مدرک ادعای شعار را داده یا نگه‌داشتن آن را به‌عنوان شعار پذیرفته است (ردیف ۲۸).
+   * کلینیک مدرک ادعای شعار را داده یا نگه‌داشتن آن را به‌عنوان شعار پذیرفته است.
    */
   taglineApproved?: boolean | null;
   /**
@@ -3172,7 +3172,7 @@ export interface Clinic {
      */
     whatsapp?: string | null;
     /**
-     * این شماره واتساپ دارد و پاسخ داده می‌شود (ردیف ۱۶ کمبودها).
+     * این شماره واتساپ دارد و پاسخ داده می‌شود.
      */
     whatsappVerified?: boolean | null;
     /**
@@ -3267,11 +3267,11 @@ export interface Clinic {
      */
     policy?: string | null;
     /**
-     * مرکز شبانه‌روزی نزدیک برای ساعات تعطیل (ردیف ۳۱).
+     * مرکز شبانه‌روزی نزدیک برای ساعات تعطیل.
      */
     nearby24hCenter?: string | null;
     /**
-     * کلینیک تأیید کرده درخواست‌های فوری در ساعت شروع کار زودتر تماس گرفته می‌شوند (ردیف ۱۹).
+     * کلینیک تأیید کرده درخواست‌های فوری در ساعت شروع کار زودتر تماس گرفته می‌شوند.
      */
     priorityPromiseConfirmed?: boolean | null;
   };
@@ -3286,7 +3286,7 @@ export interface Clinic {
     technicalSupervisor?: string | null;
   };
   /**
-   * عدد فقط وقتی در سایت نمایش داده می‌شود که «تأییدشده» تیک بخورد (ردیف ۱۵ کمبودها).
+   * عدد فقط وقتی در سایت نمایش داده می‌شود که «تأییدشده» تیک بخورد.
    */
   stats?: {
     yearsActive?: {
@@ -3340,11 +3340,11 @@ export interface SeoDefault {
    */
   areaServed?: string[] | null;
   /**
-   * محله‌های فرعی (ردیف ۱۳ کمبودها).
+   * محله‌های فرعی اطراف کلینیک.
    */
   secondaryAreas?: string[] | null;
   /**
-   * کد تأیید سرچ کنسول (ردیف ۱۲).
+   * کد تأیید سرچ کنسول گوگل.
    */
   gscVerification?: string | null;
   updatedAt?: string | null;
@@ -3377,7 +3377,7 @@ export interface Feature {
    */
   ga4Enabled?: boolean | null;
   /**
-   * شناسهٔ اندازه‌گیری GA4 (ردیف ۱۲).
+   * شناسهٔ اندازه‌گیری GA4، به شکل G-XXXXXXX.
    */
   ga4MeasurementId?: string | null;
   /**

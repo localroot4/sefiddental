@@ -47,11 +47,12 @@ const sidHashField = (): Field => ({
 
 /** D-7: the native bulk editor offers the status only; everything else is per record. */
 const statusOnlyBulkEdit = (fields: Field[]): Field[] =>
-  fields.map((field) =>
-    'name' in field && field.name === 'status'
+  fields.map((field) => {
+    if (field.type === 'collapsible') return { ...field, fields: statusOnlyBulkEdit(field.fields) };
+    return 'name' in field && field.name === 'status'
       ? field
-      : ({ ...field, admin: { ...field.admin, disableBulkEdit: true } } as Field),
-  );
+      : ({ ...field, admin: { ...field.admin, disableBulkEdit: true } } as Field);
+  });
 
 /**
  * spec-data 2.14. Operational data: no versions (they would copy phone numbers); the audit log
@@ -107,8 +108,8 @@ export const Bookings: CollectionConfig = {
     }),
   },
   fields: statusOnlyBulkEdit([
-    // The call, the status and the callback due first: Payload stacks sidebar fields after every
-    // main field under 1024 px, three screens down on a phone.
+    // The call, the status, the callback due and the notes first: Payload stacks sidebar fields
+    // after every main field under 1024 px, three screens down on a phone.
     {
       name: 'contact',
       type: 'ui',
@@ -147,14 +148,40 @@ export const Bookings: CollectionConfig = {
       },
     },
     {
-      name: 'listTitle',
-      type: 'text',
-      label: 'عنوان',
+      name: 'emergencyOutcome',
+      type: 'select',
+      label: 'نتیجهٔ تماس فوری',
+      index: true,
+      options: [
+        { label: 'واقعاً فوری بود', value: 'truly_urgent' },
+        { label: 'فوری نبود', value: 'not_urgent' },
+      ],
       admin: {
-        ...readOnlyField,
-        ...noFilter,
-        description: 'عنوان فهرست؛ شماره کامل فقط داخل پرونده دیده می‌شود.',
+        condition: (data) => data?.kind === 'emergency',
+        description: 'پس از تماس ثبت کنید. برای آمار سوءاستفاده از مسیر فوری لازم است.',
       },
+    },
+    {
+      name: 'adminNotes',
+      type: 'array',
+      label: 'یادداشت‌های پذیرش',
+      labels: { singular: 'یادداشت', plural: 'یادداشت‌ها' },
+      admin: {
+        ...noFilter,
+        description:
+          'یادداشت‌های پذیرش. یادداشت‌های قبلی ویرایش نمی‌شوند؛ یادداشت تازه اضافه کنید.',
+      },
+      fields: [
+        { name: 'text', type: 'textarea', label: 'یادداشت', required: true, maxLength: 1000 },
+        {
+          name: 'author',
+          type: 'relationship',
+          relationTo: 'users',
+          label: 'نویسنده',
+          admin: readOnlyField,
+        },
+        { name: 'at', type: 'date', label: 'زمان', admin: readOnlyField },
+      ],
     },
     {
       name: 'receivedAt',
@@ -181,6 +208,7 @@ export const Bookings: CollectionConfig = {
       access: { create: isStaffField, update: isAdminField },
       admin: {
         ...noFilter,
+        className: 'ltr-input',
         description: 'شمارهٔ موبایل به شکل بین‌المللی. با دکمهٔ تماس شماره بگیرید.',
       },
     },
@@ -193,6 +221,7 @@ export const Bookings: CollectionConfig = {
       access: { update: isAdminField },
       admin: {
         ...readOnlyField,
+        className: 'ltr-input',
         description: 'همان شماره به شکل ۰۹…؛ جست‌وجو با رقم فارسی یا انگلیسی کار می‌کند.',
       },
     },
@@ -235,18 +264,6 @@ export const Bookings: CollectionConfig = {
       label: 'خدمت',
       index: true,
       admin: { description: 'خدمت دقیق، اگر صفحه آن را می‌دانست.' },
-    },
-    {
-      name: 'serviceKey',
-      type: 'text',
-      label: 'شناسهٔ خدمت',
-      validate: (value: unknown) =>
-        value === null ||
-        value === undefined ||
-        (typeof value === 'string' && /^[a-z0-9-]+$/.test(value))
-          ? true
-          : 'شناسهٔ خدمت فقط حروف کوچک لاتین، رقم و خط تیره دارد.',
-      admin: { description: 'شناسهٔ خدمت در لحظهٔ ثبت (حتی اگر خدمت بعداً حذف شود).' },
     },
     {
       name: 'tier',
@@ -292,114 +309,6 @@ export const Bookings: CollectionConfig = {
       ),
       access: { update: isAdminField },
       admin: { description: 'نشانه‌هایی که بیمار علامت زد.' },
-    },
-    {
-      name: 'emergencyOutcome',
-      type: 'select',
-      label: 'نتیجهٔ تماس فوری',
-      index: true,
-      options: [
-        { label: 'واقعاً فوری بود', value: 'truly_urgent' },
-        { label: 'فوری نبود', value: 'not_urgent' },
-      ],
-      admin: {
-        condition: (data) => data?.kind === 'emergency',
-        description: 'پس از تماس ثبت کنید. برای آمار سوءاستفاده از مسیر فوری لازم است.',
-      },
-    },
-    {
-      name: 'flags',
-      type: 'select',
-      hasMany: true,
-      label: 'علامت‌ها',
-      options: [
-        { label: 'تله', value: 'honeypot' },
-        { label: 'ارسال خیلی سریع', value: 'too_fast' },
-        { label: 'توکن نامعتبر', value: 'bad_token' },
-        { label: 'محدودیت آی‌پی', value: 'ip_rate' },
-        { label: 'محدودیت فوری آی‌پی', value: 'emergency_ip_rate' },
-        { label: 'بازگردانده‌شده', value: 'restored' },
-        { label: 'اولویت فوری برداشته شد', value: 'emergency_priority_removed' },
-        { label: 'ثبت دستی', value: 'manual' },
-      ],
-      admin: {
-        position: 'sidebar',
-        description:
-          'علامت‌های سیستم. «اولویت فوری برداشته شد» یعنی درخواست‌های فوری بعدی این شماره عادی حساب می‌شوند.',
-      },
-    },
-    {
-      name: 'formLocation',
-      type: 'select',
-      label: M['admin.bookings.formLocation'],
-      options: (['hero', 'block', 'dialog', 'page', 'emergency', 'admin'] as const).map(
-        (value) => ({ value, label: M[`admin.formLocation.${value}`] }),
-      ),
-      access: { update: isAdminField },
-      admin: { description: 'فرمی که درخواست از آن آمد.' },
-    },
-    {
-      name: 'heardFrom',
-      type: 'select',
-      label: 'آشنایی از',
-      index: true,
-      options: [
-        { label: 'جست‌وجوی گوگل', value: 'google' },
-        { label: 'نقشه: نشان، بلد، گوگل‌مپ', value: 'maps' },
-        { label: 'اینستاگرام', value: 'instagram' },
-        { label: 'معرفی دوستان و آشنایان', value: 'referral' },
-        { label: 'بیمار قبلی کلینیک', value: 'returning' },
-        { label: 'تابلوی کلینیک', value: 'signage' },
-        { label: 'سایت نوبت‌دهی', value: 'directory' },
-        { label: 'سایر', value: 'other' },
-      ],
-      admin: { position: 'sidebar', description: 'پاسخ بیمار به «از کجا با ما آشنا شدید؟».' },
-    },
-    {
-      name: 'urgencyRank',
-      type: 'number',
-      label: 'ترتیب فوریت',
-      index: true,
-      admin: { hidden: true, ...noFilter },
-    },
-    {
-      name: 'handledBy',
-      type: 'relationship',
-      relationTo: 'users',
-      label: 'پیگیری‌کننده',
-      admin: {
-        ...readOnlyField,
-        position: 'sidebar',
-        description: 'نخستین کسی که وضعیت را از «جدید» تغییر داد.',
-      },
-    },
-    {
-      name: 'handledAt',
-      type: 'date',
-      label: 'زمان پیگیری',
-      admin: { ...readOnlyField, position: 'sidebar', description: 'زمان نخستین پیگیری.' },
-    },
-    {
-      name: 'adminNotes',
-      type: 'array',
-      label: 'یادداشت‌های پذیرش',
-      labels: { singular: 'یادداشت', plural: 'یادداشت‌ها' },
-      admin: {
-        ...noFilter,
-        description:
-          'یادداشت‌های پذیرش. یادداشت‌های قبلی ویرایش نمی‌شوند؛ یادداشت تازه اضافه کنید.',
-      },
-      fields: [
-        { name: 'text', type: 'textarea', label: 'یادداشت', required: true, maxLength: 1000 },
-        {
-          name: 'author',
-          type: 'relationship',
-          relationTo: 'users',
-          label: 'نویسنده',
-          admin: readOnlyField,
-        },
-        { name: 'at', type: 'date', label: 'زمان', admin: readOnlyField },
-      ],
     },
     {
       name: 'duplicateSubmissions',
@@ -456,67 +365,173 @@ export const Bookings: CollectionConfig = {
       },
     },
     {
-      name: 'sourceUrl',
-      type: 'text',
-      label: 'صفحهٔ ارسال',
-      maxLength: 300,
-      validate: (value: unknown) =>
-        value === null ||
-        value === undefined ||
-        (typeof value === 'string' && value.startsWith('/'))
-          ? true
-          : 'فقط مسیر صفحه، با / شروع شود.',
-      access: { update: isAdminField },
-      admin: { ...noFilter, description: 'صفحه‌ای که فرم از آن ارسال شد.' },
-    },
-    {
-      name: 'utm',
-      type: 'group',
-      label: 'کمپین',
-      access: { update: isAdminField },
-      admin: { ...noFilter, description: 'پارامترهای کمپین، اگر بود.' },
-      // H34: utm_source and the rest, under Persian names.
-      fields: (
-        [
-          ['source', 'منبع'],
-          ['medium', 'رسانه'],
-          ['campaign', 'نام کمپین'],
-          ['term', 'کلیدواژه'],
-          ['content', 'محتوا'],
-        ] as const
-      ).map(([name, label]) => ({ name, label, type: 'text' as const, maxLength: 100 })),
-    },
-    {
-      name: 'device',
+      name: 'flags',
       type: 'select',
-      label: 'دستگاه',
+      hasMany: true,
+      label: 'علامت‌ها',
       options: [
-        { label: 'موبایل', value: 'mobile' },
-        { label: 'تبلت', value: 'tablet' },
-        { label: 'دسکتاپ', value: 'desktop' },
-        { label: 'نامشخص', value: 'unknown' },
+        { label: 'تله', value: 'honeypot' },
+        { label: 'ارسال خیلی سریع', value: 'too_fast' },
+        { label: 'توکن نامعتبر', value: 'bad_token' },
+        { label: 'محدودیت آی‌پی', value: 'ip_rate' },
+        { label: 'محدودیت فوری آی‌پی', value: 'emergency_ip_rate' },
+        { label: 'بازگردانده‌شده', value: 'restored' },
+        { label: 'اولویت فوری برداشته شد', value: 'emergency_priority_removed' },
+        { label: 'ثبت دستی', value: 'manual' },
       ],
-      access: { update: isAdminField },
-      admin: { description: 'نوع دستگاه (بدون ذخیرهٔ اطلاعات کامل مرورگر).' },
-    },
-    {
-      name: 'ipHash',
-      type: 'text',
-      label: 'اثر آی‌پی',
-      index: true,
-      validate: (value: unknown) =>
-        value === null ||
-        value === undefined ||
-        (typeof value === 'string' && /^[a-f0-9]{64}$/.test(value))
-          ? true
-          : 'اثر آی‌پی نامعتبر است.',
-      access: { read: isAdminField, update: never },
       admin: {
-        readOnly: true,
-        ...noFilter,
-        description: 'اثر یک‌طرفهٔ آی‌پی برای محدودیت‌ها. خود آی‌پی ذخیره نمی‌شود.',
+        position: 'sidebar',
+        description:
+          'علامت‌های سیستم. «اولویت فوری برداشته شد» یعنی درخواست‌های فوری بعدی این شماره عادی حساب می‌شوند.',
       },
     },
-    sidHashField(),
+    {
+      name: 'heardFrom',
+      type: 'select',
+      label: 'آشنایی از',
+      index: true,
+      options: [
+        { label: 'جست‌وجوی گوگل', value: 'google' },
+        { label: 'نقشه: نشان، بلد، گوگل‌مپ', value: 'maps' },
+        { label: 'اینستاگرام', value: 'instagram' },
+        { label: 'معرفی دوستان و آشنایان', value: 'referral' },
+        { label: 'بیمار قبلی کلینیک', value: 'returning' },
+        { label: 'تابلوی کلینیک', value: 'signage' },
+        { label: 'سایت نوبت‌دهی', value: 'directory' },
+        { label: 'سایر', value: 'other' },
+      ],
+      admin: { position: 'sidebar', description: 'پاسخ بیمار به «از کجا با ما آشنا شدید؟».' },
+    },
+    {
+      name: 'urgencyRank',
+      type: 'number',
+      label: 'ترتیب فوریت',
+      index: true,
+      admin: { hidden: true, ...noFilter },
+    },
+    {
+      name: 'handledBy',
+      type: 'relationship',
+      relationTo: 'users',
+      label: 'پیگیری‌کننده',
+      admin: {
+        ...readOnlyField,
+        position: 'sidebar',
+        description: 'نخستین کسی که وضعیت را از «جدید» تغییر داد.',
+      },
+    },
+    {
+      name: 'handledAt',
+      type: 'date',
+      label: 'زمان پیگیری',
+      admin: { ...readOnlyField, position: 'sidebar', description: 'زمان نخستین پیگیری.' },
+    },
+    {
+      // What the site recorded about the form: for the admin, never needed on a call.
+      type: 'collapsible',
+      label: M['admin.bookings.technical'],
+      admin: { initCollapsed: true },
+      fields: [
+        {
+          name: 'listTitle',
+          type: 'text',
+          label: 'عنوان',
+          admin: {
+            ...readOnlyField,
+            ...noFilter,
+            description: 'عنوان فهرست؛ شماره کامل فقط داخل پرونده دیده می‌شود.',
+          },
+        },
+        {
+          name: 'serviceKey',
+          type: 'text',
+          label: 'شناسهٔ خدمت',
+          validate: (value: unknown) =>
+            value === null ||
+            value === undefined ||
+            (typeof value === 'string' && /^[a-z0-9-]+$/.test(value))
+              ? true
+              : 'شناسهٔ خدمت فقط حروف کوچک لاتین، رقم و خط تیره دارد.',
+          admin: { description: 'شناسهٔ خدمت در لحظهٔ ثبت (حتی اگر خدمت بعداً حذف شود).' },
+        },
+        {
+          name: 'formLocation',
+          type: 'select',
+          label: M['admin.bookings.formLocation'],
+          options: (['hero', 'block', 'dialog', 'page', 'emergency', 'admin'] as const).map(
+            (value) => ({ value, label: M[`admin.formLocation.${value}`] }),
+          ),
+          access: { update: isAdminField },
+          admin: { description: 'فرمی که درخواست از آن آمد.' },
+        },
+        {
+          name: 'sourceUrl',
+          type: 'text',
+          label: 'صفحهٔ ارسال',
+          maxLength: 300,
+          validate: (value: unknown) =>
+            value === null ||
+            value === undefined ||
+            (typeof value === 'string' && value.startsWith('/'))
+              ? true
+              : 'فقط مسیر صفحه، با / شروع شود.',
+          access: { update: isAdminField },
+          admin: {
+            ...noFilter,
+            className: 'ltr-input',
+            description: 'صفحه‌ای که فرم از آن ارسال شد.',
+          },
+        },
+        {
+          name: 'utm',
+          type: 'group',
+          label: 'کمپین',
+          access: { update: isAdminField },
+          admin: { ...noFilter, description: 'پارامترهای کمپین، اگر بود.' },
+          // H34: utm_source and the rest, under Persian names.
+          fields: (
+            [
+              ['source', 'منبع'],
+              ['medium', 'رسانه'],
+              ['campaign', 'نام کمپین'],
+              ['term', 'کلیدواژه'],
+              ['content', 'محتوا'],
+            ] as const
+          ).map(([name, label]) => ({ name, label, type: 'text' as const, maxLength: 100 })),
+        },
+        {
+          name: 'device',
+          type: 'select',
+          label: 'دستگاه',
+          options: [
+            { label: 'موبایل', value: 'mobile' },
+            { label: 'تبلت', value: 'tablet' },
+            { label: 'دسکتاپ', value: 'desktop' },
+            { label: 'نامشخص', value: 'unknown' },
+          ],
+          access: { update: isAdminField },
+          admin: { description: 'نوع دستگاه (بدون ذخیرهٔ اطلاعات کامل مرورگر).' },
+        },
+        {
+          name: 'ipHash',
+          type: 'text',
+          label: 'اثر آی‌پی',
+          index: true,
+          validate: (value: unknown) =>
+            value === null ||
+            value === undefined ||
+            (typeof value === 'string' && /^[a-f0-9]{64}$/.test(value))
+              ? true
+              : 'اثر آی‌پی نامعتبر است.',
+          access: { read: isAdminField, update: never },
+          admin: {
+            readOnly: true,
+            ...noFilter,
+            description: 'اثر یک‌طرفهٔ آی‌پی برای محدودیت‌ها. خود آی‌پی ذخیره نمی‌شود.',
+          },
+        },
+        sidHashField(),
+      ],
+    },
   ]),
 };

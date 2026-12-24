@@ -185,7 +185,7 @@ const phone = (
         ? 'شمارهٔ موبایل معتبر نیست؛ مثل ۰۹۱۲۳۴۵۶۷۸۹.'
         : 'شماره معتبر نیست؛ تلفن ثابت با کد شهر یا موبایل.';
   }),
-  admin: { description, style: { direction: 'ltr' } },
+  admin: { description, className: 'ltr-input' },
 });
 
 const MAP_HOSTS: Record<string, readonly string[]> = {
@@ -212,7 +212,7 @@ const mapUrl = (name: string, label: string): TextField => ({
       return 'پیوند باید با https:// و از همان برنامهٔ نقشه باشد.';
     }
   }),
-  admin: { description: 'پیوند مسیریابی در هر برنامه.', style: { direction: 'ltr' } },
+  admin: { description: 'پیوند مسیریابی در هر برنامه.', className: 'ltr-input' },
 });
 
 const handle = (name: string, label: string, description: string): TextField => ({
@@ -229,7 +229,7 @@ const handle = (name: string, label: string, description: string): TextField => 
       ? true
       : 'نام کاربری فقط حروف لاتین، رقم، نقطه و زیرخط دارد.',
   ),
-  admin: { description, style: { direction: 'ltr' } },
+  admin: { description, className: 'ltr-input' },
 });
 
 const stat = (name: string, label: string): Field => ({
@@ -302,7 +302,7 @@ export const Clinic: GlobalConfig = {
               ),
               admin: {
                 description: 'نام لاتین برای داده‌های ساخت‌یافته.',
-                style: { direction: 'ltr' },
+                className: 'ltr-input',
               },
             },
             {
@@ -311,7 +311,7 @@ export const Clinic: GlobalConfig = {
               label: 'شعار',
               maxLength: 80,
               admin: {
-                description: 'شعار کلینیک. ادعای «اولین» فقط با تصمیم کلینیک (ردیف ۲۸ کمبودها).',
+                description: 'شعار کلینیک. ادعای «اولین» فقط با تصمیم کلینیک نوشته شود.',
               },
             },
             {
@@ -321,7 +321,7 @@ export const Clinic: GlobalConfig = {
               defaultValue: false,
               admin: {
                 description:
-                  'کلینیک مدرک ادعای شعار را داده یا نگه‌داشتن آن را به‌عنوان شعار پذیرفته است (ردیف ۲۸).',
+                  'کلینیک مدرک ادعای شعار را داده یا نگه‌داشتن آن را به‌عنوان شعار پذیرفته است.',
               },
             },
             {
@@ -346,7 +346,7 @@ export const Clinic: GlobalConfig = {
                   ? true
                   : 'فقط نام دامنه، بدون https و /.',
               ),
-              admin: { description: 'دامنهٔ سایت، بدون https.', style: { direction: 'ltr' } },
+              admin: { description: 'دامنهٔ سایت، بدون https.', className: 'ltr-input' },
             },
           ],
         },
@@ -444,7 +444,7 @@ export const Clinic: GlobalConfig = {
                   label: 'واتساپ تأییدشده',
                   defaultValue: false,
                   admin: {
-                    description: 'این شماره واتساپ دارد و پاسخ داده می‌شود (ردیف ۱۶ کمبودها).',
+                    description: 'این شماره واتساپ دارد و پاسخ داده می‌شود.',
                   },
                 },
                 phone('telegram', 'تلگرام', 'شمارهٔ تلگرام.', true),
@@ -547,7 +547,7 @@ export const Clinic: GlobalConfig = {
                   type: 'textarea',
                   label: 'مرکز شبانه‌روزی نزدیک',
                   maxLength: 300,
-                  admin: { description: 'مرکز شبانه‌روزی نزدیک برای ساعات تعطیل (ردیف ۳۱).' },
+                  admin: { description: 'مرکز شبانه‌روزی نزدیک برای ساعات تعطیل.' },
                 },
                 {
                   name: 'priorityPromiseConfirmed',
@@ -556,7 +556,7 @@ export const Clinic: GlobalConfig = {
                   defaultValue: false,
                   admin: {
                     description:
-                      'کلینیک تأیید کرده درخواست‌های فوری در ساعت شروع کار زودتر تماس گرفته می‌شوند (ردیف ۱۹).',
+                      'کلینیک تأیید کرده درخواست‌های فوری در ساعت شروع کار زودتر تماس گرفته می‌شوند.',
                   },
                 },
               ],
@@ -590,8 +590,7 @@ export const Clinic: GlobalConfig = {
               type: 'group',
               label: 'آمار',
               admin: {
-                description:
-                  'عدد فقط وقتی در سایت نمایش داده می‌شود که «تأییدشده» تیک بخورد (ردیف ۱۵ کمبودها).',
+                description: 'عدد فقط وقتی در سایت نمایش داده می‌شود که «تأییدشده» تیک بخورد.',
               },
               fields: [
                 stat('yearsActive', 'سال‌های فعالیت'),

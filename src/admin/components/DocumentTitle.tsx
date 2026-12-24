@@ -10,6 +10,7 @@ import {
 import type { DefaultCellComponentProps } from 'payload';
 import { useEffect } from 'react';
 
+import { EVENT_LABELS } from '@/admin/eventLabels';
 import { fallbackTitle } from '@/admin/titles';
 
 /** The entity's singular label, a plain Persian string in every collection here. */
@@ -27,10 +28,15 @@ export function TitleCell(props: DefaultCellComponentProps) {
     typeof cellData === 'string' && cellData.trim() === ''
       ? null
       : (cellData as string | null | undefined);
+  // The daily counters are titled by an event code: «دیدن بخش صفحهٔ خانه», not `scene_view`.
+  const named =
+    collectionSlug === 'events-daily'
+      ? EVENT_LABELS[title as keyof typeof EVENT_LABELS]
+      : undefined;
   return (
     <DefaultCell
       {...props}
-      cellData={title ?? rowData?.filename ?? fallbackTitle(label, rowData?.id)}
+      cellData={named ?? title ?? rowData?.filename ?? fallbackTitle(label, rowData?.id)}
     />
   );
 }

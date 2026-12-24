@@ -158,6 +158,7 @@ export const Services: CollectionConfig = {
       name: 'body',
       type: 'blocks',
       label: 'متن اصلی',
+      labels: { singular: 'بخش', plural: 'بخش‌ها' },
       blocks: SERVICE_BLOCKS,
       admin: { description: 'متن اصلی صفحه: چیست، برای چه کسی مناسب است، مراحل درمان.' },
     },
@@ -215,7 +216,7 @@ export const Services: CollectionConfig = {
       type: 'checkbox',
       label: 'دامنهٔ خدمت تأیید شده',
       defaultValue: true,
-      admin: { description: 'دامنهٔ این خدمت با کلینیک تأیید شده است (ردیف ۲۷ کمبودها).' },
+      admin: { description: 'دامنهٔ این خدمت با کلینیک تأیید شده است.' },
     },
     {
       name: 'performedBy',

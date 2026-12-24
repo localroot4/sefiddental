@@ -12,6 +12,7 @@ export const ADMIN_MESSAGES = {
   'admin.bookings.callbackDueHelp':
     'تا این زمان باید با بیمار تماس گرفته شود. اگر پاسخ نداد، یادداشت بگذارید و این زمان را جلو ببرید.',
   'admin.bookings.formLocation': 'محل فرم',
+  'admin.bookings.technical': 'جزئیات فنی',
   'admin.formLocation.hero': 'کارت بالای صفحهٔ خانه',
   'admin.formLocation.block': 'فرم پایین صفحه',
   'admin.formLocation.dialog': 'پنجرهٔ رزرو',
@@ -133,6 +134,7 @@ export const ADMIN_MESSAGES = {
   'admin.calls.allAria': 'همهٔ درخواست‌های منتظر تماس',
   'admin.calls.empty': 'کسی منتظر تماس نیست.',
   'admin.calls.noName': 'بدون نام',
+  'admin.calls.thisPatient': 'این بیمار',
   'admin.calls.noDeadline': 'بدون مهلت',
   'admin.calls.now': 'همین حالا',
   'admin.calls.minutes': '{n} دقیقه',
@@ -153,6 +155,16 @@ export const ADMIN_MESSAGES = {
     'وضعیت این درخواست را پیش از شما عوض کرده‌اند. چیزی تغییر نکرد؛ فهرست تازه شد.',
   'admin.calls.session':
     'ثبت نشد. نشست شما تمام شده یا اجازهٔ این کار را ندارید. صفحه را دوباره باز کنید و وارد شوید.',
+  // Audit log and daily stats lists: codes in words
+  'admin.audit.fields': '{n} فیلد',
+  'admin.audit.status': 'وضعیت انتشار',
+  'admin.audit.deletedAt': 'سطل زباله',
+  'admin.audit.system': 'سیستم',
+  'admin.audit.seed': 'دادهٔ اولیهٔ سایت',
+  'admin.audit.copySync': 'به‌روزرسانی متن‌ها',
+  'admin.audit.schedule': 'انتشار زمان‌بندی‌شده',
+  'admin.audit.forgotPassword': 'فرم فراموشی رمز',
+  'admin.stats.noService': 'بدون خدمت',
   // Dashboard view: greeting, quick actions, the week's trend, panel states
   'admin.home.greeting.morning': 'صبح بخیر',
   'admin.home.greeting.noon': 'ظهر بخیر',
@@ -258,7 +270,7 @@ export type AdminMessageKey = keyof typeof ADMIN_MESSAGES;
 
 /**
  * H34: Payload's own Persian strings that still carry English words (URL, API, Payload,
- * Globals), merged over its `fa` translations by `i18n.translations.fa` in the config.
+ * Globals) or read badly, merged over its `fa` translations by `i18n.translations.fa` in the config.
  */
 export const PAYLOAD_FA_OVERRIDES = {
   authentication: {
@@ -271,14 +283,27 @@ export const PAYLOAD_FA_OVERRIDES = {
       'با ساخت کلید تازه، کلید فعلی <1>باطل</1> می‌شود. ادامه می‌دهید؟',
     newAPIKeyGenerated: 'کلید دسترسی تازه ساخته شد.',
   },
-  error: { incorrectCollection: 'مجموعه نامعتبر است.' },
+  error: {
+    documentNotFound:
+      'این مورد پیدا نشد (شناسهٔ {{id}}). شاید حذف شده باشد یا شما اجازهٔ دیدنش را ندارید.',
+    incorrectCollection: 'مجموعه نامعتبر است.',
+  },
   fields: {
     chooseBetweenCustomTextOrDocument:
       'یک نشانی سفارشی بنویسید یا به صفحهٔ دیگری از سایت پیوند دهید.',
     customURL: 'نشانی سفارشی',
     enterURL: 'نشانی را وارد کنید',
+    searchForBlock: 'جست‌وجوی بخش',
   },
-  general: { globals: 'تنظیمات سراسری', payloadSettings: 'تنظیمات پنل' },
+  general: {
+    // The button under «آیا مطمئن هستید؟»: an answer, not a bare «تأیید».
+    confirm: 'بله، انجام شود',
+    globals: 'تنظیمات سراسری',
+    noResults: 'هنوز چیزی در «{{label}}» نیست، یا با جست‌وجو و فیلتر شما جور نیست.',
+    noResultsDescription: 'این‌جا هنوز چیزی نیست، یا با جست‌وجو و فیلتر شما جور نیست.',
+    noResultsFound: 'چیزی پیدا نشد.',
+    payloadSettings: 'تنظیمات پنل',
+  },
   upload: { pasteURL: 'چسباندن نشانی' },
   validation: {
     // Payload's Persian reads «must not contain any»; the message is an empty state.

@@ -5,7 +5,8 @@ import { ADMIN_ROUTE } from '@/lib/paths';
  * The booking list's views (freeze G15, D-2): shared link tabs, not per-user query presets. A
  * `?sort=` in the list URL becomes the user's saved sort (Payload's list preferences), so every
  * tab names its sort; «همه» names the urgency rank, which the database follows with newest first.
- * Filters use Payload's own URL shape, so the filter panel shows them.
+ * Filters use the short `where[and]` shape: the list opens with the filter panel closed (Payload
+ * opens it for its own `where[or][0][and]` shape, above the rows), and «فیلترها» still shows them.
  */
 
 export type BookingTabKey = 'all' | 'new' | 'callbackDue' | 'emergency' | 'suspicious' | 'closed';
@@ -23,11 +24,11 @@ const BOOKINGS_LIST_PATH = `${ADMIN_ROUTE}/collections/bookings`;
 
 type Operator = 'equals' | 'in' | 'not_in' | 'exists' | 'greater_than_equal';
 
-/** One condition of the first or-group, as the filter panel writes it. */
+/** One condition of a list link. */
 export const cond = (index: number, field: string, op: Operator, values: string[]): Pair[] =>
   op === 'in' || op === 'not_in'
-    ? values.map((value, i) => [`where[or][0][and][${index}][${field}][${op}][${i}]`, value])
-    : [[`where[or][0][and][${index}][${field}][${op}]`, values[0] ?? '']];
+    ? values.map((value, i) => [`where[and][${index}][${field}][${op}][${i}]`, value])
+    : [[`where[and][${index}][${field}][${op}]`, values[0] ?? '']];
 
 export const BOOKING_TABS: readonly BookingTab[] = [
   { key: 'all', label: 'admin.tabs.all', sort: 'urgencyRank', where: [] },
@@ -121,12 +122,13 @@ export function savedOrderNotice(searchParams: SearchParams, savedSort?: string)
 
 /**
  * The tab whose filter and sort the list shows, or null for any other view. Without a sort in
- * the URL the list uses the saved one, and without that the urgency order.
+ * the URL the list uses the saved one, and without that the urgency order. A filter written by
+ * the filter panel (or an older link) has the long shape and counts the same.
  */
 export function activeTab(searchParams: SearchParams, savedSort?: string): BookingTabKey | null {
   const where = Object.entries(searchParams)
     .filter(([key]) => key.startsWith('where'))
-    .map(([key, value]) => `${key}=${String(value)}`)
+    .map(([key, value]) => `${key.replace('where[or][0][and]', 'where[and]')}=${String(value)}`)
     .sort()
     .join('&');
   const sort = listSort(searchParams, savedSort);

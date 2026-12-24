@@ -126,15 +126,15 @@ describe('dashboard widget (admin-notify.md 4.9)', () => {
     for (const link of links) expect(link.searchParams.get('sort'), link.search).toBeTruthy();
     // «تازهٔ امروز»: created since Tehran midnight, not suspicious or spam (counts.ts).
     expect(Object.fromEntries(links[0]!.searchParams)).toEqual({
-      'where[or][0][and][0][createdAt][greater_than_equal]': '2026-10-14T20:30:00.000Z',
-      'where[or][0][and][1][status][not_in][0]': 'suspicious',
-      'where[or][0][and][1][status][not_in][1]': 'spam',
+      'where[and][0][createdAt][greater_than_equal]': '2026-10-14T20:30:00.000Z',
+      'where[and][1][status][not_in][0]': 'suspicious',
+      'where[and][1][status][not_in][1]': 'spam',
       sort: 'urgencyRank',
     });
-    expect(links[1]!.searchParams.get('where[or][0][and][2][kind][equals]')).toBe('emergency');
+    expect(links[1]!.searchParams.get('where[and][2][kind][equals]')).toBe('emergency');
     // «منتظر تماس»: exactly counts.ts `waiting` (status new on any day), most overdue first.
     expect(Object.fromEntries(links[2]!.searchParams)).toEqual({
-      'where[or][0][and][0][status][equals]': 'new',
+      'where[and][0][status][equals]': 'new',
       sort: 'callbackDueAt',
     });
   });
@@ -158,9 +158,9 @@ describe('dashboard widget (admin-notify.md 4.9)', () => {
     expect(text(html)).toContain('۳۳٪');
     const link = hrefs(html)[4]!;
     expect(Object.fromEntries(link.searchParams)).toEqual({
-      'where[or][0][and][0][createdAt][greater_than_equal]': '2026-09-22T20:30:00.000Z',
-      'where[or][0][and][1][kind][equals]': 'emergency',
-      'where[or][0][and][2][emergencyOutcome][equals]': 'not_urgent',
+      'where[and][0][createdAt][greater_than_equal]': '2026-09-22T20:30:00.000Z',
+      'where[and][1][kind][equals]': 'emergency',
+      'where[and][2][emergencyOutcome][equals]': 'not_urgent',
       sort: '-createdAt',
     });
     const none = { ...counts, notUrgentMonth: 0, outcomeMonth: 0 };

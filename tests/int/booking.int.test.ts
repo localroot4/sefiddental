@@ -392,7 +392,9 @@ describe('booking pipeline on the database (booking-pipeline 12.2, emergency.md 
     expect(JSON.stringify(asEditor)).not.toContain(marked.sidHash);
     expect(JSON.stringify(asEditor)).not.toContain(sidHash([K], other));
     expect(asEditor.duplicateSubmissions).toHaveLength(3);
-    const field = (name: string, fields = Bookings.fields) =>
+    // The top level with the fields of its collapsed group.
+    const flat = Bookings.fields.flatMap((f) => (f.type === 'collapsible' ? f.fields : [f]));
+    const field = (name: string, fields = flat) =>
       fields.find((f) => 'name' in f && f.name === name) as { admin?: { hidden?: boolean } };
     const entries = field('duplicateSubmissions') as unknown as { fields: typeof Bookings.fields };
     expect(field('sidHash').admin?.hidden).toBe(true);

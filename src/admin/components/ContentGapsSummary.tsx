@@ -25,7 +25,7 @@ export function ContentGapsSummaryBody({ report }: { report: ContentGapsReport |
         <p className={styles.empty}>{adminText('admin.gaps.none')}</p>
       ) : (
         <>
-          <p className={styles.count}>
+          <p className={`${styles.count} ${styles.total}`}>
             {adminText('admin.gaps.total', { n: formatNumberFa(report.total) })}
           </p>
           <ul className={styles.list}>

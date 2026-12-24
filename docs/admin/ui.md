@@ -74,6 +74,16 @@ never on text a user types or copies.
 - Lists: one sheet with hairlines. Below 768 px each row is a few lines with its title first; dates
   and numbers carry their column's name, empty cells go, and the head keeps only «انتخاب همه».
   Sorting by column is not offered there. The booking tabs still sort.
+- Field errors: Payload's tooltip (hidden under 1024 px, cut above it) is a full sentence between the
+  field's name and its box, at every width.
+- `ltr-input` on a field's `admin.className`: the box of a code, address or phone reads left to
+  right; its label and help do not turn.
+- Pickers: the calendar stays Gregorian, with Persian digits and 40 px days.
+- Dialogs: the answer that deletes is red; on «خروج بدون ذخیره» staying is the primary button.
+- A lost connection reads as `admin.network` (`src/admin/network.ts` wraps the panel's `/api/` calls).
+- Booking tabs write `where[and]` filters: Payload opens its filter panel, above the rows, only for
+  its own `where[or][0][and]` shape. «فیلترها» still shows and edits them.
+- Pages have no create or delete button: every key is seeded, and both are refused on the server too.
 - Sign-in, password and TOTP screens (`.template-minimal`): one raised sheet on the wall.
 
 ### 3.1 Navigation

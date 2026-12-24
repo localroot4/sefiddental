@@ -25,3 +25,8 @@ newer one wins.
 | 2026-12-24 | Next.js 16.5.3 and Payload 3.97.0 | Security fixes. The one migration renames a foreign key, so the older release still runs on the database |
 | 2026-12-24 | The body of an article shows a video as its poster and its written summary, without a player | A video plays only with Persian captions (WCAG 1.2.2), and the block has no captions file |
 | 2026-12-24 | A deploy of the preview does not wait for GitHub CI; a deploy of the live site still does | The owner wants faster work; every check runs locally before the push, and a release that fails its health check is switched back |
+| 2026-12-24 | More motion that tells something: the implant is put together by the scroll, the clinic photo opens out of an arch, the header shows the reading place, the theme opens from its button | The owner asked for a very creative site for a large clinic, above all in motion and in the 3D scroll of the home page |
+| 2026-12-24 | Every page has its own picture: no clinic photo is the hero of two pages, and each restoration level has its own model | The same photo on page after page, and three levels that looked the same, made the site feel small |
+| 2026-12-24 | The footer links a hub only once it has something published, like the header | A visitor who follows a link must find something |
+| 2026-12-24 | Nobody creates or deletes a page record in the panel; the seed owns the keys | Each page has a fixed key. A new record could never take one, and a deleted one could not come back from the panel |
+| 2026-12-24 | The server opens its three main pages itself right after a start | The first visitor after a deploy waited up to nine seconds; now the wait is over before anyone comes |

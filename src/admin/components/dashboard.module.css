@@ -70,6 +70,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.total {
+  margin: calc(var(--base) * 0.25) 0 calc(var(--base) * 0.6);
+}
+
 .failed {
   border-inline-start: 4px solid var(--theme-error-500);
   background: var(--theme-error-100);

@@ -1,10 +1,11 @@
+import { flattenTopLevelFields } from 'payload/shared';
 import { describe, expect, it } from 'vitest';
 
 import { Bookings } from '@/collections/Bookings';
 
 import { bookingsCsv, csvCell, toCsv } from './csv';
 
-const fields = Bookings.fields as never;
+const fields = flattenTopLevelFields(Bookings.fields) as never;
 
 describe('booking CSV (admin-notify.md 4.8)', () => {
   it('CSV1 RFC 4180 quoting, the formula guard, BOM first and CRLF line ends', () => {

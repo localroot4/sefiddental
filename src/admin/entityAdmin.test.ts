@@ -1,7 +1,7 @@
 import type { CollectionConfig, Field } from 'payload';
 import { fa } from '@payloadcms/translations/languages/fa';
 // Payload's own copy, on purpose: the hook under test patches the locale Payload formats with.
-import { format } from 'date-fns';
+import { format, formatDistance } from 'date-fns';
 import { faIR } from 'date-fns/locale/fa-IR';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -89,5 +89,13 @@ describe('names and dates of Payload’s own screens', () => {
     expect(format(at, ADMIN_DATE_FORMAT, { locale: faIR })).toBe('۲۶ مهر ۱۴۰۵، ۱۲:۰۰');
     expect(format(at, 'd MMMM yyyy', { locale: faIR })).toBe(picker);
     expect(picker).toContain('2026');
+  });
+
+  it('JD2 «۱۴ ساعت پیش» has Persian digits, however often the locale is set', () => {
+    withJalaliDates(faIR);
+    withJalaliDates(faIR);
+    const at = new Date('2026-10-18T08:30:00.000Z');
+    const later = new Date('2026-10-18T22:30:00.000Z');
+    expect(formatDistance(at, later, { locale: faIR })).toBe('حدود ۱۴ ساعت');
   });
 });

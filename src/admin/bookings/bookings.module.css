@@ -31,7 +31,6 @@
   min-width: 0;
 }
 
-/* Phones wrap the tabs onto a second row: a sideways-scrolling row hid the last tabs. */
 .tabList {
   display: flex;
   flex-wrap: wrap;
@@ -62,6 +61,29 @@
   color: var(--theme-text);
   font-weight: 600;
   border-block-end-color: var(--theme-text);
+}
+
+/*
+ * Phones: tighter tabs, so all six fit one row at 375 px. With more waiting counts, or on a
+ * narrower screen, the row scrolls and cuts a tab, which shows there is more.
+ */
+@media (max-width: 767px) {
+  .tabs {
+    inline-size: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tabList {
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+
+  .tab {
+    gap: 4px;
+    padding-inline: 6px;
+    font-size: 13.5px;
+  }
 }
 
 .badge {

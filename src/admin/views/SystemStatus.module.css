@@ -59,13 +59,15 @@
 
 .list {
   display: grid;
-  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
-  gap: calc(var(--base) * 0.4) var(--base);
+  gap: calc(var(--base) * 0.6);
   margin: 0;
 }
 
+/* A short value shares the line with its name; a long one takes the full width under it. */
 .row {
-  display: contents;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--base);
 }
 
 .list dt {

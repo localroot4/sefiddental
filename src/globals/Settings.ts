@@ -76,7 +76,7 @@ export const SeoDefaults: GlobalConfig = {
       type: 'text',
       hasMany: true,
       label: 'مناطق فرعی',
-      admin: { description: 'محله‌های فرعی (ردیف ۱۳ کمبودها).' },
+      admin: { description: 'محله‌های فرعی اطراف کلینیک.' },
     },
     {
       name: 'gscVerification',
@@ -90,7 +90,7 @@ export const SeoDefaults: GlobalConfig = {
           ? true
           : 'فقط خود کد را وارد کنید، بدون تگ متا.',
       ),
-      admin: { description: 'کد تأیید سرچ کنسول (ردیف ۱۲).' },
+      admin: { description: 'کد تأیید سرچ کنسول گوگل.' },
     },
   ],
 };
@@ -157,7 +157,7 @@ export const Features: GlobalConfig = {
         }
         return /^G-[A-Z0-9]{4,}$/.test(String(value)) ? true : 'شناسهٔ GA4 به شکل G-XXXXXXX است.';
       }),
-      admin: { description: 'شناسهٔ اندازه‌گیری GA4 (ردیف ۱۲).' },
+      admin: { description: 'شناسهٔ اندازه‌گیری GA4، به شکل G-XXXXXXX.' },
     },
     {
       name: 'qualityTierOverride',
@@ -336,7 +336,7 @@ export const Notifier: GlobalConfig = {
                   ? true
                   : 'شمارهٔ موبایل معتبر نیست؛ مثل ۰۹۱۲۳۴۵۶۷۸۹.',
               ),
-              admin: { style: { direction: 'ltr' } },
+              admin: { className: 'ltr-input' },
             },
           ],
         },

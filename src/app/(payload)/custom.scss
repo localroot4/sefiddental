@@ -280,6 +280,11 @@ h3 {
   min-inline-size: 0;
 }
 
+// More levels than a phone holds (a version of a document) stop before the account button.
+.app-header__step-nav-wrapper {
+  overflow: hidden;
+}
+
 .step-nav > :not(.step-nav__last) {
   flex-shrink: 0;
 }
@@ -399,13 +404,22 @@ h3 {
 
   th,
   td {
-    min-inline-size: 104px;
-    padding: 12px 14px;
+    min-inline-size: 64px;
+    padding: 12px 8px;
     vertical-align: middle;
   }
 
+  :is(th, td):first-child {
+    padding-inline-start: 16px;
+  }
+
+  #heading-_select,
+  .cell-_select {
+    min-inline-size: 48px;
+  }
+
   .cell-_select + td {
-    min-inline-size: 180px;
+    min-inline-size: 172px;
   }
 
   td a:not([aria-label]) {
@@ -627,6 +641,11 @@ h3 {
   .list-header__title-and-actions {
     justify-content: space-between;
   }
+
+  // In a drawer the close button stays beside the title.
+  .list-drawer .list-header__content {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
 }
 
 // Payload prints its counters with Latin digits: a ten-glyph face maps 0-9 to Vazirmatn's Persian
@@ -647,6 +666,9 @@ h3 {
 .list-selection,
 .file-meta,
 .array-field__row-count,
+.row-label,
+.blocks-field__block-number,
+.cell-docLabel,
 .cell-order,
 .cell-hits,
 .cell-count,
@@ -676,4 +698,287 @@ html[dir='rtl'] .clickable-arrow .icon {
 // card-sm…), on its cards and in its header; the preview images and their dimensions stay.
 .preview-sizes__sizeName {
   display: none;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Field errors. Payload shows them as a tooltip: one line cut at 75%, over the field above, and
+// none at all under 1024px. Here each is a full sentence between the field's name and its box.
+// ---------------------------------------------------------------------------------------------
+.field-error.tooltip {
+  position: static;
+  display: none;
+  max-inline-size: none;
+  padding: 0;
+  background: none;
+  color: var(--admin-danger);
+  font-weight: 600;
+  line-height: 1.7;
+  white-space: normal;
+  transform: none;
+
+  &::after {
+    display: none;
+  }
+
+  &.tooltip--show {
+    display: block;
+    margin-block-end: 6px;
+  }
+
+  .tooltip-content {
+    overflow: visible;
+  }
+}
+
+// Second-level text and placeholders Payload prints at 2.9 to 4.3:1.
+.doc-controls__label,
+.status__label,
+.upload__dropzoneContent__orText,
+.upload__dragAndDropText,
+.rs__placeholder,
+.rs__control--is-disabled .rs__single-value,
+.array-field__add-row,
+.blocks-field__drawer-toggler {
+  color: var(--admin-mute);
+}
+
+.required {
+  color: var(--admin-danger);
+}
+
+// Codes, addresses and phone numbers read left to right, a Persian address right to left; only the
+// box, so its label and help stay as they are.
+.ltr-input input {
+  direction: ltr;
+  unicode-bidi: plaintext;
+  text-align: right;
+}
+
+td:is(.cell-from, .cell-to, .cell-path) > :is(a, span) {
+  unicode-bidi: plaintext;
+}
+
+// The answer that destroys something is red; leaving with unsaved work is the quiet choice.
+dialog:is([id^='delete-'], [id^='perma-delete-'], [id*='delete-many'], [id*='empty-trash'])
+  #confirm-action {
+  --bg-color: var(--admin-danger);
+  --hover-bg: color-mix(in srgb, var(--admin-danger) 85%, #000);
+}
+
+dialog[id*='leave-without-saving'] {
+  #confirm-action {
+    --bg-color: transparent;
+    --color: var(--theme-text);
+    --hover-bg: var(--theme-elevation-100);
+    --hover-color: var(--theme-text);
+    box-shadow: inset 0 0 0 1px var(--theme-elevation-400);
+  }
+
+  #confirm-cancel {
+    --bg-color: var(--admin-brand);
+    --color: var(--admin-on-brand);
+    --hover-bg: var(--admin-brand-strong);
+    --hover-color: var(--admin-on-brand);
+    --box-shadow: none;
+    --hover-box-shadow: none;
+  }
+}
+
+.confirmation-modal__controls .btn {
+  min-block-size: 44px;
+}
+
+// The date picker: Payload's calendar in Gregorian (the Jalali day is under the field), with
+// Persian digits, days a thumb can hit, and each arrow at its own edge, clear of the selects.
+.date-time-picker .react-datepicker {
+  overflow: hidden;
+  border-radius: var(--admin-radius-control);
+  font-family: AdminFaDigits, var(--font-body);
+  font-weight: 400;
+}
+
+.date-time-picker .react-datepicker__day,
+.date-time-picker .react-datepicker__day-name {
+  inline-size: 40px;
+  margin: 1px;
+  line-height: 40px;
+  font-size: 14px;
+}
+
+.date-time-picker .react-datepicker__time-list-item {
+  font-size: 14px;
+}
+
+.date-time-picker .react-datepicker select,
+.date-time-picker input {
+  font-family: AdminFaDigits, var(--font-body);
+}
+
+.date-time-picker .react-datepicker__header__dropdown {
+  padding-inline: 44px;
+}
+
+// Under RTL the days run to the left, so the earlier month is on the right.
+html[dir='rtl'] .date-time-picker .react-datepicker__navigation {
+  inset-block-start: 14px;
+  inline-size: 14px;
+  block-size: 14px;
+  scale: -1 1;
+  // The arrow is a 14px triangle; its tap area is the thumb's.
+  overflow: visible;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -22px;
+  }
+
+  &--previous {
+    right: 14px;
+    left: auto;
+  }
+
+  &--next {
+    right: auto;
+    left: 14px;
+  }
+}
+
+@media (min-width: 640px) {
+  html[dir='rtl'] .date-time-picker .react-datepicker__navigation--next--with-time {
+    left: calc(120px + 14px);
+  }
+}
+
+.date-time-picker .react-datepicker__navigation-icon {
+  display: none;
+}
+
+// The library prints «Time», also in the schedule drawer, whose picker takes no options.
+.date-time-picker .react-datepicker-time__header {
+  font-size: 0;
+}
+
+.date-time-picker .react-datepicker-time__header::after {
+  content: 'ساعت';
+  font-size: 14px;
+}
+
+// The block picker: Payload draws the same grey picture for every block, so the names carry it.
+.blocks-drawer__default-image {
+  display: none;
+}
+
+.blocks-drawer__blocks .thumbnail-card {
+  min-block-size: 56px;
+  padding-block: 8px;
+}
+
+.blocks-drawer__blocks .thumbnail-card__label {
+  padding: 4px 8px;
+  white-space: normal;
+}
+
+html[dir='rtl'] .block-search {
+  .icon--search {
+    inset-inline: auto 0;
+  }
+
+  .block-search__input {
+    padding-inline-end: 48px;
+  }
+}
+
+// Phones: the status and the two dates take a second line instead of a cut one.
+@media (max-width: 767px) {
+  .doc-controls__meta {
+    flex-wrap: wrap;
+    gap: 0 16px;
+  }
+}
+
+// Toasts in the panel's own type and corners; on wide screens away from the form's first column.
+.payload-toast-container {
+  font-family: AdminFaDigits, var(--font-body);
+
+  .payload-toast-item {
+    border-radius: var(--admin-radius-control);
+    line-height: 1.7;
+  }
+
+  .toast-title {
+    line-height: 1.7;
+    margin-inline: 0 28px;
+  }
+
+  // The toast library's own unlayered rules pin the button to a corner, half outside.
+  .payload-toast-item .payload-toast-close-button.payload-toast-close-button {
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    inset-block-start: 50%;
+    right: auto;
+    left: 2px;
+    border: 0;
+    background: none;
+    color: inherit;
+    transform: translateY(-50%);
+  }
+}
+
+@media (min-width: 1024px) {
+  .payload-toast-container[data-x-position='right'] {
+    right: auto;
+    left: 32px;
+  }
+}
+
+// Touch widths: Payload's small controls get a thumb's height, without moving the desktop layout.
+@media (max-width: 1023px) {
+  .step-nav__home,
+  .app-header__account,
+  .doc-controls__dots,
+  .array-actions__button,
+  .field-type .popup-button {
+    display: grid;
+    place-items: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+
+  .popup-button-list__button,
+  .array-field__add-row,
+  .blocks-field__drawer-toggler,
+  .upload__createNewToggler,
+  .upload__listToggler,
+  .array-field__header-action,
+  .blocks-field__header-action,
+  .per-page__base-button,
+  .paginator .btn,
+  .paginator__page,
+  .clickable-arrow,
+  .template-minimal a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
+
+  .popup-button-list__button {
+    display: flex;
+  }
+
+  .paginator__page,
+  .clickable-arrow {
+    justify-content: center;
+    min-inline-size: 44px;
+  }
+
+  .rs__clear-indicator,
+  .rs__dropdown-indicator {
+    display: grid;
+    place-items: center;
+    min-inline-size: 36px;
+    min-block-size: 32px;
+  }
 }

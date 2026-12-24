@@ -111,7 +111,10 @@ export const AuditLog: CollectionConfig = {
       type: 'text',
       label: 'انجام‌دهنده',
       required: true,
-      admin: { description: 'انجام‌دهنده.' },
+      admin: {
+        description: 'انجام‌دهنده.',
+        components: { Cell: '/admin/components/AuditCells#ActorCell' },
+      },
     },
     { name: 'actorRole', type: 'text', label: 'نقش', admin: { description: 'نقش در آن لحظه.' } },
     {
@@ -176,7 +179,10 @@ export const EventsDaily: CollectionConfig = {
       label: 'محل',
       required: true,
       defaultValue: 'none',
-      admin: { description: 'جای کلیک یا فرم.' },
+      admin: {
+        description: 'جای کلیک یا فرم.',
+        components: { Cell: '/admin/components/AuditCells#EventCodeCell' },
+      },
     },
     {
       name: 'pageType',
@@ -184,7 +190,10 @@ export const EventsDaily: CollectionConfig = {
       label: 'نوع صفحه',
       required: true,
       defaultValue: 'other',
-      admin: { description: 'نوع صفحه.' },
+      admin: {
+        description: 'نوع صفحه.',
+        components: { Cell: '/admin/components/AuditCells#EventCodeCell' },
+      },
     },
     {
       name: 'serviceKey',
@@ -192,7 +201,10 @@ export const EventsDaily: CollectionConfig = {
       label: 'خدمت',
       required: true,
       defaultValue: 'none',
-      admin: { description: 'خدمت مرتبط.' },
+      admin: {
+        description: 'خدمت مرتبط.',
+        components: { Cell: '/admin/components/AuditCells#EventCodeCell' },
+      },
     },
     {
       name: 'count',

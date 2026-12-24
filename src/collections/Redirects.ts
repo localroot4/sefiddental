@@ -48,7 +48,10 @@ export const Redirects: CollectionConfig = {
       unique: true,
       index: true,
       validate: fromRule as never,
-      admin: { description: 'نشانی قدیمی، بدون دامنه و بدون علامت سؤال. مثال: /vip' },
+      admin: {
+        className: 'ltr-input',
+        description: 'نشانی قدیمی، بدون دامنه و بدون علامت سؤال. مثال: /vip',
+      },
     },
     {
       name: 'to',
@@ -56,7 +59,7 @@ export const Redirects: CollectionConfig = {
       label: 'مقصد',
       index: true,
       validate: toRule as never,
-      admin: { description: 'نشانی مقصد در همین سایت.' },
+      admin: { className: 'ltr-input', description: 'نشانی مقصد در همین سایت.' },
     },
     {
       name: 'statusCode',

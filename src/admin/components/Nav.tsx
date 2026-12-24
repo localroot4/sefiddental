@@ -4,6 +4,7 @@ import type { PayloadRequest, SanitizedConfig, ServerProps } from 'payload';
 import { hasRole } from '@/access/roles';
 import { bookingCounts, isVerifiedStaff } from '@/admin/bookings/counts';
 import { CALENDAR_PATH } from '@/admin/calendar';
+import { withJalaliDates } from '@/admin/dates';
 import { adminText } from '@/i18n/fa-admin';
 import { ADMIN_ROUTE } from '@/lib/paths';
 import { formatNumberFa } from '@/lib/persianText';
@@ -104,6 +105,8 @@ export function navGroups(
 export async function Nav(props: Props) {
   const { payload, user } = props;
   if (!user) return null;
+  // The locale of the page bundle: `onInit` may have set another bundle's copy.
+  withJalaliDates(props.i18n?.dateFNS);
   const groups = navGroups(payload.config, props);
   const items = groups.flatMap((group) => group.items);
   const bookings = items.find((item) => item.id === 'nav-bookings');

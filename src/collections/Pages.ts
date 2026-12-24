@@ -46,6 +46,8 @@ const PAGE_LABELS: Record<string, string> = {
   privacy: 'حریم خصوصی',
 };
 
+const PAGE_ACCESS = adminAccess({ scheduled: true, editorsRead: true });
+
 type KeyData = Partial<{ key: string; blocks: unknown[] | null }> | undefined;
 /** Pages that show the medical reviewer fields: the guides and the emergency page (EM-S1). */
 const guideOnly = (data: KeyData) => isGuideKey(data?.key) || data?.key === 'emergency';
@@ -116,7 +118,10 @@ export const Pages: CollectionConfig = {
       schedulePublish: { timeFormat: 'HH:mm', timeIntervals: 15 },
     },
   },
-  ...adminAccess({ scheduled: true, editorsRead: true }),
+  ...PAGE_ACCESS,
+  // The seed makes the page of every key (PAGE_KEYS): a new one could never take a free key, and a
+  // deleted one could not be made again here.
+  access: { ...PAGE_ACCESS.access, create: () => false, delete: () => false },
   hooks: contentHooks('pages', {
     path: 'pages',
     normalize: {
@@ -263,6 +268,7 @@ export const Pages: CollectionConfig = {
       name: 'blocks',
       type: 'blocks',
       label: 'بخش‌ها',
+      labels: { singular: 'بخش', plural: 'بخش‌ها' },
       blocks: PAGE_BLOCKS,
       admin: { description: 'بخش‌های محتوایی صفحه به ترتیب نمایش.' },
     },

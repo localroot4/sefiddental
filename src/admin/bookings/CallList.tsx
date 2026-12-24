@@ -16,7 +16,9 @@ import { isVerifiedStaff } from './counts';
 import { CALL_LIST_ID, cond, listHref } from './tabs';
 
 function Row({ row, now }: { row: CallRow; now: Date }) {
-  const name = row.name?.trim() || adminText('admin.calls.noName');
+  const named = row.name?.trim();
+  // «با این بیمار تماس گرفته‌اید؟»: «بدون نام» is a label, not a person in a sentence.
+  const name = named || adminText('admin.calls.thisPatient');
   const parsed = parseIranPhone(row.phone, { accept: 'mobile' });
   const about = callAbout(row);
   const due = deadline(row.callbackDueAt, now);
@@ -30,7 +32,7 @@ function Row({ row, now }: { row: CallRow; now: Date }) {
           href={`${ADMIN_ROUTE}/collections/bookings/${row.id}`}
           prefetch={false}
         >
-          {name}
+          {named || adminText('admin.calls.noName')}
         </Link>
         <p className={styles.callAbout}>
           {about}

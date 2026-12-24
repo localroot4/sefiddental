@@ -1,4 +1,5 @@
 import type { Field } from 'payload';
+import { flattenTopLevelFields } from 'payload/shared';
 import { describe, expect, it } from 'vitest';
 
 import { Bookings } from '@/collections/Bookings';
@@ -6,9 +7,10 @@ import { ADMIN_MESSAGES } from '@/i18n/fa-admin';
 
 import { tehranDayStart, tehranMonthStart } from './counts';
 
-const top = (
-  Bookings.fields as Array<Field & { name?: string; admin?: Record<string, unknown> }>
-).filter((f) => f.name);
+// Every named field in form order, those inside the collapsed «جزئیات فنی» too.
+const top = flattenTopLevelFields(Bookings.fields, { keepPresentationalFields: true }) as Array<
+  Field & { name: string; admin?: Record<string, unknown> }
+>;
 const field = (name: string) => top.find((f) => f.name === name);
 
 describe('bookings admin config (freeze G15, admin-notify.md 4 and 8)', () => {
@@ -63,6 +65,16 @@ describe('bookings admin config (freeze G15, admin-notify.md 4 and 8)', () => {
     // Payload's default "MMM d, yyy h:mm a" cuts the Persian month with a tatweel (confirm pass).
     expect(top[2]).toMatchObject({ admin: { date: { displayFormat: 'd MMMM yyyy، HH:mm' } } });
     for (const f of top.slice(0, 3)) expect(f.admin?.position, f.name).toBeUndefined();
+  });
+
+  it('BK14 the reception notes follow the callback due; technical fields sit collapsed at the end', () => {
+    // «نتیجهٔ تماس فوری» shows on emergencies only, and is written after the call as the note is.
+    expect(top.slice(3, 5).map((f) => f.name)).toEqual(['emergencyOutcome', 'adminNotes']);
+    const technical = Bookings.fields.at(-1);
+    expect(technical).toMatchObject({ type: 'collapsible', admin: { initCollapsed: true } });
+    expect((technical as { fields: Array<{ name: string }> }).fields.map((f) => f.name)).toEqual(
+      expect.arrayContaining(['serviceKey', 'sourceUrl', 'utm', 'device', 'ipHash']),
+    );
   });
 
   it('BK13 an empty duplicates list says so inside its own block, not as a loose field', () => {
