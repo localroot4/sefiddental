@@ -47,10 +47,6 @@ on:
         description: 'copy-sync only: write the changes (after a backup). Off: a dry run that writes nothing.'
         type: boolean
         default: false
-      allow_red_ci:
-        description: 'deploy, preview only: deploy although CI is red, when the newest CI run on main failed only in Lighthouse and no app file changed since'
-        type: boolean
-        default: false
   push:
     branches: [main]
     paths:
@@ -160,33 +156,16 @@ jobs:
           fi
           echo "recipient: $RECIPIENT"
 
-      - name: CI passed for this commit (ci.yml)
+      - name: CI passed for this commit (ci.yml; not awaited for the preview)
         if: env.ACTION == 'deploy'
         env:
           GH_TOKEN: ${{ github.token }}
-          ALLOW_RED_CI: ${{ inputs.allow_red_ci }}
         run: |
-          # The owner's exception for the preview (phase 7, 2026-10-28): a red Lighthouse gate does
-          # not hold back the preview, a failed build, test or e2e step still does.
-          if [ "$ALLOW_RED_CI" = true ]; then
-            if [ "$PHASE" != preview ]; then
-              echo "::error::allow_red_ci deploys the preview only; PHASE is $PHASE."
-              exit 1
-            fi
-            run="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&status=completed&per_page=1" --jq '.workflow_runs[0] // {}')"
-            id="$(jq -r '.id // ""' <<<"$run")"
-            sha="$(jq -r '.head_sha // ""' <<<"$run")"
-            same="$(gh api "repos/$GITHUB_REPOSITORY/compare/$sha...$GITHUB_SHA" --jq '
-              if (.status == "ahead" or .status == "identical")
-                and all(.files[]; .filename | test("^(deploy/vps/|docs/|\\.github/workflows/server\\.yml$)"))
-              then "ok" else "no" end')"
-            failed="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" --jq '[.jobs[].steps[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | .name] | join(", ")')"
-            if [ "$same" = ok ] && [ "$failed" = "Lighthouse CI, light and dark" ]; then
-              echo "::warning::Preview deploy with CI red only in Lighthouse (run $id on $sha)."
-              exit 0
-            fi
-            echo "::error::allow_red_ci needs the newest CI run on main ($sha) to fail only in Lighthouse, with only deploy/vps/, docs/ or server.yml changed since; failed steps: ${failed:-none}; same: $same."
-            exit 1
+          # The owner's decision of 2026-12-24: the preview does not wait for CI. Its checks run
+          # before the push, and the release still has to pass its own health check on the server.
+          if [ "$PHASE" = preview ]; then
+            echo "::notice::Preview deploy: CI is not awaited."
+            exit 0
           fi
           runs="repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA"
           if [ "$(gh api "$runs&status=success" --jq .total_count)" -gt 0 ]; then

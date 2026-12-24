@@ -24,3 +24,4 @@ newer one wins.
 | 2026-12-24 | The database is copied off the server every day and a copy is restored as a test every month | A backup on the same server is lost with it; a backup never restored is a guess |
 | 2026-12-24 | Next.js 16.5.3 and Payload 3.97.0 | Security fixes. The one migration renames a foreign key, so the older release still runs on the database |
 | 2026-12-24 | The body of an article shows a video as its poster and its written summary, without a player | A video plays only with Persian captions (WCAG 1.2.2), and the block has no captions file |
+| 2026-12-24 | A deploy of the preview does not wait for GitHub CI; a deploy of the live site still does | The owner wants faster work; every check runs locally before the push, and a release that fails its health check is switched back |

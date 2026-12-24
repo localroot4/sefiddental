@@ -1014,8 +1014,9 @@ action at a time, in this order:
 Before step 6, nginx serves the snakeoil certificate. Test with
 `curl --resolve new.sefiddental.ir:443:2.144.23.111 -k`.
 
-Later releases: run `deploy` after CI is green on main. `deploy` refuses a
-commit whose CI run has not passed. Nothing deploys on its own yet.
+Later releases: run the checks locally, push, run `deploy`. With `PHASE=preview`
+it does not wait for CI (`docs/decisions.md`, 2026-12-24); with `PHASE=live` it
+refuses a commit whose CI run has not passed. Nothing deploys on its own yet.
 
 ### 3.4 The workflow "Server"
 
@@ -1025,7 +1026,7 @@ Input `action`:
 |---|---|
 | `status` | `sefid-status`: health, current and previous release, units and timers, the last 50 app log lines, disk, memory, certificate, last backup, pending security updates, reboot required. Then `sefid-env`: the app environment names, never a value. The run is red when `/api/health` does not answer 200. |
 | `logs` | The last 300 journal lines of `sefid.service`: JSON with personal data redacted (2.11). |
-| `deploy` | Stops unless the CI workflow (`ci.yml`) passed for the commit. Then: build as CI (2.2), the release tarball and its sha256, upload, `sefid-backup pre-deploy`, the tunnel, `migrate:status` and `migrate`, then `sefid-release <tarball> <sha256> <release-id>` in a systemd unit. That switches, restarts and waits up to 180 s for `/api/health` 200 with the commit as `version`. Otherwise it switches back to the release that ran before, prints the last 80 log lines and fails. |
+| `deploy` | With `PHASE=live`, stops unless the CI workflow (`ci.yml`) passed for the commit. Then: build as CI (2.2), the release tarball and its sha256, upload, `sefid-backup pre-deploy`, the tunnel, `migrate:status` and `migrate`, then `sefid-release <tarball> <sha256> <release-id>` in a systemd unit. That switches, restarts and waits up to 180 s for `/api/health` 200 with the commit as `version`. Otherwise it switches back to the release that ran before, prints the last 80 log lines and fails. |
 | `provision` | Copies `deploy/vps/` to the server and runs `provision.sh` as root in a systemd unit; its output shows when it ends. Safe to run any number of times. It never deletes data, keeps the secrets, and rewrites the other values of `/etc/sefid/app.env` from `server.env`. |
 | `cert` | `sefid-cert`: checks that every name of `DOMAINS` resolves to the server only (local and public resolvers, AAAA too), runs certbot in webroot mode, points nginx at the certificate and reloads it. The packaged `certbot.timer` renews; a deploy hook reloads nginx. |
 | `seed` | The seeder in `create-only` mode. Media files first, then rows: a pass on a scratch SQLite database writes every media file, the files go to `/var/lib/sefid/media`, then the pass on the server's database writes the rows. That pass writes into an empty folder, so its files keep the names of the first pass; the run fails if it wrote a file the first pass did not. A failed copy never leaves a row without its file. Restarts the app at the end, because the app caches reads in memory. Through the tunnel the first seed can take long: the job waits up to 30 minutes for output (`PAYLOAD_STALL_MS`) and runs up to 120 minutes. |
