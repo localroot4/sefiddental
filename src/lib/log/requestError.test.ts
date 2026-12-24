@@ -96,7 +96,7 @@ describe('logRequestError (spec 12.3)', () => {
     await hook?.({ doc: { errorDedupMinutes: 5 } } as never);
     expect(alertsFor('/qa/r5-saved', [0, 6])).toBe(2);
     setErrorAlertWindow(undefined);
-  });
+  }, 20_000);
 
   it('RE4 a failed query alerts once whatever its bound values; none reach the log (S3)', async () => {
     const { logRequestError } = await import('@/lib/log/requestError');

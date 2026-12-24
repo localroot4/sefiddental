@@ -22,6 +22,23 @@ export async function register(): Promise<void> {
   }
   const { log } = await import('@/lib/log/logger');
   log.info({ msg: 'server_start', node: process.version });
+  if (process.env.NODE_ENV !== 'production') return;
+  // The server listens only after this function returns, so the first pages are opened a moment
+  // later, before a visitor pays for the first load of the code and the content.
+  setTimeout(async () => {
+    const [{ warmUp }, { readEnv }] = await Promise.all([
+      import('@/lib/warmup'),
+      import('@/lib/env'),
+    ]);
+    const { internalOrigin, siteUrl } = readEnv();
+    const started = Date.now();
+    try {
+      const pages = Object.fromEntries(await warmUp(internalOrigin, siteUrl));
+      log.info({ msg: 'server_warm', ms: Date.now() - started, pages });
+    } catch (err) {
+      log.warn({ msg: 'server_warm_failed', detail: (err as Error).message });
+    }
+  }, 500).unref();
 }
 
 /** Every uncaught server error: one `request_error` line, one `error_alert` per signature per hour. */
