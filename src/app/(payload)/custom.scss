@@ -700,6 +700,12 @@ html[dir='rtl'] .clickable-arrow .icon {
   display: none;
 }
 
+// Payload writes the time of the last edit in the locked-document dialog in English («Dec 28,
+// 2026, 3:50 PM») whatever the language is; who has the document open stays.
+.document-locked__content p + p {
+  display: none;
+}
+
 // ---------------------------------------------------------------------------------------------
 // Field errors. Payload shows them as a tooltip: one line cut at 75%, over the field above, and
 // none at all under 1024px. Here each is a full sentence between the field's name and its box.

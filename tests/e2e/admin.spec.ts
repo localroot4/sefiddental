@@ -756,6 +756,30 @@ test('T-AD21 an editor reads no English: dashboard, lists, forms, a document eac
   await expectPersianOnly(page, 'refused publish');
 });
 
+test('T-AD21c a document another person has open: the lock dialog reads Persian', async ({
+  browser,
+  page,
+}) => {
+  await adminAs(page, 'admin');
+  const created = await rest(page, 'POST', '/api/tags?depth=0', { title: `برچسب ${faToken()}` });
+  expect(created.status, JSON.stringify(created.body)).toBe(201);
+  const url = `${ADMIN_ROUTE}/collections/tags/${created.body.doc.id}`;
+  await page.goto(url);
+  // Payload locks a document on its first change, not on opening it.
+  const locks = () => rest(page, 'GET', '/api/payload-locked-documents?limit=100&depth=0');
+  const before = (await locks()).body?.totalDocs ?? 0;
+  await page.locator('#field-title').fill(`برچسب ${faToken()}`);
+  await expect.poll(async () => (await locks()).body?.totalDocs ?? 0).toBeGreaterThan(before);
+  const context = await browser.newContext({ baseURL: APP_ORIGIN, locale: 'fa-IR' });
+  const editor = await context.newPage();
+  await adminAs(editor, 'editor');
+  await editor.goto(url);
+  await expect(editor.locator('.document-locked__content')).toBeVisible();
+  await expectPersianOnly(editor, 'locked document');
+  await context.close();
+  expect((await rest(page, 'DELETE', `/api/tags/${created.body.doc.id}`)).status).toBe(200);
+});
+
 test('T-AD21b the sign-in and TOTP setup pages are Persian too', async ({ browser, page }) => {
   await adminAs(page, 'admin');
   const email = `editor-${Date.now()}@sefid.test`;
