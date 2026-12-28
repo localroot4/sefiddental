@@ -54,6 +54,11 @@ export const BASELINES = [
     services: 'docs/content/seed-baseline/73b857e/services.yaml',
     pages: 'docs/content/seed-baseline/73b857e/pages.yaml',
   },
+  {
+    commit: '33471d3',
+    services: 'docs/content/seed-baseline/33471d3/services.yaml',
+    pages: 'docs/content/seed-baseline/33471d3/pages.yaml',
+  },
 ] as const;
 
 /**
