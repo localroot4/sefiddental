@@ -111,6 +111,16 @@ async function pixelContrast(page: Page, target: Locator): Promise<Contrast> {
     el.closest('.snap-row > *')?.scrollIntoView({ inline: 'center', behavior: 'instant' });
     el.scrollIntoView({ block: 'center', behavior: 'instant' });
   });
+  // The row may still glide to its snap position: measure once the text holds still for 3 frames.
+  await target.evaluate(async (el) => {
+    let still = 0;
+    for (let last = '', frame = 0; still < 3 && frame < 300; frame += 1) {
+      await new Promise(requestAnimationFrame);
+      const { x, y } = el.getBoundingClientRect();
+      still = last === `${x},${y}` ? still + 1 : 0;
+      last = `${x},${y}`;
+    }
+  });
   // The loaded images are decoded before the capture (an undecoded image paints nothing); a lazy
   // image that never loads would never settle its decode.
   await page.evaluate(() =>
@@ -401,13 +411,20 @@ test('T-A11Y reduced motion keeps every section and stop', async ({ page }) => {
         .filter((el) => el.tabIndex >= 0 && el.checkVisibility({ visibilityProperty: true }))
         .map((el) => (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 20)),
     }));
-  await openHome(page);
+  // In the clinic's hours the booking block names the number to call, once the session answers.
+  const openSettled = async () => {
+    const session = page.waitForResponse('**/api/form-session');
+    await openHome(page);
+    const { hours } = (await (await session).json()) as { hours: { callsAllowed: boolean } };
+    await expect(page.locator('#bk-block p a[href^="tel:"][dir="ltr"]')).toHaveCount(
+      hours.callsAllowed ? 1 : 0,
+    );
+  };
+  await openSettled();
   const moving = await shape();
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  await page.waitForLoadState('load');
-  await hydrated(page);
+  await openSettled();
   expect(await shape()).toEqual(moving);
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < height; y += 600) {
