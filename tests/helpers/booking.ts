@@ -61,8 +61,7 @@ export async function recordBeacons(page: Page): Promise<() => Promise<string[]>
     (window as unknown as { __beacons: string[] }).__beacons = sent;
     const send = navigator.sendBeacon.bind(navigator);
     navigator.sendBeacon = (url, data) => {
-      if (data instanceof Blob) void data.text().then((text) => sent.push(text));
-      else sent.push(String(data));
+      sent.push(String(data));
       return send(url, data);
     };
   });

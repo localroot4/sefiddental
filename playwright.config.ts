@@ -130,8 +130,8 @@ export default defineConfig({
   failOnFlakyTests: CI,
   fullyParallel: true,
   // The same WebKit suite took 12.7 and 21.8 minutes on two CI runners: on the slow one the long
-  // keyboard walks pass 30 s without a hang.
-  ...(ENGINE === 'webkit' && { timeout: 90_000 }),
+  // keyboard walks pass 30 s without a hang, and a booking (2 s of it by design) passes 5 s.
+  ...(ENGINE === 'webkit' && { timeout: 90_000, expect: { timeout: 15_000 } }),
   workers: CI ? 2 : undefined,
   reporter: CI ? [['github'], ['html', { open: 'never' }]] : [['list']],
   use: { baseURL, trace: 'on-first-retry', ...(TLS_FRONT && { ignoreHTTPSErrors: true }) },

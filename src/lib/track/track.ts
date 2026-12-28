@@ -56,9 +56,9 @@ export function track(event: EventName, params: Params = {}): void {
     serviceKey: service,
   });
   try {
+    // A string, not a Blob: in WebKit some beacons with a Blob reached the server without a body.
     const sent =
-      typeof navigator.sendBeacon === 'function' &&
-      navigator.sendBeacon(EVENTS_ENDPOINT, new Blob([body], { type: 'text/plain' }));
+      typeof navigator.sendBeacon === 'function' && navigator.sendBeacon(EVENTS_ENDPOINT, body);
     if (!sent) {
       void fetch(EVENTS_ENDPOINT, {
         method: 'POST',

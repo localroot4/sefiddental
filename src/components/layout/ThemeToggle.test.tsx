@@ -80,10 +80,7 @@ describe('ThemeToggle (spec 5.5)', () => {
     expect(document.documentElement.dataset.theme).toBe('dark');
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
     expect(button.getAttribute('aria-pressed')).toBe('true');
-    const body = JSON.parse(await (sendBeacon.mock.calls[0]?.[1] as Blob).text()) as Record<
-      string,
-      unknown
-    >;
+    const body = JSON.parse(sendBeacon.mock.calls[0]?.[1] as string) as Record<string, unknown>;
     expect(body).toMatchObject({ event: 'theme_toggle', location: 'header' });
     act(() => button.click());
     expect(document.documentElement.dataset.theme).toBe('light');

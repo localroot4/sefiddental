@@ -10,9 +10,8 @@ import { EVENTS_ENDPOINT, track } from '@/lib/track/track';
 vi.mock('@/components/chrome/formSession', () => ({ getFormSession: vi.fn(async () => null) }));
 
 async function beaconBody(call: unknown[]): Promise<Record<string, unknown>> {
-  const blob = call[1] as Blob;
-  expect(blob.type).toBe('text/plain');
-  return JSON.parse(await blob.text()) as Record<string, unknown>;
+  expect(call[1]).toBeTypeOf('string');
+  return JSON.parse(call[1] as string) as Record<string, unknown>;
 }
 
 describe('track (spec 11.2)', () => {
