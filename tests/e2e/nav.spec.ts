@@ -456,6 +456,7 @@ test('T-NV11 a hover-opened menu stays open while keyboard focus is inside it', 
   await page.goto(PAGE);
   const button = page.getByRole('button', { name: t('nav.services') });
   const panel = page.locator('#mega-menu');
+  await hydrated(page); // a pointer that arrives before the island opens nothing
   await button.hover();
   await expect(panel).toBeVisible();
   await button.focus();
