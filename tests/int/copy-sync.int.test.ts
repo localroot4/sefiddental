@@ -214,7 +214,8 @@ describe('copy-sync: the copy changes since the baseline, never over a human edi
   });
 
   it('CS6 a database an earlier copy-sync updated still gets the next copy change', async () => {
-    const synced = readYaml(ROOT, BASELINES.at(-1)!.pages, pagesYaml).data.pages;
+    // The first applied sync: the newest baseline can equal the current seed, with nothing to write.
+    const synced = readYaml(ROOT, BASELINES[1].pages, pagesYaml).data.pages;
     const address = await latest('pages', 'address');
     await payload.update({
       collection: 'pages',
