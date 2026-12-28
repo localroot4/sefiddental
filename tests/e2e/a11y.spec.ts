@@ -614,6 +614,8 @@ async function tabWalk(
 
 for (const template of TEMPLATES.filter((tpl) => tpl.name !== 'home')) {
   test(`T-KB walk ${template.name}`, async ({ page }) => {
+    // Every component of the site on one page: WebKit on a CI runner needs more than 30 s for it.
+    if (template.name === 'component gallery') test.slow();
     await openTemplate(page, template);
     expect((await tabWalk(page)).length).toBeGreaterThan(0);
   });

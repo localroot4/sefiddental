@@ -432,13 +432,18 @@
         --arch-r: 12% 12% 0 0 / 24% 24% 0 0;
         block-size: 220svh;
       }
+      /* Less of the photo in a tablet's first screen: Safari counts its clipped sides too, and
+         the tooth of the hero stays the largest picture there. */
+      .portal-stage {
+        padding-block-start: var(--space-12);
+      }
     }
     @media (min-width: 64rem) {
       .portal {
         --arch-x: 35%;
       }
       .portal-stage {
-        padding-block-end: var(--space-6);
+        padding-block: var(--space-8) var(--space-6);
       }
     }
   }
